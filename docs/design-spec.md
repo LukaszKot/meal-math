@@ -195,7 +195,7 @@ The API and job run in the **shared Container Apps environment** (`platform` ADR
 | `meal-math-jobs` | Same image, different entrypoint | **Container Apps Job** on cron. Job cron runs in UTC, so it fires at **10:00 and 11:00 UTC**, which covers 12:00 Europe/Warsaw in summer and winter time. Each run handles only tenants whose local reminder time has passed and that haven't been notified today (`NotificationLog` dedupe), so exactly one reminder batch goes out per day. Covers F7, F14 and F15 plus the Garmin sync. Zero cost between runs. Supporting other time zones later means adding cron hours. |
 | Web | React + TypeScript (Vite), MSAL.js, TanStack Query, hosted on **Azure Static Web Apps (Free)**, deployed by CI | Web Push through a service worker. Note: on iPhone, Safari supports Web Push only for a web app added to the Home Screen, so the native app covers iPhone. |
 | iOS | Swift / SwiftUI, MSAL for iOS, APNs | Read-only cache (SwiftData) of the next 7 days of plan, the current shopping list and inventory. Shopping check-offs go to an outbox queue and sync when online. |
-| Database | Azure SQL Database, **free-tier General Purpose serverless** (`use_free_limit`) on the shared logical server | The app owns its database, its managed-identity access and its EF Core migrations (PA-13). Free allowance: 100k vCore-seconds and 32 GB per month. The database auto-pauses when the allowance runs out. The first request after a pause has a resume delay, on top of the container cold start. |
+| Database | Azure SQL Database, **free-tier General Purpose serverless** (`use_free_limit`) on the shared logical server | The app owns its database, its managed-identity access and its EF Core migrations (PA-13). Free allowance: 100k vCore-seconds and 32 GB per month. If the allowance runs out, the database stays online and the overage is billed (`BillOverUsage`, platform ADR-0005). The database auto-pauses after 15 minutes of inactivity, and the first request after a pause has a resume delay, on top of the container cold start. |
 | Secrets | Azure Key Vault + managed identity | APNs `.p8` key, VAPID private key, Garmin credentials (one secret per tenant connection). No secret values in the repo. |
 | Notifications | Direct APNs (HTTP/2, token auth) and Web Push (VAPID) from the job | No Notification Hubs at this scale. Wrapped behind `INotificationSender` so it could be swapped later. |
 
@@ -280,8 +280,8 @@ meal-math/
     MealMath.Domain/          entities, Nutrition, InventoryProjection (no deps)
     MealMath.Application/     use cases, ports (INotificationSender, IWeightSource)
     MealMath.Infrastructure/  EF Core, Key Vault, APNs, WebPush, Garmin
-    MealMath.Api/             ASP.NET Core host, serves web/dist
-    MealMath.Jobs/            job entrypoint
+    MealMath.Api/             ASP.NET Core host, REST API only (web is on Static Web Apps)
+    MealMath.Jobs/            job entrypoints (scheduled reminders/sync, migrations)
   tests/                      Domain unit, API integration (Testcontainers SQL), E2E (Playwright)
   web/                        React + Vite
   ios/                        Xcode project (SwiftUI)
