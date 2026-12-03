@@ -1,7 +1,7 @@
 # ADR-0001: Hosting and runtime on the shared portfolio platform
 
 **Date**: 2026-12-02
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-51
 
