@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MealMath.Api/MealMath.Api.csproj" />
+    <Project Path="src/MealMath.Application/MealMath.Application.csproj" />
+    <Project Path="src/MealMath.Domain/MealMath.Domain.csproj" />
+    <Project Path="src/MealMath.Infrastructure/MealMath.Infrastructure.csproj" />
+    <Project Path="src/MealMath.Jobs/MealMath.Jobs.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MealMath.Api.Tests/MealMath.Api.Tests.csproj" />
+    <Project Path="tests/MealMath.Architecture.Tests/MealMath.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>
