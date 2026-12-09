@@ -4,13 +4,14 @@
 #
 # Terraform only sets the first image. CI rolls out each new sha- tag
 # (.github/workflows/ci.yml, deploy job), so the image is ignored here.
-#
-# No SQL connection strings yet: the database comes with PA-281, and the
-# wiring with PA-55.
 
 locals {
   # Apps and jobs must be in the environment's region (West Europe).
   container_apps_location = "westeurope"
+
+  # Platform's database (PA-281). Each workload appends its own identity's
+  # client ID as User Id. Sensitive, because the server FQDN is.
+  sql_connection_string = "Server=tcp:${var.sql_server_fqdn},1433;Database=${var.sql_database_name};Authentication=Active Directory Managed Identity;Encrypt=True"
 }
 
 resource "azurerm_user_assigned_identity" "api" {
@@ -25,8 +26,8 @@ resource "azurerm_user_assigned_identity" "jobs" {
   location            = data.azurerm_resource_group.app.location
 }
 
-# For the migration job, which PA-55 adds. Created now so PA-281 can create
-# its database user first.
+# Platform makes it db_owner (PA-281). The migrations grant the API and the
+# jobs their roles.
 resource "azurerm_user_assigned_identity" "migrations" {
   name                = "id-meal-math-migrations"
   resource_group_name = data.azurerm_resource_group.app.name
@@ -67,6 +68,11 @@ resource "azurerm_container_app" "api" {
       image  = "ghcr.io/lukaszkot/meal-math-api:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__MealMath"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.api.client_id}"
+      }
     }
   }
 
@@ -105,6 +111,49 @@ resource "azurerm_container_app_job" "jobs" {
       command = ["dotnet", "/app/jobs/MealMath.Jobs.dll"]
       cpu     = 0.25
       memory  = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__MealMath"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.jobs.client_id}"
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
+}
+
+# EF Core migrations. CI starts it before each rollout and waits for it to
+# succeed (ADR-0001). It runs the same image with the migrate argument.
+resource "azurerm_container_app_job" "migrate" {
+  name                         = "meal-math-migrate"
+  resource_group_name          = data.azurerm_resource_group.app.name
+  location                     = local.container_apps_location
+  container_app_environment_id = var.container_apps_environment_id
+  workload_profile_name        = "Consumption"
+  replica_timeout_in_seconds   = 600
+  replica_retry_limit          = 0
+
+  manual_trigger_config {}
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.migrations.id]
+  }
+
+  template {
+    container {
+      name    = "migrate"
+      image   = "ghcr.io/lukaszkot/meal-math-api:latest"
+      command = ["dotnet", "/app/jobs/MealMath.Jobs.dll", "migrate"]
+      cpu     = 0.25
+      memory  = "0.5Gi"
+
+      env {
+        name  = "ConnectionStrings__MealMath"
+        value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.migrations.client_id}"
+      }
     }
   }
 
