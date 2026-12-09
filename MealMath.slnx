@@ -9,5 +9,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/MealMath.Api.Tests/MealMath.Api.Tests.csproj" />
     <Project Path="tests/MealMath.Architecture.Tests/MealMath.Architecture.Tests.csproj" />
+    <Project Path="tests/MealMath.Infrastructure.Tests/MealMath.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
