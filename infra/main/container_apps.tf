@@ -9,8 +9,6 @@ locals {
   # Apps and jobs must be in the environment's region (West Europe).
   container_apps_location = "westeurope"
 
-  # Platform's database (PA-281). Each workload appends its own identity's
-  # client ID as User Id. Sensitive, because the server FQDN is.
   sql_connection_string = "Server=tcp:${var.sql_server_fqdn},1433;Database=${var.sql_database_name};Authentication=Active Directory Managed Identity;Encrypt=True"
 }
 
@@ -26,8 +24,6 @@ resource "azurerm_user_assigned_identity" "jobs" {
   location            = data.azurerm_resource_group.app.location
 }
 
-# Platform makes it db_owner (PA-281). The migrations grant the API and the
-# jobs their roles.
 resource "azurerm_user_assigned_identity" "migrations" {
   name                = "id-meal-math-migrations"
   resource_group_name = data.azurerm_resource_group.app.name
@@ -124,8 +120,6 @@ resource "azurerm_container_app_job" "jobs" {
   }
 }
 
-# EF Core migrations. CI starts it before each rollout and waits for it to
-# succeed (ADR-0001). It runs the same image with the migrate argument.
 resource "azurerm_container_app_job" "migrate" {
   name                         = "meal-math-migrate"
   resource_group_name          = data.azurerm_resource_group.app.name

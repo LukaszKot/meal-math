@@ -10,8 +10,6 @@ public partial class _20261209092740_InitialCreate : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        // Platform creates these users but grants them no role (PA-281).
-        // Local and test databases have no such users.
         migrationBuilder.Sql("""
             IF DATABASE_PRINCIPAL_ID(N'id-meal-math-api') IS NOT NULL
             BEGIN

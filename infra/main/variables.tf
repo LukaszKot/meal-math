@@ -13,7 +13,6 @@ variable "sql_server_fqdn" {
   type        = string
   sensitive   = true
 
-  # A missing GitHub secret arrives as an empty string.
   validation {
     condition     = length(var.sql_server_fqdn) > 0
     error_message = "sql_server_fqdn is empty. Set the SQL_SERVER_FQDN GitHub Actions secret."

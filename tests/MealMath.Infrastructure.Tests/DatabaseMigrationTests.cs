@@ -5,8 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace MealMath.Infrastructure.Tests;
 
-// The migrations the meal-math-migrate job applies before each rollout
-// (ADR-0001), against SQL Server in Docker. One fresh database per test.
 public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<SqlServerFixture>
 {
     private const string CreateIdentityUsers = """
@@ -14,7 +12,6 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         CREATE USER [id-meal-math-jobs] WITHOUT LOGIN;
         """;
 
-    // Platform creates these users but grants them no role (PA-281).
     [Theory]
     [InlineData("id-meal-math-api")]
     [InlineData("id-meal-math-jobs")]
@@ -29,7 +26,6 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.Equal(0, await ScalarAsync(connectionString, $"SELECT IS_ROLEMEMBER(N'db_owner', N'{user}')"));
     }
 
-    // Local and test databases have no identity users.
     [Fact]
     public async Task Migrate_applies_without_the_identities()
     {
@@ -40,7 +36,6 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.True(await AppliedMigrationsAsync(connectionString) > 0);
     }
 
-    // CI runs the job before every rollout, mostly with nothing new to apply.
     [Fact]
     public async Task Migrate_twice_succeeds()
     {
@@ -53,8 +48,6 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.Equal(applied, await AppliedMigrationsAsync(connectionString));
     }
 
-    // An unhandled exception exits the job non-zero, which fails the
-    // execution and stops the rollout.
     [Fact]
     public async Task Migrate_throws_when_it_cannot_connect()
     {
