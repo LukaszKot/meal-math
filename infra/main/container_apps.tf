@@ -69,6 +69,11 @@ resource "azurerm_container_app" "api" {
         name  = "ConnectionStrings__MealMath"
         value = "${local.sql_connection_string};User Id=${azurerm_user_assigned_identity.api.client_id}"
       }
+
+      env {
+        name  = "Cors__AllowedOrigins__0"
+        value = "https://${azurerm_static_web_app.web.default_host_name}"
+      }
     }
   }
 

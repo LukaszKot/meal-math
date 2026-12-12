@@ -7,6 +7,11 @@ output "api_fqdn" {
   value       = azurerm_container_app.api.ingress[0].fqdn
 }
 
+output "web_default_hostname" {
+  description = "The web app's default hostname on Static Web Apps."
+  value       = azurerm_static_web_app.web.default_host_name
+}
+
 # Identifiers, so sensitive: apply logs are public. PA-281 reads the client
 # IDs to create the database users; see infra/README.md.
 output "api_identity_client_id" {

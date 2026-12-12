@@ -40,6 +40,7 @@ The workflow sets the state key, `main.tfstate`.
 |---|---|
 | `resource_group_location` | The location of `rg-meal-math`. Nothing consumes it. It shows that CI can read the resource group. |
 | `api_fqdn` | The API's public hostname. |
+| `web_default_hostname` | The web app's default hostname on Static Web Apps. |
 | `api_identity_client_id`, `jobs_identity_client_id`, `migrations_identity_client_id` | Client IDs of the three managed identities. Sensitive. `platform` creates database users from them (PA-281). |
 | `api_identity_principal_id`, `jobs_identity_principal_id`, `migrations_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 
@@ -84,3 +85,16 @@ Terraform sets only the first image (`:latest`) and then ignores it. On every me
 The first merge that changes both `infra/main` and the image can deploy before the Terraform apply has finished. If `deploy` fails for that reason, re-run it once the apply is done.
 
 Images are public GHCR packages, so no registry credentials are needed.
+
+## Static Web App
+
+`static_web_app.tf` creates `stapp-meal-math`, the React SPA's host, on the Free tier in West Europe (ADR-0001). Terraform only creates it; it has no repository link. `.github/workflows/web.yml` builds `web/` and deploys it: to production on merge to `main`, and to a preview environment for each same-repo PR, which it closes when the PR closes. Free allows 3 previews at a time, so fork and Dependabot PRs only build.
+
+- CI has no stored deployment token. It signs in with OIDC, reads the token with `az staticwebapp secrets list` and masks it.
+- It's in West Europe because Static Web Apps isn't offered in Poland Central. The content is served from SWA's global edge.
+- A deploy with the deployment token records the repository and branch on the app, so Terraform ignores `repository_branch` and `repository_url`.
+- Runs are grouped per PR, or one group for `main`. A new push to a PR cancels its running preview deploy, and deploys to `main` always finish.
+- `web/public/staticwebapp.config.json` rewrites unknown paths to `index.html`, so client-side routes work on reload.
+- The API's CORS allows only the production origin, `https://<web_default_hostname>` (`Cors__AllowedOrigins__0` on `meal-math-api`), and `http://localhost:5173` in development (`appsettings.Development.json`). PR previews have their own hostnames, so they can't call the API.
+
+The first merge that adds the app can run `web.yml` before the Terraform apply has created it. If the deploy fails for that reason, re-run it once the apply is done.
