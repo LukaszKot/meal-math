@@ -15,16 +15,12 @@ on:
 permissions:
   contents: read
 
-# One run per PR, or one for main. A new push to a PR replaces its running
-# preview deploy; deploys to main always finish.
 concurrency:
   group: web-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   RG: ${{ vars.AZURE_RESOURCE_GROUP }}
-  # Fork and Dependabot runs get no secrets, so they only build.
-  # Dependabot previews would also use up Free's 3 preview slots.
   CAN_DEPLOY: ${{ github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
 
 jobs:
@@ -34,7 +30,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-      pull-requests: write # the deploy action posts the preview URL
+      pull-requests: write
     defaults:
       run:
         working-directory: web
@@ -58,8 +54,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # The deployment token is read at run time, so it isn't stored in
-      # GitHub.
       - name: Read deployment token
         if: env.CAN_DEPLOY == 'true'
         run: |
@@ -68,8 +62,6 @@ jobs:
           echo "::add-mask::$token"
           echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
 
-      # Uploads to production on push to main, and to the PR's preview
-      # environment on a pull request.
       - if: env.CAN_DEPLOY == 'true'
         uses: Azure/static-web-apps-deploy@v1
         with:
@@ -79,7 +71,6 @@ jobs:
           app_location: web/dist
           skip_app_build: true
 
-  # Frees the PR's preview slot.
   close-preview:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest

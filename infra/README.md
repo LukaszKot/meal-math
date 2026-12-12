@@ -91,6 +91,9 @@ Images are public GHCR packages, so no registry credentials are needed.
 `static_web_app.tf` creates `stapp-meal-math`, the React SPA's host, on the Free tier in West Europe (ADR-0001). Terraform only creates it; it has no repository link. `.github/workflows/web.yml` builds `web/` and deploys it: to production on merge to `main`, and to a preview environment for each same-repo PR, which it closes when the PR closes. Free allows 3 previews at a time, so fork and Dependabot PRs only build.
 
 - CI has no stored deployment token. It signs in with OIDC, reads the token with `az staticwebapp secrets list` and masks it.
+- It's in West Europe because Static Web Apps isn't offered in Poland Central. The content is served from SWA's global edge.
+- A deploy with the deployment token records the repository and branch on the app, so Terraform ignores `repository_branch` and `repository_url`.
+- Runs are grouped per PR, or one group for `main`. A new push to a PR cancels its running preview deploy, and deploys to `main` always finish.
 - `web/public/staticwebapp.config.json` rewrites unknown paths to `index.html`, so client-side routes work on reload.
 - The API's CORS allows only the production origin, `https://<web_default_hostname>` (`Cors__AllowedOrigins__0` on `meal-math-api`), and `http://localhost:5173` in development (`appsettings.Development.json`). PR previews have their own hostnames, so they can't call the API.
 
