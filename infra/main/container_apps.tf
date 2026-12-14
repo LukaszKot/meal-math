@@ -74,6 +74,16 @@ resource "azurerm_container_app" "api" {
         name  = "Cors__AllowedOrigins__0"
         value = "https://${azurerm_static_web_app.web.default_host_name}"
       }
+
+      env {
+        name  = "DataProtection__BlobUri"
+        value = "${azurerm_storage_container.data_protection.url}/keys.xml"
+      }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.api.client_id
+      }
     }
   }
 

@@ -23,3 +23,14 @@ variable "sql_database_name" {
   description = "Meal Math's database on the shared server, from platform's meal_math_database_name output. Set from the SQL_DATABASE_NAME GitHub Actions variable."
   type        = string
 }
+
+variable "key_vault_secrets_officer_object_id" {
+  description = "Object ID of the user who sets Key Vault secret values by hand. Set from the KEY_VAULT_SECRETS_OFFICER_OBJECT_ID GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.key_vault_secrets_officer_object_id) > 0
+    error_message = "key_vault_secrets_officer_object_id is empty. Set the KEY_VAULT_SECRETS_OFFICER_OBJECT_ID GitHub Actions secret."
+  }
+}

@@ -12,6 +12,23 @@ output "web_default_hostname" {
   value       = azurerm_static_web_app.web.default_host_name
 }
 
+output "key_vault_name" {
+  value = azurerm_key_vault.main.name
+}
+
+output "key_vault_uri" {
+  value = azurerm_key_vault.main.vault_uri
+}
+
+output "key_vault_secret_names" {
+  description = "Names of the secrets whose values are set by hand. See infra/README.md."
+  value       = local.key_vault_secret_names
+}
+
+output "data_protection_blob_uri" {
+  value = "${azurerm_storage_container.data_protection.url}/keys.xml"
+}
+
 # Identifiers, so sensitive: apply logs are public. PA-281 reads the client
 # IDs to create the database users; see infra/README.md.
 output "api_identity_client_id" {
