@@ -1,7 +1,12 @@
+using MealMath.Infrastructure.DataProtection;
+
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
 
 namespace MealMath.Api.Tests;
@@ -14,12 +19,19 @@ public class DataProtectionTests
     [Fact]
     public void Keys_persist_to_blob_storage_when_a_blob_uri_is_configured()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseEnvironment("Production")
-            .UseSetting("DataProtection:BlobUri", BlobUri)
-            .UseSetting("AZURE_CLIENT_ID", ClientId));
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["DataProtection:BlobUri"] = BlobUri,
+                ["AZURE_CLIENT_ID"] = ClientId,
+            })
+            .Build();
+        var environment = new HostingEnvironment { EnvironmentName = Environments.Production };
 
-        var options = factory.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
+        using var services = new ServiceCollection()
+            .AddMealMathDataProtection(configuration, environment)
+            .BuildServiceProvider();
+        var options = services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
 
         Assert.Equal("AzureBlobXmlRepository", options.XmlRepository?.GetType().Name);
     }
