@@ -35,6 +35,7 @@ env:
   TF_VAR_container_apps_environment_id: ${{ secrets.CONTAINER_APPS_ENVIRONMENT_ID }}
   TF_VAR_sql_server_fqdn: ${{ secrets.SQL_SERVER_FQDN }}
   TF_VAR_sql_database_name: ${{ vars.SQL_DATABASE_NAME }}
+  TF_VAR_key_vault_secrets_officer_object_id: ${{ secrets.KEY_VAULT_SECRETS_OFFICER_OBJECT_ID }}
 
 jobs:
   terraform:
