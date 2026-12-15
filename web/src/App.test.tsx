@@ -1,0 +1,97 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import App from './App.tsx'
+
+const msal = vi.hoisted(() => ({
+  isAuthenticated: false,
+  instance: {
+    loginRedirect: vi.fn(),
+    logoutRedirect: vi.fn(),
+    acquireTokenSilent: vi.fn(),
+    acquireTokenRedirect: vi.fn(),
+  },
+  accounts: [{ homeAccountId: 'ada' }],
+}))
+
+vi.mock('@azure/msal-react', () => ({
+  useIsAuthenticated: () => msal.isAuthenticated,
+  useMsal: () => ({ instance: msal.instance, accounts: msal.accounts }),
+}))
+
+const scopes = ['api://api-client-id/access_as_user']
+
+beforeEach(() => {
+  vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.test')
+  vi.stubEnv('VITE_AUTH_CLIENT_ID', 'web-client-id')
+  vi.stubEnv('VITE_AUTH_AUTHORITY', 'https://tenant.ciamlogin.com/tenant-id')
+  vi.stubEnv('VITE_API_SCOPE', scopes[0])
+})
+
+afterEach(() => {
+  cleanup()
+  msal.isAuthenticated = false
+  vi.clearAllMocks()
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+})
+
+it('renders the app title', () => {
+  render(<App />)
+
+  expect(screen.getByRole('heading', { name: 'Meal Math' })).toBeDefined()
+})
+
+it('signs in with the API scope', () => {
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+  expect(msal.instance.loginRedirect).toHaveBeenCalledWith({ scopes })
+})
+
+it('shows the signed-in user from the API', async () => {
+  msal.isAuthenticated = true
+  msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify({ id: 'ada-id', name: 'Ada Lovelace', email: 'ada@example.test' })),
+  )
+  vi.stubGlobal('fetch', fetch)
+
+  render(<App />)
+
+  expect(await screen.findByText('Signed in as Ada Lovelace')).toBeDefined()
+  expect(msal.instance.acquireTokenSilent).toHaveBeenCalledWith({
+    scopes,
+    account: msal.accounts[0],
+  })
+  expect(fetch).toHaveBeenCalledWith('https://api.example.test/api/v1/me', {
+    headers: { Authorization: 'Bearer token' },
+  })
+})
+
+it('falls back to a redirect when a token cannot be acquired silently', async () => {
+  msal.isAuthenticated = true
+  msal.instance.acquireTokenSilent.mockRejectedValue(new Error('interaction_required'))
+  vi.stubGlobal('fetch', vi.fn())
+
+  render(<App />)
+
+  await vi.waitFor(() =>
+    expect(msal.instance.acquireTokenRedirect).toHaveBeenCalledWith({
+      scopes,
+      account: msal.accounts[0],
+    }),
+  )
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('signs out', () => {
+  msal.isAuthenticated = true
+  msal.instance.acquireTokenSilent.mockReturnValue(new Promise(() => {}))
+
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+  expect(msal.instance.logoutRedirect).toHaveBeenCalled()
+})
