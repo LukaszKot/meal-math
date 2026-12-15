@@ -132,7 +132,7 @@ PR previews can't sign in, because SPA redirect URIs can't use wildcards.
 The `azuread` and `msgraph` providers sign in to the External ID tenant as `meal-math-github-actions-identity`. Meal Math's main CI identity lives in the workforce tenant and has no rights there. Before the first plan that includes `identity.tf`, while signed in to the External ID tenant as an admin:
 
 1. Create an app registration `meal-math-github-actions-identity`.
-2. Add federated credentials for GitHub Actions with the subjects `repo:LukaszKot/meal-math:ref:refs/heads/main` and `repo:LukaszKot/meal-math:pull_request`.
+2. Add federated credentials for GitHub Actions. The repo uses GitHub's immutable subject format, with owner ID `34397687` and repository ID `1479523900`, so the subjects are `repo:LukaszKot@34397687/meal-math@1479523900:ref:refs/heads/main` and `repo:LukaszKot@34397687/meal-math@1479523900:pull_request`.
 3. Add these Microsoft Graph **application** permissions and grant admin consent:
    - `Application.ReadWrite.OwnedBy`
    - `Application.Read.All`
