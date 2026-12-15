@@ -202,6 +202,7 @@ The API and job run in the **shared Container Apps environment** (`platform` ADR
 ### 6.3 API (REST, `/api/v1`, tenant implied by token)
 
 ```
+GET                  /me                            signed-in user (oid, name, email)
 GET/POST/PUT/DELETE  /ingredients[/{id}]           (DELETE = archive)
 GET/POST/PUT/DELETE  /recipes[/{id}]               (DELETE = archive; ?removeFutureMeals=true)
 GET                  /meals?from=&to=
