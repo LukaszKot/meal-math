@@ -67,7 +67,7 @@ jobs:
         run: npm run build
         env:
           VITE_AUTH_CLIENT_ID: ${{ vars.AUTH_WEB_CLIENT_ID }}
-          VITE_AUTH_AUTHORITY: ${{ vars.EXTERNAL_ID_AUTHORITY }}${{ vars.EXTERNAL_ID_TENANT_ID }}
+          VITE_AUTH_AUTHORITY: ${{ secrets.EXTERNAL_ID_AUTHORITY }}${{ secrets.EXTERNAL_ID_TENANT_ID }}
           VITE_API_SCOPE: ${{ vars.AUTH_API_SCOPE }}
 
       - if: env.CAN_DEPLOY == 'true'

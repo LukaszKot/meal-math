@@ -33,12 +33,12 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `TFSTATE_CONTAINER` | Variable | `apps["meal-math"].tfstate_container_name` |
 | `SQL_DATABASE_NAME` | Variable | `meal_math_database_name` (platform `infra/main`) |
 | `EXTERNAL_ID_CI_CLIENT_ID` | Secret | Not from `platform`: `meal-math-github-actions-identity`'s client ID, see [External ID](#external-id) |
-| `EXTERNAL_ID_TENANT_ID` | Variable | `external_id_tenant_id` (platform `infra/main`) |
-| `EXTERNAL_ID_AUTHORITY` | Variable | `external_id_authority` (platform `infra/main`) |
+| `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
+| `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
 | `AUTH_WEB_CLIENT_ID` | Variable | Not from `platform`: this repo's `web_client_id` output, after its first apply |
 | `AUTH_API_SCOPE` | Variable | Not from `platform`: this repo's `api_scope` output, after its first apply |
 
-The External ID values are Variables, not Secrets, even where they're identifiers: the web app's JavaScript carries them anyway (ADR-0002).
+The tenant ID and authority are Secrets like the other identifiers, even though the web app's JavaScript carries them. `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` are Variables (ADR-0002).
 
 The workflow sets the state key, `main.tfstate`.
 
@@ -138,7 +138,7 @@ The `azuread` and `msgraph` providers sign in to the External ID tenant as `meal
    - `Application.Read.All`
    - `DelegatedPermissionGrant.ReadWrite.All`
    - `EventListener.ReadWrite.All`
-4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` variables.
+4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` secrets.
 
 After the first apply, copy the `web_client_id` and `api_scope` outputs to the `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` variables, then re-run the Web workflow on `main`.
 
