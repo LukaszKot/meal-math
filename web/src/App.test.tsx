@@ -1,3 +1,4 @@
+import { InteractionRequiredAuthError } from '@azure/msal-browser'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App.tsx'
@@ -71,7 +72,9 @@ it('shows the signed-in user from the API', async () => {
 
 it('falls back to a redirect when a token cannot be acquired silently', async () => {
   msal.isAuthenticated = true
-  msal.instance.acquireTokenSilent.mockRejectedValue(new Error('interaction_required'))
+  msal.instance.acquireTokenSilent.mockRejectedValue(
+    new InteractionRequiredAuthError('interaction_required', 'Sign in again.'),
+  )
   vi.stubGlobal('fetch', vi.fn())
 
   render(<App />)
@@ -82,6 +85,19 @@ it('falls back to a redirect when a token cannot be acquired silently', async ()
       account: msal.accounts[0],
     }),
   )
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('does not redirect when acquiring a token fails for another reason', async () => {
+  msal.isAuthenticated = true
+  msal.instance.acquireTokenSilent.mockRejectedValue(new Error('invalid_scope'))
+  vi.stubGlobal('fetch', vi.fn())
+
+  render(<App />)
+
+  await vi.waitFor(() => expect(msal.instance.acquireTokenSilent).toHaveBeenCalled())
+  await Promise.resolve()
+  expect(msal.instance.acquireTokenRedirect).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
 })
 

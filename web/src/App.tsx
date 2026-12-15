@@ -1,3 +1,4 @@
+import { InteractionRequiredAuthError } from '@azure/msal-browser'
 import { useIsAuthenticated, useMsal } from '@azure/msal-react'
 import { useEffect, useState } from 'react'
 import { apiBaseUrl, authConfig } from './config.ts'
@@ -43,9 +44,13 @@ function useMe(): Me | undefined {
     let cancelled = false
     void (async () => {
       const request = { scopes: [authConfig().apiScope], account }
-      const token = await instance.acquireTokenSilent(request).catch(() => undefined)
-      if (!token) {
-        await instance.acquireTokenRedirect(request)
+      let token
+      try {
+        token = await instance.acquireTokenSilent(request)
+      } catch (error) {
+        if (error instanceof InteractionRequiredAuthError && !cancelled) {
+          await instance.acquireTokenRedirect(request)
+        }
         return
       }
       const response = await fetch(`${apiBaseUrl()}/api/v1/me`, {
