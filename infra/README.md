@@ -35,10 +35,10 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `EXTERNAL_ID_CI_CLIENT_ID` | Secret | Not from `platform`: `meal-math-github-actions-identity`'s client ID, see [External ID](#external-id) |
 | `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
 | `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
-| `AUTH_WEB_CLIENT_ID` | Variable | Not from `platform`: this repo's `web_client_id` output, after its first apply |
-| `AUTH_API_SCOPE` | Variable | Not from `platform`: this repo's `api_scope` output, after its first apply |
+| `AUTH_WEB_CLIENT_ID` | Secret | Not from `platform`: this repo's `web_client_id` output, after its first apply |
+| `AUTH_API_SCOPE` | Secret | Not from `platform`: this repo's `api_scope` output, after its first apply |
 
-The tenant ID and authority are Secrets like the other identifiers, even though the web app's JavaScript carries them. `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` are Variables (ADR-0002).
+The External ID values are Secrets like the other identifiers, even though the web app's JavaScript carries them (ADR-0002).
 
 The workflow sets the state key, `main.tfstate`.
 
@@ -52,8 +52,8 @@ The workflow sets the state key, `main.tfstate`.
 | `key_vault_name`, `key_vault_uri` | The Key Vault's name and URI. |
 | `key_vault_secret_names` | The names of the secrets whose values are set by hand. See [Key Vault](#key-vault). |
 | `data_protection_blob_uri` | The blob that holds the API's data protection key ring. |
-| `web_client_id`, `ios_client_id` | Client IDs of the `meal-math-web` and `meal-math-ios` registrations in External ID. |
-| `api_scope` | The API scope that the web and iOS apps request, `api://<api client id>/access_as_user`. |
+| `web_client_id`, `ios_client_id` | Client IDs of the `meal-math-web` and `meal-math-ios` registrations in External ID. Sensitive. |
+| `api_scope` | The API scope that the web and iOS apps request, `api://<api client id>/access_as_user`. Sensitive. |
 | `api_identity_client_id`, `jobs_identity_client_id`, `migrations_identity_client_id` | Client IDs of the three managed identities. Sensitive. `platform` creates database users from them (PA-281). |
 | `api_identity_principal_id`, `jobs_identity_principal_id`, `migrations_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 
@@ -140,7 +140,15 @@ The `azuread` and `msgraph` providers sign in to the External ID tenant as `meal
    - `EventListener.ReadWrite.All`
 4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` secrets.
 
-After the first apply, copy the `web_client_id` and `api_scope` outputs to the `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` variables, then re-run the Web workflow on `main`.
+After the first apply, set the `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` secrets, then re-run the Web workflow on `main`. The outputs are sensitive, so read the values from the External ID tenant:
+
+```sh
+az login --tenant <external id tenant id> --allow-no-subscriptions
+az ad app list --display-name meal-math-web --query "[0].appId" -o tsv
+az ad app list --display-name meal-math-api --query "[0].identifierUris[0]" -o tsv
+```
+
+`AUTH_WEB_CLIENT_ID` is the first value. `AUTH_API_SCOPE` is the second value followed by `/access_as_user`.
 
 For local sign-in, copy `web/.env.example` to `web/.env.local` and fill in the same values: `VITE_AUTH_AUTHORITY` is `<authority><tenant id>`. Run the API with `Authentication__Authority` and `Authentication__Audience` set the same way as the container app.
 

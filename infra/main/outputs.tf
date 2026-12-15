@@ -13,15 +13,18 @@ output "web_default_hostname" {
 }
 
 output "web_client_id" {
-  value = azuread_application.web.client_id
+  value     = azuread_application.web.client_id
+  sensitive = true
 }
 
 output "ios_client_id" {
-  value = azuread_application.ios.client_id
+  value     = azuread_application.ios.client_id
+  sensitive = true
 }
 
 output "api_scope" {
-  value = "${azuread_application_identifier_uri.api.identifier_uri}/access_as_user"
+  value     = "${azuread_application_identifier_uri.api.identifier_uri}/access_as_user"
+  sensitive = true
 }
 
 output "key_vault_name" {

@@ -78,9 +78,9 @@ The API tests run the API in-process with `WebApplicationFactory`. They point it
 | Tenant ID, authority | Platform outputs, copied to the GitHub Secrets `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY`. |
 | CI identity's client ID | GitHub Secret `EXTERNAL_ID_CI_CLIENT_ID`, like the other CI identity IDs. |
 | API authority and audience | Terraform sets them on the container app from the variables above and the resources it creates. |
-| SPA client ID, API scope | Terraform outputs, copied to the GitHub Variables `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` for the web build. |
+| SPA client ID, API scope | Sensitive Terraform outputs, copied to the GitHub Secrets `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` for the web build. |
 
-The tenant ID and authority are Secrets, following this repo's rule that identifiers are masked in its public Actions logs. They still ship in the web app's JavaScript and in the sign-in URL, so masking them hides them only from the logs. The SPA client ID and the API scope stay Variables.
+All four are Secrets, following this repo's rule that identifiers are masked in its public Actions logs. They still ship in the web app's JavaScript and in the sign-in URL, so masking them hides them only from the logs.
 
 ## Alternatives Considered
 
@@ -114,4 +114,4 @@ The tenant ID and authority are Secrets, following this repo's rule that identif
 ### Negative
 - A one-time manual step in the External ID tenant (the CI identity and its admin consent), documented in `infra/README.md`.
 - PR previews can't be signed into. Sign-in is tested on localhost and in production.
-- After the first apply, the owner copies two Terraform outputs into GitHub Variables before the web build can sign in.
+- After the first apply, the owner reads two values from the External ID tenant and sets them as GitHub Secrets before the web build can sign in.
