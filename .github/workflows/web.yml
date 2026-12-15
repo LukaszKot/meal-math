@@ -45,8 +45,6 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
-
       - if: env.CAN_DEPLOY == 'true'
         uses: azure/login@v3
         with:
@@ -54,13 +52,23 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Read deployment token
+      - name: Read API URL and deployment token
         if: env.CAN_DEPLOY == 'true'
         run: |
+          fqdn="$(az containerapp show -g "$RG" -n meal-math-api \
+            --query properties.configuration.ingress.fqdn -o tsv)"
+          echo "VITE_API_BASE_URL=https://$fqdn" >> "$GITHUB_ENV"
           token="$(az staticwebapp secrets list -g "$RG" -n stapp-meal-math \
             --query properties.apiKey -o tsv)"
           echo "::add-mask::$token"
           echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - if: env.CAN_DEPLOY == 'true'
+        run: npm run build
+        env:
+          VITE_AUTH_CLIENT_ID: ${{ vars.AUTH_WEB_CLIENT_ID }}
+          VITE_AUTH_AUTHORITY: ${{ vars.EXTERNAL_ID_AUTHORITY }}${{ vars.EXTERNAL_ID_TENANT_ID }}
+          VITE_API_SCOPE: ${{ vars.AUTH_API_SCOPE }}
 
       - if: env.CAN_DEPLOY == 'true'
         uses: Azure/static-web-apps-deploy@v1

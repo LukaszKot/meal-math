@@ -84,6 +84,16 @@ resource "azurerm_container_app" "api" {
         name  = "AZURE_CLIENT_ID"
         value = azurerm_user_assigned_identity.api.client_id
       }
+
+      env {
+        name  = "Authentication__Authority"
+        value = "${trimsuffix(var.external_id_authority, "/")}/${var.external_id_tenant_id}/v2.0"
+      }
+
+      env {
+        name  = "Authentication__Audience"
+        value = azuread_application.api.client_id
+      }
     }
   }
 
