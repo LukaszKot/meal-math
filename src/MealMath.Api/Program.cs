@@ -5,6 +5,7 @@ using MealMath.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 builder.Services.AddMealMathDataProtection(builder.Configuration, builder.Environment);
 builder.Services.AddPersistence(builder.Configuration.GetConnectionString("MealMath"));
@@ -29,13 +30,6 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 
-var api = app.MapGroup("/api/v1").RequireAuthorization("User");
-
-api.MapGet("/me", (ClaimsPrincipal user) => new
-{
-    Id = user.FindFirstValue("oid"),
-    Name = user.FindFirstValue("name"),
-    Email = user.FindFirstValue("email"),
-});
+app.MapControllers().RequireAuthorization("User");
 
 app.Run();
