@@ -1,7 +1,7 @@
 # ADR-0002: Identity: External ID app registrations in Terraform, sign-up disabled, JWT bearer API
 
 **Date**: 2026-12-15
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-58
 
