@@ -69,7 +69,7 @@ The API uses `Microsoft.AspNetCore.Authentication.JwtBearer`, not Microsoft.Iden
 - Every endpoint under `/api/v1` needs an authenticated user with the `access_as_user` scope, and returns 403 without it.
 - The first endpoint is `GET /api/v1/me`. It returns the caller's `oid`, name and email from the token.
 
-The API tests run the API in-process with `WebApplicationFactory`. They point it at a mock OpenID provider (`ghcr.io/navikt/mock-oauth2-server`) started by Testcontainers, so they exercise real metadata discovery and key download without a tenant.
+`MealMath.IntegrationTests` runs the API image, built from the Dockerfile, in a container with Testcontainers. The tests point it at a mock OpenID provider (`ghcr.io/navikt/mock-oauth2-server`) on the same Docker network, so they exercise real metadata discovery and key download without a tenant.
 
 ### Configuration
 
