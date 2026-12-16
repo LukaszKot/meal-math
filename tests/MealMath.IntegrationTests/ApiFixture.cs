@@ -5,34 +5,41 @@ using System.Text.Json.Serialization;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Networks;
 
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
+namespace MealMath.IntegrationTests;
 
-namespace MealMath.Api.Tests;
-
-public sealed class IssuerFixture : IAsyncLifetime
+public sealed class ApiFixture : IAsyncLifetime
 {
     public const string Audience = "api://meal-math-test";
     public const string UserId = "00000000-0000-0000-0000-0000000000a1";
     public const string UserName = "Ada Lovelace";
     public const string UserEmail = "ada@example.test";
 
+    private const string IssuerAlias = "issuer";
     private const int IssuerPort = 8080;
+    private const int ApiPort = 8080;
 
-    private readonly IContainer issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
-        .WithPortBinding(IssuerPort, true)
-        .WithEnvironment("JSON_CONFIG", IssuerConfig())
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
-            .ForPort(IssuerPort)
-            .ForPath("/default/.well-known/openid-configuration")))
-        .Build();
+    private readonly INetwork network;
+    private readonly IContainer issuer;
+    private IContainer? api;
 
-    private WebApplicationFactory<Program>? factory;
+    public ApiFixture()
+    {
+        network = new NetworkBuilder().Build();
+        issuer = new ContainerBuilder("ghcr.io/navikt/mock-oauth2-server:8.0.1")
+            .WithNetwork(network)
+            .WithNetworkAliases(IssuerAlias)
+            .WithPortBinding(IssuerPort, true)
+            .WithEnvironment("JSON_CONFIG", IssuerConfig())
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
+                .ForPort(IssuerPort)
+                .ForPath("/default/.well-known/openid-configuration")))
+            .Build();
+    }
 
-    private string IssuerUrl => $"http://{issuer.Hostname}:{issuer.GetMappedPublicPort(IssuerPort)}/default";
-
-    public HttpClient CreateClient() => factory!.CreateClient();
+    public HttpClient CreateClient() =>
+        new() { BaseAddress = new Uri($"http://{api!.Hostname}:{api.GetMappedPublicPort(ApiPort)}") };
 
     public HttpClient CreateClient(string accessToken)
     {
@@ -50,36 +57,54 @@ public sealed class IssuerFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await issuer.StartAsync();
-        factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseSetting("Authentication:Authority", IssuerUrl)
-            .UseSetting("Authentication:Audience", Audience)
-            .UseSetting("Authentication:RequireHttpsMetadata", "false"));
+        await network.CreateAsync();
+        var startIssuer = issuer.StartAsync();
+        var apiImage = await SharedApiImage.GetAsync();
+        await startIssuer;
+
+        api = new ContainerBuilder(apiImage)
+            .WithNetwork(network)
+            .WithPortBinding(ApiPort, true)
+            .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+            .WithEnvironment("Authentication__Authority", $"http://{IssuerAlias}:{IssuerPort}/default")
+            .WithEnvironment("Authentication__Audience", Audience)
+            .WithEnvironment("Authentication__RequireHttpsMetadata", "false")
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
+                .ForPort(ApiPort)
+                .ForPath("/health")))
+            .Build();
+        await api.StartAsync();
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (factory is not null)
+        if (api is not null)
         {
-            await factory.DisposeAsync();
+            await api.DisposeAsync();
         }
 
         await issuer.DisposeAsync();
+        await network.DisposeAsync();
     }
 
     private async Task<string> TokenAsync(string kind)
     {
         using var http = new HttpClient();
-        using var response = await http.PostAsync(
-            $"{IssuerUrl}/token",
-            new FormUrlEncodedContent(new Dictionary<string, string>
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"http://{issuer.Hostname}:{issuer.GetMappedPublicPort(IssuerPort)}/default/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["grant_type"] = "client_credentials",
                 ["client_id"] = UserId,
                 ["client_secret"] = "test-secret",
                 ["scope"] = kind,
             }),
-            TestContext.Current.CancellationToken);
+        };
+        request.Headers.Host = $"{IssuerAlias}:{IssuerPort}";
+
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
         var token = await response.Content.ReadFromJsonAsync<TokenResponse>(TestContext.Current.CancellationToken);
 

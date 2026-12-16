@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 
-namespace MealMath.Api.Tests;
+namespace MealMath.IntegrationTests;
 
-public class MeEndpointTests(IssuerFixture fixture) : IClassFixture<IssuerFixture>
+public class MeEndpointTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 {
     [Fact]
     public async Task Without_a_token_returns_401()
@@ -38,7 +38,7 @@ public class MeEndpointTests(IssuerFixture fixture) : IClassFixture<IssuerFixtur
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await response.Content.ReadFromJsonAsync<Me>(TestContext.Current.CancellationToken);
-        Assert.Equal(new Me(IssuerFixture.UserId, IssuerFixture.UserName, IssuerFixture.UserEmail), me);
+        Assert.Equal(new Me(ApiFixture.UserId, ApiFixture.UserName, ApiFixture.UserEmail), me);
     }
 
     private async Task<HttpResponseMessage> GetMeAsync(string accessToken)

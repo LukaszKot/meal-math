@@ -1,9 +1,8 @@
-using MealMath.Infrastructure.Persistence;
+using DotNet.Testcontainers.Builders;
 
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.DependencyInjection;
 
-namespace MealMath.Infrastructure.Tests;
+namespace MealMath.IntegrationTests;
 
 public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<SqlServerFixture>
 {
@@ -17,9 +16,10 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     [InlineData("id-meal-math-jobs")]
     public async Task Migrate_grants_the_identity_read_and_write_only(string user)
     {
-        var connectionString = await CreateDatabaseAsync($"grants_{user.Replace('-', '_')}", CreateIdentityUsers);
+        var database = $"grants_{user.Replace('-', '_')}";
+        var connectionString = await CreateDatabaseAsync(database, CreateIdentityUsers);
 
-        await MigrateAsync(connectionString);
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString(database)));
 
         Assert.Equal(1, await ScalarAsync(connectionString, $"SELECT IS_ROLEMEMBER(N'db_datareader', N'{user}')"));
         Assert.Equal(1, await ScalarAsync(connectionString, $"SELECT IS_ROLEMEMBER(N'db_datawriter', N'{user}')"));
@@ -31,7 +31,7 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     {
         var connectionString = await CreateDatabaseAsync("without_identities");
 
-        await MigrateAsync(connectionString);
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("without_identities")));
 
         Assert.True(await AppliedMigrationsAsync(connectionString) > 0);
     }
@@ -41,29 +41,37 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     {
         var connectionString = await CreateDatabaseAsync("twice", CreateIdentityUsers);
 
-        await MigrateAsync(connectionString);
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("twice")));
         var applied = await AppliedMigrationsAsync(connectionString);
-        await MigrateAsync(connectionString);
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("twice")));
 
         Assert.Equal(applied, await AppliedMigrationsAsync(connectionString));
     }
 
     [Fact]
-    public async Task Migrate_throws_when_it_cannot_connect()
+    public async Task Migrate_exits_non_zero_when_it_cannot_connect()
     {
-        var connectionString = new SqlConnectionStringBuilder(await CreateDatabaseAsync("wrong_password"))
+        await CreateDatabaseAsync("wrong_password");
+        var connectionString = new SqlConnectionStringBuilder(fixture.NetworkConnectionString("wrong_password"))
         {
             Password = "not-the-password",
         }.ConnectionString;
 
-        await Assert.ThrowsAnyAsync<Exception>(() => MigrateAsync(connectionString));
+        Assert.NotEqual(0, await RunMigrateAsync(connectionString));
     }
 
-    private static async Task MigrateAsync(string connectionString)
+    private async Task<long> RunMigrateAsync(string connectionString)
     {
-        await using var services = new ServiceCollection().AddPersistence(connectionString).BuildServiceProvider();
+        await using var migrate = new ContainerBuilder(fixture.ApiImage)
+            .WithNetwork(fixture.Network)
+            .WithEntrypoint("dotnet", "/app/jobs/MealMath.Jobs.dll")
+            .WithCommand("migrate")
+            .WithEnvironment("ConnectionStrings__MealMath", connectionString)
+            .Build();
 
-        await DatabaseMigrator.MigrateAsync(services, TestContext.Current.CancellationToken);
+        await migrate.StartAsync(TestContext.Current.CancellationToken);
+
+        return await migrate.GetExitCodeAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<string> CreateDatabaseAsync(string name, string? setup = null)

@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 
-namespace MealMath.Infrastructure.Tests;
+namespace MealMath.IntegrationTests;
 
 public class SqlAuthenticationTests
 {
