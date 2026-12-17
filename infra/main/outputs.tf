@@ -12,6 +12,21 @@ output "web_default_hostname" {
   value       = azurerm_static_web_app.web.default_host_name
 }
 
+output "web_client_id" {
+  value     = azuread_application.web.client_id
+  sensitive = true
+}
+
+output "ios_client_id" {
+  value     = azuread_application.ios.client_id
+  sensitive = true
+}
+
+output "api_scope" {
+  value     = "${azuread_application_identifier_uri.api.identifier_uri}/access_as_user"
+  sensitive = true
+}
+
 output "key_vault_name" {
   value = azurerm_key_vault.main.name
 }

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
 
-namespace MealMath.Api.Tests;
+namespace MealMath.IntegrationTests;
 
 public class DataProtectionTests
 {

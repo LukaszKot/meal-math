@@ -2,7 +2,7 @@ using System.Net;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace MealMath.Api.Tests;
+namespace MealMath.IntegrationTests;
 
 public class HealthEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {

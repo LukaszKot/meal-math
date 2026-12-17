@@ -34,3 +34,36 @@ variable "key_vault_secrets_officer_object_id" {
     error_message = "key_vault_secrets_officer_object_id is empty. Set the KEY_VAULT_SECRETS_OFFICER_OBJECT_ID GitHub Actions secret."
   }
 }
+
+variable "external_id_tenant_id" {
+  description = "The shared External ID tenant's ID, from platform's external_id_tenant_id output. Set from the EXTERNAL_ID_TENANT_ID GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.external_id_tenant_id) > 0
+    error_message = "external_id_tenant_id is empty. Set the EXTERNAL_ID_TENANT_ID GitHub Actions secret."
+  }
+}
+
+variable "external_id_authority" {
+  description = "The shared External ID tenant's authority, https://<name>.ciamlogin.com/, from platform's external_id_authority output. Set from the EXTERNAL_ID_AUTHORITY GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.external_id_authority) > 0
+    error_message = "external_id_authority is empty. Set the EXTERNAL_ID_AUTHORITY GitHub Actions secret."
+  }
+}
+
+variable "external_id_ci_client_id" {
+  description = "Client ID of meal-math-github-actions-identity in the External ID tenant. Set from the EXTERNAL_ID_CI_CLIENT_ID GitHub Actions secret."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.external_id_ci_client_id) > 0
+    error_message = "external_id_ci_client_id is empty. Set the EXTERNAL_ID_CI_CLIENT_ID GitHub Actions secret."
+  }
+}

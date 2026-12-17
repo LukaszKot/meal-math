@@ -32,6 +32,13 @@ Copy them from `platform/infra/bootstrap`'s outputs (`terraform output -json app
 | `AZURE_RESOURCE_GROUP` | Variable | `apps["meal-math"].resource_group_name` |
 | `TFSTATE_CONTAINER` | Variable | `apps["meal-math"].tfstate_container_name` |
 | `SQL_DATABASE_NAME` | Variable | `meal_math_database_name` (platform `infra/main`) |
+| `EXTERNAL_ID_CI_CLIENT_ID` | Secret | Not from `platform`: `meal-math-github-actions-identity`'s client ID, see [External ID](#external-id) |
+| `EXTERNAL_ID_TENANT_ID` | Secret | `external_id_tenant_id` (platform `infra/main`) |
+| `EXTERNAL_ID_AUTHORITY` | Secret | `external_id_authority` (platform `infra/main`) |
+| `AUTH_WEB_CLIENT_ID` | Secret | Not from `platform`: this repo's `web_client_id` output, after its first apply |
+| `AUTH_API_SCOPE` | Secret | Not from `platform`: this repo's `api_scope` output, after its first apply |
+
+The External ID values are Secrets like the other identifiers, even though the web app's JavaScript carries them (ADR-0002).
 
 The workflow sets the state key, `main.tfstate`.
 
@@ -45,6 +52,8 @@ The workflow sets the state key, `main.tfstate`.
 | `key_vault_name`, `key_vault_uri` | The Key Vault's name and URI. |
 | `key_vault_secret_names` | The names of the secrets whose values are set by hand. See [Key Vault](#key-vault). |
 | `data_protection_blob_uri` | The blob that holds the API's data protection key ring. |
+| `web_client_id`, `ios_client_id` | Client IDs of the `meal-math-web` and `meal-math-ios` registrations in External ID. Sensitive. |
+| `api_scope` | The API scope that the web and iOS apps request, `api://<api client id>/access_as_user`. Sensitive. |
 | `api_identity_client_id`, `jobs_identity_client_id`, `migrations_identity_client_id` | Client IDs of the three managed identities. Sensitive. `platform` creates database users from them (PA-281). |
 | `api_identity_principal_id`, `jobs_identity_principal_id`, `migrations_identity_principal_id` | Principal IDs of the same identities, for role assignments. Sensitive. |
 
@@ -99,9 +108,49 @@ Images are public GHCR packages, so no registry credentials are needed.
 - A deploy with the deployment token records the repository and branch on the app, so Terraform ignores `repository_branch` and `repository_url`.
 - Runs are grouped per PR, or one group for `main`. A new push to a PR cancels its running preview deploy, and deploys to `main` always finish.
 - `web/public/staticwebapp.config.json` rewrites unknown paths to `index.html`, so client-side routes work on reload.
+- The build gets the API's URL as `VITE_API_BASE_URL`, read from `meal-math-api`'s ingress, and the sign-in settings `VITE_AUTH_CLIENT_ID`, `VITE_AUTH_AUTHORITY` and `VITE_API_SCOPE` from the variables above. Fork and Dependabot PRs can't sign in to Azure, so `web.yml` doesn't build them; the `web` job in `ci.yml` still lints, tests and builds them.
 - The API's CORS allows only the production origin, `https://<web_default_hostname>` (`Cors__AllowedOrigins__0` on `meal-math-api`), and `http://localhost:5173` in development (`appsettings.Development.json`). PR previews have their own hostnames, so they can't call the API.
 
 The first merge that adds the app can run `web.yml` before the Terraform apply has created it. If the deploy fails for that reason, re-run it once the apply is done.
+
+## External ID
+
+`identity.tf` registers Meal Math in platform's shared External ID tenant (ADR-0002):
+
+- `meal-math-api` exposes the scope `access_as_user` and issues v2 access tokens. Its identifier URI is `api://<client id>`.
+- `meal-math-web` is the SPA. Its redirect URIs are `https://<web_default_hostname>/` and `http://localhost:5173/`.
+- `meal-math-ios` is a public client with the redirect URI `msauth.com.lukaszkot.mealmath://auth`.
+- The web and iOS apps are pre-authorised for the API scope. They also have an admin grant for Graph `openid` and `offline_access`, because External ID users can't consent themselves.
+- The user flow `meal-math` (email with password) is linked to the web and iOS apps, with **self-service sign-up disabled**. Only accounts that already exist in the tenant can sign in.
+
+The API gets `Authentication__Authority` (`https://<tenant name>.ciamlogin.com/<tenant id>/v2.0`) and `Authentication__Audience` (the API's client ID). Every route under `/api/v1` needs a token for that audience with the `access_as_user` scope. `GET /api/v1/me` returns the caller's `oid`, name and email.
+
+PR previews can't sign in, because SPA redirect URIs can't use wildcards.
+
+### One-time setup by hand
+
+The `azuread` and `msgraph` providers sign in to the External ID tenant as `meal-math-github-actions-identity`. Meal Math's main CI identity lives in the workforce tenant and has no rights there. Before the first plan that includes `identity.tf`, while signed in to the External ID tenant as an admin:
+
+1. Create an app registration `meal-math-github-actions-identity`.
+2. Add federated credentials for GitHub Actions. The repo uses GitHub's immutable subject format, with owner ID `34397687` and repository ID `1479523900`, so the subjects are `repo:LukaszKot@34397687/meal-math@1479523900:ref:refs/heads/main` and `repo:LukaszKot@34397687/meal-math@1479523900:pull_request`.
+3. Add these Microsoft Graph **application** permissions and grant admin consent:
+   - `Application.ReadWrite.OwnedBy`
+   - `Application.Read.All`
+   - `DelegatedPermissionGrant.ReadWrite.All`
+   - `EventListener.ReadWrite.All`
+4. Set its client ID as the `EXTERNAL_ID_CI_CLIENT_ID` secret, and platform's External ID outputs as the `EXTERNAL_ID_TENANT_ID` and `EXTERNAL_ID_AUTHORITY` secrets.
+
+After the first apply, set the `AUTH_WEB_CLIENT_ID` and `AUTH_API_SCOPE` secrets, then re-run the Web workflow on `main`. The outputs are sensitive, so read the values from the External ID tenant:
+
+```sh
+az login --tenant <external id tenant id> --allow-no-subscriptions
+az ad app list --display-name meal-math-web --query "[0].appId" -o tsv
+az ad app list --display-name meal-math-api --query "[0].identifierUris[0]" -o tsv
+```
+
+`AUTH_WEB_CLIENT_ID` is the first value. `AUTH_API_SCOPE` is the second value followed by `/access_as_user`.
+
+For local sign-in, copy `web/.env.example` to `web/.env.local` and fill in the same values: `VITE_AUTH_AUTHORITY` is `<authority><tenant id>`. Run the API with `Authentication__Authority` and `Authentication__Audience` set the same way as the container app.
 
 ## Key Vault
 
