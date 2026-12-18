@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MealMath.Architecture.Tests/MealMath.Architecture.Tests.csproj" />
+    <Project Path="tests/MealMath.Domain.Tests/MealMath.Domain.Tests.csproj" />
     <Project Path="tests/MealMath.IntegrationTests/MealMath.IntegrationTests.csproj" />
   </Folder>
 </Solution>

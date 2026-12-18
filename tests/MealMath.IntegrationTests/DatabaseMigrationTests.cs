@@ -1,5 +1,3 @@
-using DotNet.Testcontainers.Builders;
-
 using Microsoft.Data.SqlClient;
 
 namespace MealMath.IntegrationTests;
@@ -60,19 +58,8 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.NotEqual(0, await RunMigrateAsync(connectionString));
     }
 
-    private async Task<long> RunMigrateAsync(string connectionString)
-    {
-        await using var migrate = new ContainerBuilder(fixture.ApiImage)
-            .WithNetwork(fixture.Network)
-            .WithEntrypoint("dotnet", "/app/jobs/MealMath.Jobs.dll")
-            .WithCommand("migrate")
-            .WithEnvironment("ConnectionStrings__MealMath", connectionString)
-            .Build();
-
-        await migrate.StartAsync(TestContext.Current.CancellationToken);
-
-        return await migrate.GetExitCodeAsync(TestContext.Current.CancellationToken);
-    }
+    private Task<long> RunMigrateAsync(string connectionString) =>
+        MigrateJob.RunAsync(fixture.ApiImage, fixture.Network, connectionString);
 
     private async Task<string> CreateDatabaseAsync(string name, string? setup = null)
     {

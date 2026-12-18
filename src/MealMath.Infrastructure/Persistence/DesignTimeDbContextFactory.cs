@@ -1,3 +1,5 @@
+using MealMath.Infrastructure.Tenancy;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -10,6 +12,6 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<M
         var options = new DbContextOptionsBuilder<MealMathDbContext>();
         options.UseMealMathSqlServer(connectionString: null);
 
-        return new MealMathDbContext(options.Options);
+        return new MealMathDbContext(options.Options, new TenantContext());
     }
 }
