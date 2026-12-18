@@ -4,6 +4,7 @@ using MealMath.Domain.Tenancy;
 using MealMath.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace MealMath.Infrastructure.Persistence;
@@ -11,6 +12,8 @@ namespace MealMath.Infrastructure.Persistence;
 public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> options, TenantContext tenantContext) : DbContext(options)
 {
     public const string Schema = "mealmath";
+
+    private const string TenantFilter = "Tenant";
 
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
@@ -24,12 +27,27 @@ public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> option
 
     private Guid? CurrentTenantId => tenantContext.TenantId;
 
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        EnsureChangesStayInCurrentTenant();
+
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        EnsureChangesStayInCurrentTenant();
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
 
         modelBuilder.Entity<Tenant>(tenant =>
         {
+            tenant.HasQueryFilter(TenantFilter, t => t.Id == CurrentTenantId);
             tenant.Property(t => t.Id).ValueGeneratedNever();
             tenant.Property(t => t.Name).HasMaxLength(200);
             tenant.Property(t => t.TimeZone).HasMaxLength(64);
@@ -68,11 +86,42 @@ public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> option
     private static bool IsTenantOwned(IMutableEntityType entityType) =>
         entityType.ClrType.IsAssignableTo(typeof(ITenantOwned));
 
+    private static string? TenantKeyOf(EntityEntry entry) => entry.Entity switch
+    {
+        Tenant => nameof(Tenant.Id),
+        ITenantOwned => nameof(ITenantOwned.TenantId),
+        _ => null,
+    };
+
     private void ConfigureTenantOwned<TEntity>(ModelBuilder modelBuilder)
-        where TEntity : class, ITenantOwned =>
-        modelBuilder.Entity<TEntity>()
-            .HasOne<Tenant>()
+        where TEntity : class, ITenantOwned
+    {
+        var entity = modelBuilder.Entity<TEntity>();
+        entity.HasQueryFilter(TenantFilter, e => e.TenantId == CurrentTenantId);
+        entity.HasOne<Tenant>()
             .WithMany()
-            .HasForeignKey(entity => entity.TenantId)
+            .HasForeignKey(e => e.TenantId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private void EnsureChangesStayInCurrentTenant()
+    {
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)
+                || TenantKeyOf(entry) is not { } tenantKey)
+            {
+                continue;
+            }
+
+            var tenantId = entry.Property(tenantKey);
+            if (CurrentTenantId is null
+                || !Equals(tenantId.CurrentValue, CurrentTenantId)
+                || (entry.State is not EntityState.Added && !Equals(tenantId.OriginalValue, CurrentTenantId)))
+            {
+                throw new InvalidOperationException(
+                    $"{entry.Metadata.ClrType.Name} isn't in the current tenant, so it can't be {entry.State.ToString().ToLowerInvariant()}.");
+            }
+        }
+    }
 }
