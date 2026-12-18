@@ -42,12 +42,13 @@ public class TenantIsolationTests(ApiFixture fixture) : IClassFixture<ApiFixture
     {
         var (tenantA, tenantB) = await TwoTenantsAsync();
         var slotOfA = await FirstSlotOfAsync(tenantA);
+        var nameOfA = slotOfA.Name;
 
         await using var db = fixture.CreateDbContext(tenantB);
         db.Attach(slotOfA).Property(slot => slot.Name).CurrentValue = "Taken over";
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(slotOfA.Name, (await FirstSlotOfAsync(tenantA)).Name);
+        Assert.Equal(nameOfA, (await FirstSlotOfAsync(tenantA)).Name);
     }
 
     [Fact]
