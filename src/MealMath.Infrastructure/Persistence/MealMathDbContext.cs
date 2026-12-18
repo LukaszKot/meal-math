@@ -49,14 +49,14 @@ public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> option
         {
             tenant.HasQueryFilter(TenantFilter, t => t.Id == CurrentTenantId);
             tenant.Property(t => t.Id).ValueGeneratedNever();
-            tenant.Property(t => t.Name).HasMaxLength(200);
+            tenant.Property(t => t.Name).HasMaxLength(256);
             tenant.Property(t => t.TimeZone).HasMaxLength(64);
         });
 
         modelBuilder.Entity<UserProfile>(user =>
         {
             user.Property(u => u.Id).ValueGeneratedNever();
-            user.Property(u => u.DisplayName).HasMaxLength(200);
+            user.Property(u => u.DisplayName).HasMaxLength(256);
         });
 
         modelBuilder.Entity<TenantMembership>(membership =>

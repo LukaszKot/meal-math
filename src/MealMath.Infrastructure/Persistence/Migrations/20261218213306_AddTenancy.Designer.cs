@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MealMath.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(MealMathDbContext))]
-[Migration("20261218211723_AddTenancy")]
-partial class _20261218211723_AddTenancy
+[Migration("20261218213306_AddTenancy")]
+partial class _20261218213306_AddTenancy
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -59,8 +59,8 @@ partial class _20261218211723_AddTenancy
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("TimeZone")
                     .IsRequired()
@@ -121,8 +121,8 @@ partial class _20261218211723_AddTenancy
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<Guid>("TenantId")
                     .HasColumnType("uniqueidentifier");

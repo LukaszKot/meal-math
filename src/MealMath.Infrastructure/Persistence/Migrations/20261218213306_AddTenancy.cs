@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MealMath.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261218211723_AddTenancy : Migration
+public partial class _20261218213306_AddTenancy : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -21,7 +21,7 @@ public partial class _20261218211723_AddTenancy : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                 TimeZone = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                 CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
             },
@@ -82,7 +82,7 @@ public partial class _20261218211723_AddTenancy : Migration
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 TenantId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                DisplayName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false)
+                DisplayName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false)
             },
             constraints: table =>
             {

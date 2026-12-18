@@ -16,7 +16,7 @@ partial class MealMathDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218211723_AddTenancy";
+    public override string LastMigrationId => "20261218213306_AddTenancy";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -61,8 +61,8 @@ partial class MealMathDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<string>("TimeZone")
                     .IsRequired()
@@ -123,8 +123,8 @@ partial class MealMathDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
-                    .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
 
                 b.Property<Guid>("TenantId")
                     .HasColumnType("uniqueidentifier");
