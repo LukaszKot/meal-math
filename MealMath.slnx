@@ -3,6 +3,7 @@
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/MealMath.Persistence/MealMath.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/MealMath.SharedKernel/MealMath.SharedKernel.csproj" />
+    <Project Path="src/BuildingBlocks/MealMath.SharedKernel.UnitTests/MealMath.SharedKernel.UnitTests.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
     <Project Path="src/Hosts/MealMath.Api/MealMath.Api.csproj" />
