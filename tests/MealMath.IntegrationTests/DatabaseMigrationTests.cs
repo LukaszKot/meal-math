@@ -35,6 +35,23 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     }
 
     [Fact]
+    public async Task Migrate_drops_the_legacy_mealmath_migrations_history()
+    {
+        var connectionString = await CreateDatabaseAsync("legacy_history", "CREATE SCHEMA [mealmath];");
+        await ExecuteAsync(connectionString, """
+            CREATE TABLE [mealmath].[__EFMigrationsHistory] (
+                [MigrationId] nvarchar(150) NOT NULL PRIMARY KEY,
+                [ProductVersion] nvarchar(32) NOT NULL);
+            INSERT INTO [mealmath].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
+            """);
+
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("legacy_history")));
+
+        Assert.Equal(0, await ScalarAsync(connectionString, "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = N'mealmath'"));
+        Assert.Equal(0, await ScalarAsync(connectionString, "SELECT COUNT(*) FROM sys.schemas WHERE name = N'mealmath'"));
+    }
+
+    [Fact]
     public async Task Migrate_twice_succeeds()
     {
         var connectionString = await CreateDatabaseAsync("twice", CreateIdentityUsers);
