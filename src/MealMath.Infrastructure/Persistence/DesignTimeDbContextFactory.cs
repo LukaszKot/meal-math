@@ -1,4 +1,4 @@
-using MealMath.Infrastructure.Tenancy;
+using MealMath.Application;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;

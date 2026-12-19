@@ -1,7 +1,7 @@
 using System.Reflection;
 
+using MealMath.Application;
 using MealMath.Domain.Tenancy;
-using MealMath.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace MealMath.Infrastructure.Persistence;
 
-public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> options, TenantContext tenantContext) : DbContext(options)
+public sealed class MealMathDbContext(DbContextOptions<MealMathDbContext> options, TenantContext tenantContext)
+    : DbContext(options), IMealMathDbContext
 {
     public const string Schema = "mealmath";
 

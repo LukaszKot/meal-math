@@ -1,4 +1,4 @@
-namespace MealMath.Infrastructure.Tenancy;
+namespace MealMath.Application;
 
 public sealed class TenantContext
 {

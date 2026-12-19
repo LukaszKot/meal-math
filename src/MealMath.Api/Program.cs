@@ -1,15 +1,28 @@
 using System.Security.Claims;
 
+using MealMath.Api;
 using MealMath.Api.Controllers;
+using MealMath.Application.Commands;
 using MealMath.Infrastructure.DataProtection;
 using MealMath.Infrastructure.Persistence;
+
+using Mediator;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options => options.Filters.Add<TenantResolutionFilter>());
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<UniqueConstraintConflictHandler>();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMealMathDataProtection(builder.Configuration, builder.Environment);
 builder.Services.AddPersistence(builder.Configuration.GetConnectionString("MealMath"));
+builder.Services.AddMediator((MediatorOptions options) =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies = [typeof(EnsureTenantCommand)];
+    options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
+});
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
     .AllowAnyHeader()
@@ -26,6 +39,7 @@ builder.Services.AddAuthorizationBuilder().AddPolicy("User", policy => policy
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

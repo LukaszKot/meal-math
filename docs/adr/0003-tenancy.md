@@ -1,7 +1,7 @@
 # ADR-0003: Tenancy: provisioning on first request, query filters, hard delete
 
 **Date**: 2026-12-18
-**Status**: accepted
+**Status**: accepted (amendment of 2026-12-19 proposed: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -27,9 +27,9 @@ The first request from an `oid` the API doesn't know creates:
 
 There's no allowlist. A user from another portfolio app who signs in gets their own empty, isolated tenant.
 
-The `User` policy now also requires an `oid` claim that is a GUID. An MVC resource filter runs after authorization on every controller action. It looks up the caller's `UserProfile`, provisions a tenant if there's none, and sets the request's `TenantContext`.
+The `User` policy now also requires an `oid` claim that is a GUID. An MVC resource filter runs after authorization on every controller action. It sends `EnsureTenantCommand` (ADR-0004), whose handler looks up the caller's `UserProfile`, provisions a tenant if there's none, and sets the request's `TenantContext`.
 
-Two parallel first requests both try to insert the same `UserProfile` primary key. The loser gets a duplicate-key error, rolls back, and reads the winner's tenant. So a user never ends up with two tenants.
+Two parallel first requests both try to insert the same `UserProfile` primary key. The loser's save fails with a duplicate-key error and rolls back, so a user never ends up with two tenants. *(Amended 2026-12-19.)* The losing request gets **409 Conflict** from `UniqueConstraintConflictHandler`, and the client retries it. Originally the loser re-read the winner's tenant and succeeded, but handlers no longer save themselves (ADR-0004).
 
 ### Isolation is enforced in the DbContext
 

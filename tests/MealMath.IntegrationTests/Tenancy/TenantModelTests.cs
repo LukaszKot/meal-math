@@ -1,6 +1,6 @@
+using MealMath.Application;
 using MealMath.Domain.Tenancy;
 using MealMath.Infrastructure.Persistence;
-using MealMath.Infrastructure.Tenancy;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;

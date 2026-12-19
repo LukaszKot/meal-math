@@ -42,25 +42,21 @@ public class TenantProvisioningTests(ApiFixture fixture) : IClassFixture<ApiFixt
     }
 
     [Fact]
-    public async Task Parallel_first_requests_provision_one_tenant()
+    public async Task Parallel_first_requests_provision_one_tenant_and_the_losers_get_409()
     {
         var userId = Guid.NewGuid();
         var tenants = await AllTenantsCountAsync();
+        using var client = await fixture.CreateClientAsync(userId);
 
-        await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => GetMeAsync(userId)));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 10)
+            .Select(_ => client.GetAsync("/api/v1/me", TestContext.Current.CancellationToken)));
+
+        Assert.All(responses, response => Assert.Contains(response.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }));
+        Assert.Contains(responses, response => response.StatusCode == HttpStatusCode.OK);
 
         Assert.Equal(tenants + 1, await AllTenantsCountAsync());
         await using var db = fixture.CreateDbContext(await fixture.TenantIdOfAsync(userId));
         Assert.Equal(1, await db.TenantMemberships.CountAsync(TestContext.Current.CancellationToken));
-    }
-
-    private async Task GetMeAsync(Guid userId)
-    {
-        using var client = await fixture.CreateClientAsync(userId);
-
-        var response = await client.GetAsync("/api/v1/me", TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     private async Task<int> AllTenantsCountAsync()

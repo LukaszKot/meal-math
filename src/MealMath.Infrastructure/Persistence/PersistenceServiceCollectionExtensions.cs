@@ -1,4 +1,4 @@
-using MealMath.Infrastructure.Tenancy;
+using MealMath.Application;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -11,7 +11,8 @@ public static class PersistenceServiceCollectionExtensions
     public static IServiceCollection AddPersistence(this IServiceCollection services, string? connectionString) =>
         services
             .AddScoped<TenantContext>()
-            .AddScoped<TenantProvisioner>()
+            .AddScoped<IMealMathDbContext>(provider => provider.GetRequiredService<MealMathDbContext>())
+            .AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<MealMathDbContext>())
             .AddDbContext<MealMathDbContext>(options => options.UseMealMathSqlServer(connectionString));
 
     internal static DbContextOptionsBuilder UseMealMathSqlServer(this DbContextOptionsBuilder options, string? connectionString) =>

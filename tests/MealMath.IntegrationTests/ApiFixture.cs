@@ -7,8 +7,8 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
 
+using MealMath.Application;
 using MealMath.Infrastructure.Persistence;
-using MealMath.Infrastructure.Tenancy;
 
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
