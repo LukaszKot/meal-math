@@ -1,7 +1,7 @@
 # ADR-0003: Tenancy: provisioning on first request, query filters, hard delete
 
 **Date**: 2026-12-18
-**Status**: accepted (amended 2026-12-19: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004; second amendment of 2026-12-19 proposed: modules, see ADR-0005)
+**Status**: accepted (amended 2026-12-19: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004; amended again 2026-12-19: modules, see ADR-0005)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -45,7 +45,7 @@ Two parallel first requests both try to insert the same `UserProfile` primary ke
 - `DELETE /api/v1/me` deletes the caller's `Tenant` row, which removes all of its data, and returns 204.
 - After the delete, the user's account still exists in External ID. The next request provisions a new, empty tenant.
 
-### Amendment: modules (2026-12-19, proposed)
+### Amendment: modules (2026-12-19)
 
 The backend is now a modular monolith (ADR-0005). That changes this decision in three places:
 

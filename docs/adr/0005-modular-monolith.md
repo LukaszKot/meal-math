@@ -1,7 +1,7 @@
 # ADR-0005: Modular monolith: each module has its own projects, DbContext and schema
 
 **Date**: 2026-12-19
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 

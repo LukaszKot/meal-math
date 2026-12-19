@@ -1,7 +1,7 @@
 # ADR-0004: Commands and queries through Mediator, with handlers in Application
 
 **Date**: 2026-12-19
-**Status**: accepted (amendment of 2026-12-19 proposed: modules, see ADR-0005)
+**Status**: accepted (amended 2026-12-19: modules, see ADR-0005)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -37,7 +37,7 @@ TaskHive solved the same problem in its ADR-0008 (PA-108). Meal Math follows it,
 - **Controllers and MVC filters depend on `ISender` only.** They build messages from `ApiControllerBase`'s user properties and route values. `TenantResolutionFilter` sends `EnsureTenantCommand`.
 - `MealMath.Architecture.Tests` fails if anything in `MealMath.Api.Controllers` depends on `MealMath.Infrastructure`.
 
-### Amendment: modules (2026-12-19, proposed)
+### Amendment: modules (2026-12-19)
 
 With modules (ADR-0005), Meal Math now matches TaskHive's ADR-0008 exactly:
 
