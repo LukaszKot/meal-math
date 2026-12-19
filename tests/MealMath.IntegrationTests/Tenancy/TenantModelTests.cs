@@ -1,6 +1,6 @@
-using MealMath.Application;
-using MealMath.Domain.Tenancy;
-using MealMath.Infrastructure.Persistence;
+using MealMath.SharedKernel;
+using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -50,8 +50,8 @@ public class TenantModelTests
 
     private static IModel Model()
     {
-        using var db = new MealMathDbContext(
-            new DbContextOptionsBuilder<MealMathDbContext>().UseSqlServer().Options,
+        using var db = new TenancyDbContext(
+            new DbContextOptionsBuilder<TenancyDbContext>().UseSqlServer().Options,
             new TenantContext());
 
         return db.Model;

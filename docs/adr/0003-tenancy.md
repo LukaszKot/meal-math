@@ -1,7 +1,7 @@
 # ADR-0003: Tenancy: provisioning on first request, query filters, hard delete
 
 **Date**: 2026-12-18
-**Status**: accepted (amended 2026-12-19: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004)
+**Status**: accepted (amended 2026-12-19: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004; second amendment of 2026-12-19 proposed: modules, see ADR-0005)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -44,6 +44,14 @@ Two parallel first requests both try to insert the same `UserProfile` primary ke
 - Every tenant-owned table has a foreign key to `Tenant` with `ON DELETE CASCADE`. `TenantMembership → UserProfile` is `NO ACTION`, so SQL Server sees only one cascade path.
 - `DELETE /api/v1/me` deletes the caller's `Tenant` row, which removes all of its data, and returns 204.
 - After the delete, the user's account still exists in External ID. The next request provisions a new, empty tenant.
+
+### Amendment: modules (2026-12-19, proposed)
+
+The backend is now a modular monolith (ADR-0005). That changes this decision in three places:
+
+- **The isolation applies to every module's DbContext.** The query filter and the `SaveChanges` guard live in `TenantScopedDbContext` (`MealMath.Persistence`), which every module's DbContext derives from. Tenancy's own DbContext is `TenancyDbContext`, in the `tenancy` schema.
+- **The cascade from `Tenant` only covers the Tenancy module's tables.** Other modules' tables carry `TenantId` without a foreign key to `tenancy.Tenants`. Each such module registers an `ITenantDataEraser`, and `DELETE /api/v1/me` runs every eraser before deleting the `Tenant` row.
+- **The model test that checks for the cascading foreign key covers Tenancy only.** `TenantDeletionTests` checks every table in every schema that has a `TenantId` column.
 
 ## Alternatives Considered
 

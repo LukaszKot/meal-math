@@ -1,6 +1,6 @@
 using System.Net;
 
-using MealMath.Domain.Tenancy;
+using MealMath.Tenancy.Domain;
 
 using Microsoft.EntityFrameworkCore;
 

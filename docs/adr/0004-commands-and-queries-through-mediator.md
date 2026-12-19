@@ -1,7 +1,7 @@
 # ADR-0004: Commands and queries through Mediator, with handlers in Application
 
 **Date**: 2026-12-19
-**Status**: accepted
+**Status**: accepted (amendment of 2026-12-19 proposed: modules, see ADR-0005)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -36,6 +36,17 @@ TaskHive solved the same problem in its ADR-0008 (PA-108). Meal Math follows it,
 - The API references `Mediator.SourceGenerator` and calls `AddMediator` with `ServiceLifetime.Scoped`, because handlers depend on the scoped DbContext and `TenantContext`. `Assemblies` lists `MealMath.Application`.
 - **Controllers and MVC filters depend on `ISender` only.** They build messages from `ApiControllerBase`'s user properties and route values. `TenantResolutionFilter` sends `EnsureTenantCommand`.
 - `MealMath.Architecture.Tests` fails if anything in `MealMath.Api.Controllers` depends on `MealMath.Infrastructure`.
+
+### Amendment: modules (2026-12-19, proposed)
+
+With modules (ADR-0005), Meal Math now matches TaskHive's ADR-0008 exactly:
+
+- **Messages live in each module's Contracts project.** Tenancy's are in `MealMath.Tenancy.Contracts`: `EnsureTenantCommand`, `DeleteMyTenantCommand`, `GetMeQuery` and `Me`.
+- **Handlers live in the module's Application project,** against `I<Module>DbContext`. Tenancy's handlers use `ITenancyDbContext`.
+- **`TenantContext`, `IUnitOfWork` and `ITenantDataEraser` live in `MealMath.SharedKernel`.**
+- **`UnitOfWorkBehavior` saves every `IUnitOfWork` in the request scope,** one per module DbContext.
+- **`AddMediator`'s `Assemblies` lists each module's Contracts and Application assemblies.**
+- **The architecture test** fails if controllers or filters depend on any module assembly other than a Contracts one.
 
 ## Alternatives Considered
 

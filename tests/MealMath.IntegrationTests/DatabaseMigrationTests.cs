@@ -39,10 +39,10 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     {
         var connectionString = await CreateDatabaseAsync("legacy_history", "CREATE SCHEMA [mealmath];");
         await ExecuteAsync(connectionString, """
-            CREATE TABLE [mealmath].[__EFMigrationsHistory] (
+            CREATE TABLE [tenancy].[__EFMigrationsHistory] (
                 [MigrationId] nvarchar(150) NOT NULL PRIMARY KEY,
                 [ProductVersion] nvarchar(32) NOT NULL);
-            INSERT INTO [mealmath].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
+            INSERT INTO [tenancy].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
             """);
 
         Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("legacy_history")));
@@ -92,7 +92,7 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     }
 
     private static Task<int> AppliedMigrationsAsync(string connectionString) =>
-        ScalarAsync(connectionString, "SELECT COUNT(*) FROM [mealmath].[__EFMigrationsHistory]");
+        ScalarAsync(connectionString, "SELECT COUNT(*) FROM [tenancy].[__EFMigrationsHistory]");
 
     private static async Task<int> ScalarAsync(string connectionString, string sql)
     {

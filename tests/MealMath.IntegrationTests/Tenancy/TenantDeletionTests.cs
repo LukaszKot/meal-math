@@ -1,7 +1,5 @@
 using System.Net;
 
-using MealMath.Infrastructure.Persistence;
-
 using Microsoft.Data.SqlClient;
 
 namespace MealMath.IntegrationTests.Tenancy;
@@ -21,7 +19,7 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var rowsOfA = await RowsPerTableAsync(tenantA);
         var rowsOfB = await RowsPerTableAsync(tenantB);
         Assert.Superset(
-            new HashSet<string> { "Tenants", "UserProfiles", "TenantMemberships", "TenantSettings", "MealSlots" },
+            new HashSet<string> { "tenancy.Tenants", "[tenancy].[UserProfiles]", "[tenancy].[TenantMemberships]", "[tenancy].[TenantSettings]", "[tenancy].[MealSlots]" },
             rowsOfA.Keys.ToHashSet());
         Assert.All(rowsOfA, table => Assert.Equal(0, table.Value));
         Assert.All(rowsOfB, table => Assert.True(table.Value > 0, $"{table.Key} lost tenant B's rows"));
@@ -63,11 +61,11 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
 
         var rows = new Dictionary<string, int>
         {
-            ["Tenants"] = await CountAsync(connection, $"SELECT COUNT(*) FROM [{MealMathDbContext.Schema}].[Tenants] WHERE [Id] = @tenantId", tenantId),
+            ["tenancy.Tenants"] = await CountAsync(connection, "SELECT COUNT(*) FROM [tenancy].[Tenants] WHERE [Id] = @tenantId", tenantId),
         };
         foreach (var table in await TenantOwnedTablesAsync(connection))
         {
-            rows[table] = await CountAsync(connection, $"SELECT COUNT(*) FROM [{MealMathDbContext.Schema}].[{table}] WHERE [TenantId] = @tenantId", tenantId);
+            rows[table] = await CountAsync(connection, $"SELECT COUNT(*) FROM {table} WHERE [TenantId] = @tenantId", tenantId);
         }
 
         return rows;
@@ -76,9 +74,8 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     private static async Task<List<string>> TenantOwnedTablesAsync(SqlConnection connection)
     {
         await using var command = new SqlCommand(
-            "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = @schema AND COLUMN_NAME = 'TenantId'",
+            "SELECT QUOTENAME(TABLE_SCHEMA) + '.' + QUOTENAME(TABLE_NAME) FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = 'TenantId'",
             connection);
-        command.Parameters.AddWithValue("@schema", MealMathDbContext.Schema);
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
 
         var tables = new List<string>();

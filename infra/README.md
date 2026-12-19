@@ -79,13 +79,13 @@ Copy them into `platform`'s GitHub Actions Variables for PA-281.
 
 `platform` owns Meal Math's database, `sqldb-meal-math`, on the shared server (PA-281). It also creates the contained users `id-meal-math-api`, `id-meal-math-jobs` and `id-meal-math-migrations`. Platform grants only one role: `db_owner` to `id-meal-math-migrations`. Meal Math's migrations grant the rest. `InitialCreate` gives the API and the jobs `db_datareader` and `db_datawriter`.
 
-All three workloads get `ConnectionStrings__MealMath`, with `Authentication=Active Directory Managed Identity` and their own identity's client ID as `User Id`. There are no SQL passwords. The tables, and the migrations history (`mealmath.__EFMigrationsHistory`), are in the `mealmath` schema.
+All three workloads get `ConnectionStrings__MealMath`, with `Authentication=Active Directory Managed Identity` and their own identity's client ID as `User Id`. There are no SQL passwords. Each module has its own schema and its own migrations history (ADR-0005). Tenancy's tables and `tenancy.__EFMigrationsHistory` are in `tenancy`. Tenancy's `InitialCreate` drops the pre-module `mealmath.__EFMigrationsHistory`.
 
 To add a migration (.NET 11 SDK):
 
 ```sh
 dotnet tool exec dotnet-ef@11.0.0 -- migrations add <Name> \
-  -p src/MealMath.Infrastructure -s src/MealMath.Jobs -o Persistence/Migrations
+  -p src/Modules/<Module>/MealMath.<Module>.Infrastructure -s src/Hosts/MealMath.Jobs -o Persistence/Migrations
 ```
 
 The migration runs before the new API revision is live, while the old one still serves traffic, so it must stay backward compatible.

@@ -7,8 +7,8 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
 
-using MealMath.Application;
-using MealMath.Infrastructure.Persistence;
+using MealMath.SharedKernel;
+using MealMath.Tenancy.Infrastructure.Persistence;
 
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -70,9 +70,9 @@ public sealed class ApiFixture : IAsyncLifetime
     public async Task<HttpClient> CreateClientAsync(Guid userId) =>
         CreateClient(await ValidTokenAsync(userId.ToString()));
 
-    public MealMathDbContext CreateDbContext(Guid? tenantId = null) =>
+    public TenancyDbContext CreateDbContext(Guid? tenantId = null) =>
         new(
-            new DbContextOptionsBuilder<MealMathDbContext>().UseSqlServer(ConnectionString).Options,
+            new DbContextOptionsBuilder<TenancyDbContext>().UseSqlServer(ConnectionString).Options,
             new TenantContext { TenantId = tenantId });
 
     public async Task<Guid> SignInAsync(Guid userId)

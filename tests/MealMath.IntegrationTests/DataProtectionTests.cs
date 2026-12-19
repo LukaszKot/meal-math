@@ -1,4 +1,4 @@
-using MealMath.Infrastructure.DataProtection;
+using MealMath.Api.DataProtection;
 
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Hosting;
