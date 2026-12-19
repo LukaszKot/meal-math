@@ -1,7 +1,7 @@
 # ADR-0004: Commands and queries through Mediator, with handlers in Application
 
 **Date**: 2026-12-19
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
