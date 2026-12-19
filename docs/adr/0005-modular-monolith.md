@@ -18,8 +18,8 @@ TaskHive solved this in its ADR-0001 (PA-102) with a modular monolith. Meal Math
 ```
 src/
   BuildingBlocks/
-    MealMath.SharedKernel/      TenantId, TenantContext, ITenantOwned, IUnitOfWork, ITenantDataEraser, Result (no dependencies)
-    MealMath.Persistence/       TenantScopedDbContext: tenant query filter, write guard, TenantId converter (EF Core)
+    MealMath.SharedKernel/      TenantId, MealSlotId, TenantContext, ITenantOwned, IUnitOfWork, ITenantDataEraser, Result (no dependencies)
+    MealMath.Persistence/       TenantScopedDbContext: tenant query filter, write guard, TenantId and MealSlotId converters (EF Core)
   Hosts/
     MealMath.Api/               controllers, filters, Mediator, UnitOfWorkBehavior, data protection
     MealMath.Jobs/              migrate entrypoint, later the scheduled jobs

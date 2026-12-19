@@ -71,7 +71,7 @@ public class TenantIsolationTests(ApiFixture fixture) : IClassFixture<ApiFixture
         var (tenantA, tenantB) = await TwoTenantsAsync();
 
         await using var db = fixture.CreateDbContext(tenantB);
-        db.MealSlots.Add(new(Guid.NewGuid(), tenantA, "Midnight snack", 6));
+        db.MealSlots.Add(new(new MealSlotId(Guid.NewGuid()), tenantA, "Midnight snack", 6));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(TestContext.Current.CancellationToken));
     }

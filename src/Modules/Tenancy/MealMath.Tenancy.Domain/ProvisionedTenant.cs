@@ -30,6 +30,6 @@ public sealed record ProvisionedTenant(
                 ExpiryWarningDays.Default,
                 LeftoverDefaultDays.Default,
                 reminderTimeOfDay: new TimeOnly(12, 0)),
-            [.. DefaultSlotNames.Select((slotName, index) => new MealSlot(Guid.CreateVersion7(now), tenant.Id, slotName, index + 1))]);
+            [.. DefaultSlotNames.Select((slotName, index) => new MealSlot(new MealSlotId(Guid.CreateVersion7(now)), tenant.Id, slotName, index + 1))]);
     }
 }
