@@ -1,7 +1,7 @@
 # ADR-0003: Tenancy: provisioning on first request, query filters, hard delete
 
 **Date**: 2026-12-18
-**Status**: accepted (amendment of 2026-12-19 proposed: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004)
+**Status**: accepted (amended 2026-12-19: provisioning runs through Mediator, and a lost first-request race returns 409, see ADR-0004)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
