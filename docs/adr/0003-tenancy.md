@@ -1,7 +1,7 @@
 # ADR-0003: Tenancy: provisioning on first request, query filters, hard delete
 
 **Date**: 2026-12-18
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
