@@ -33,6 +33,21 @@ public class LayerDependencyTests
     public void Infrastructure_does_not_depend_on_hosts() =>
         AssertNoDependency(Infrastructure, [Api, Jobs]);
 
+    [Fact]
+    public void Controllers_and_filters_reach_use_cases_only_through_the_mediator()
+    {
+        var result = Types.InAssembly(Assembly.Load(Api))
+            .That()
+            .ResideInNamespace($"{Api}.Controllers")
+            .ShouldNot()
+            .HaveDependencyOn(Infrastructure)
+            .GetResult();
+
+        Assert.True(
+            result.IsSuccessful,
+            $"Controllers and filters depend on Infrastructure: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
     private static void AssertNoDependency(string assemblyName, string[] forbidden)
     {
         var result = Types.InAssembly(Assembly.Load(assemblyName))

@@ -7,9 +7,7 @@ namespace MealMath.Api.Controllers;
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected string? UserId => User.FindFirstValue("oid");
-
-    protected string? UserName => User.FindFirstValue("name");
+    protected Guid UserId => Guid.Parse(User.FindFirstValue("oid")!);
 
     protected string? UserEmail => User.FindFirstValue("email");
 }
