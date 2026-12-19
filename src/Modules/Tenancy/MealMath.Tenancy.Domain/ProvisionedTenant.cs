@@ -1,3 +1,7 @@
+using MealMath.Tenancy.Domain.Aggregates;
+using MealMath.Tenancy.Domain.Entities;
+using MealMath.Tenancy.Domain.ValueObjects;
+
 namespace MealMath.Tenancy.Domain;
 
 public sealed record ProvisionedTenant(

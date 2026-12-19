@@ -1,4 +1,5 @@
 using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Domain.ValueObjects;
 
 namespace MealMath.Tenancy.UnitTests;
 

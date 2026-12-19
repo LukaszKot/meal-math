@@ -1,6 +1,6 @@
 using MealMath.SharedKernel;
 
-namespace MealMath.Tenancy.Domain;
+namespace MealMath.Tenancy.Domain.Aggregates;
 
 public sealed class UserProfile(Guid id, Guid tenantId, string displayName) : ITenantOwned
 {

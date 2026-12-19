@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
 
-using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Domain.Entities;
 
 using Microsoft.EntityFrameworkCore;
 

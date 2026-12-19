@@ -26,7 +26,7 @@ partial class _20261219134517_InitialCreate
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.MealSlot", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Entities.MealSlot", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -49,7 +49,7 @@ partial class _20261219134517_InitialCreate
                 b.ToTable("MealSlots", "tenancy");
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.Tenant", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Aggregates.Tenant", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -72,7 +72,7 @@ partial class _20261219134517_InitialCreate
                 b.ToTable("Tenants", "tenancy");
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.TenantMembership", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Entities.TenantMembership", b =>
             {
                 b.Property<Guid>("TenantId")
                     .HasColumnType("uniqueidentifier");
@@ -92,7 +92,7 @@ partial class _20261219134517_InitialCreate
                 b.ToTable("TenantMemberships", "tenancy");
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.TenantSettings", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Aggregates.TenantSettings", b =>
             {
                 b.Property<Guid>("TenantId")
                     .HasColumnType("uniqueidentifier");
@@ -114,7 +114,7 @@ partial class _20261219134517_InitialCreate
                 b.ToTable("TenantSettings", "tenancy");
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.UserProfile", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Aggregates.UserProfile", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -134,42 +134,42 @@ partial class _20261219134517_InitialCreate
                 b.ToTable("UserProfiles", "tenancy");
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.MealSlot", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Entities.MealSlot", b =>
             {
-                b.HasOne("MealMath.Tenancy.Domain.Tenant", null)
+                b.HasOne("MealMath.Tenancy.Domain.Aggregates.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.TenantMembership", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Entities.TenantMembership", b =>
             {
-                b.HasOne("MealMath.Tenancy.Domain.Tenant", null)
+                b.HasOne("MealMath.Tenancy.Domain.Aggregates.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("MealMath.Tenancy.Domain.UserProfile", null)
+                b.HasOne("MealMath.Tenancy.Domain.Aggregates.UserProfile", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.TenantSettings", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Aggregates.TenantSettings", b =>
             {
-                b.HasOne("MealMath.Tenancy.Domain.Tenant", null)
+                b.HasOne("MealMath.Tenancy.Domain.Aggregates.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("MealMath.Tenancy.Domain.UserProfile", b =>
+        modelBuilder.Entity("MealMath.Tenancy.Domain.Aggregates.UserProfile", b =>
             {
-                b.HasOne("MealMath.Tenancy.Domain.Tenant", null)
+                b.HasOne("MealMath.Tenancy.Domain.Aggregates.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)

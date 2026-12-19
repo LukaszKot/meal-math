@@ -1,6 +1,7 @@
 using MealMath.SharedKernel;
+using MealMath.Tenancy.Domain.ValueObjects;
 
-namespace MealMath.Tenancy.Domain;
+namespace MealMath.Tenancy.Domain.Entities;
 
 public sealed class TenantMembership(Guid tenantId, Guid userId, TenantRole role) : ITenantOwned
 {

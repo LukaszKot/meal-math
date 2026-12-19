@@ -1,6 +1,6 @@
 using MealMath.SharedKernel;
 
-namespace MealMath.Tenancy.Domain;
+namespace MealMath.Tenancy.Domain.Entities;
 
 public sealed class MealSlot(Guid id, Guid tenantId, string name, int sortOrder) : ITenantOwned
 {

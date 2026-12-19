@@ -1,4 +1,4 @@
-namespace MealMath.Tenancy.Domain;
+namespace MealMath.Tenancy.Domain.Aggregates;
 
 public sealed class Tenant(Guid id, string name, string timeZone, DateTimeOffset createdAt)
 {

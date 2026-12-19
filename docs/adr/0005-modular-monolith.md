@@ -24,7 +24,7 @@ src/
     MealMath.Api/               controllers, filters, Mediator, UnitOfWorkBehavior, data protection
     MealMath.Jobs/              migrate entrypoint, later the scheduled jobs
   Modules/<Module>/
-    MealMath.<Module>.Domain          entities and domain logic; depends only on SharedKernel
+    MealMath.<Module>.Domain          Aggregates/, Entities/, ValueObjects/; depends only on SharedKernel
     MealMath.<Module>.Contracts       commands, queries and their result types (Mediator.Abstractions)
     MealMath.<Module>.Application     handlers, I<Module>DbContext (EF Core, no provider)
     MealMath.<Module>.Infrastructure  <Module>DbContext, migrations, Add<Module>Module

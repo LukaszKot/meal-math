@@ -3,7 +3,8 @@ using System.Reflection;
 using MealMath.Persistence;
 using MealMath.SharedKernel;
 using MealMath.Tenancy.Application;
-using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Domain.Aggregates;
+using MealMath.Tenancy.Domain.Entities;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

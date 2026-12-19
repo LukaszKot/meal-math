@@ -1,5 +1,5 @@
 using MealMath.SharedKernel;
-using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Domain.Aggregates;
 using MealMath.Tenancy.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
