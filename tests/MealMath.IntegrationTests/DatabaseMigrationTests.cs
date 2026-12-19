@@ -39,10 +39,10 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     {
         var connectionString = await CreateDatabaseAsync("legacy_history", "CREATE SCHEMA [mealmath];");
         await ExecuteAsync(connectionString, """
-            CREATE TABLE [tenancy].[__EFMigrationsHistory] (
+            CREATE TABLE [mealmath].[__EFMigrationsHistory] (
                 [MigrationId] nvarchar(150) NOT NULL PRIMARY KEY,
                 [ProductVersion] nvarchar(32) NOT NULL);
-            INSERT INTO [tenancy].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
+            INSERT INTO [mealmath].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
             """);
 
         Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("legacy_history")));
