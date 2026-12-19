@@ -278,11 +278,11 @@ Because the app is a multi-tenant SaaS but has one real user today:
 ```
 meal-math/
   src/
-    MealMath.Domain/          entities, Nutrition, InventoryProjection (no deps)
-    MealMath.Application/     use cases, ports (INotificationSender, IWeightSource)
-    MealMath.Infrastructure/  EF Core, Key Vault, APNs, WebPush, Garmin
-    MealMath.Api/             ASP.NET Core host, REST API only (web is on Static Web Apps)
-    MealMath.Jobs/            job entrypoints (scheduled reminders/sync, migrations)
+    BuildingBlocks/           SharedKernel, Persistence (tenant filter and guard)
+    Hosts/MealMath.Api/       ASP.NET Core host, REST API only (web is on Static Web Apps)
+    Hosts/MealMath.Jobs/      job entrypoints (scheduled reminders/sync, migrations)
+    Modules/<Module>/         Domain, Contracts, Application, Infrastructure, UnitTests (ADR-0005):
+                              Tenancy, Catalog, Planning, Kitchen, Catering, Body, Notifications
   tests/                      Domain unit, API integration (Testcontainers SQL), E2E (Playwright)
   web/                        React + Vite
   ios/                        Xcode project (SwiftUI)

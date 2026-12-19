@@ -7,6 +7,16 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
 
+using MealMath.SharedKernel;
+using MealMath.SharedKernel.ValueObjects;
+using MealMath.Tenancy.Domain.ValueObjects;
+using MealMath.Tenancy.Infrastructure.Persistence;
+
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+using Testcontainers.MsSql;
+
 namespace MealMath.IntegrationTests;
 
 public sealed class ApiFixture : IAsyncLifetime
@@ -19,9 +29,12 @@ public sealed class ApiFixture : IAsyncLifetime
     private const string IssuerAlias = "issuer";
     private const int IssuerPort = 8080;
     private const int ApiPort = 8080;
+    private const string SqlServerAlias = "sql";
+    private const string Database = "mealmath";
 
     private readonly INetwork network;
     private readonly IContainer issuer;
+    private readonly MsSqlContainer sqlServer;
     private IContainer? api;
 
     public ApiFixture()
@@ -36,7 +49,14 @@ public sealed class ApiFixture : IAsyncLifetime
                 .ForPort(IssuerPort)
                 .ForPath("/default/.well-known/openid-configuration")))
             .Build();
+        sqlServer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
+            .WithNetwork(network)
+            .WithNetworkAliases(SqlServerAlias)
+            .Build();
     }
+
+    public string ConnectionString =>
+        new SqlConnectionStringBuilder(sqlServer.GetConnectionString()) { InitialCatalog = Database }.ConnectionString;
 
     public HttpClient CreateClient() =>
         new() { BaseAddress = new Uri($"http://{api!.Hostname}:{api.GetMappedPublicPort(ApiPort)}") };
@@ -49,18 +69,58 @@ public sealed class ApiFixture : IAsyncLifetime
         return client;
     }
 
-    public Task<string> ValidTokenAsync() => TokenAsync(TokenKind.Valid);
+    public async Task<HttpClient> CreateClientAsync(Guid userId) =>
+        CreateClient(await ValidTokenAsync(userId.ToString()));
 
-    public Task<string> TokenWithoutScopeAsync() => TokenAsync(TokenKind.WithoutScope);
+    public TenancyDbContext CreateDbContext(TenantId? tenantId = null) =>
+        new(
+            new DbContextOptionsBuilder<TenancyDbContext>().UseSqlServer(ConnectionString).Options,
+            new TenantContext { TenantId = tenantId });
 
-    public Task<string> TokenForAnotherAudienceAsync() => TokenAsync(TokenKind.AnotherAudience);
+    public async Task<TenantId> SignInAsync(Guid userId)
+    {
+        using var client = await CreateClientAsync(userId);
+        using var response = await client.GetAsync("/api/v1/me", TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        return await TenantIdOfAsync(userId);
+    }
+
+    public async Task<TenantId> TenantIdOfAsync(Guid userId)
+    {
+        await using var db = CreateDbContext();
+
+        return await db.UserProfiles.IgnoreQueryFilters()
+            .Where(user => user.Id == new UserProfileId(userId))
+            .Select(user => user.TenantId)
+            .SingleAsync(TestContext.Current.CancellationToken);
+    }
+
+    public Task<string> ValidTokenAsync(string userId = UserId) => TokenAsync(TokenKind.Valid, userId);
+
+    public Task<string> TokenWithoutScopeAsync() => TokenAsync(TokenKind.WithoutScope, UserId);
+
+    public Task<string> TokenForAnotherAudienceAsync() => TokenAsync(TokenKind.AnotherAudience, UserId);
 
     public async ValueTask InitializeAsync()
     {
         await network.CreateAsync();
         var startIssuer = issuer.StartAsync();
+        var startSqlServer = sqlServer.StartAsync();
         var apiImage = await SharedApiImage.GetAsync();
         await startIssuer;
+        await startSqlServer;
+
+        var networkConnectionString = new SqlConnectionStringBuilder(sqlServer.GetConnectionString())
+        {
+            DataSource = $"{SqlServerAlias},{MsSqlBuilder.MsSqlPort}",
+            InitialCatalog = Database,
+        }.ConnectionString;
+        var migrateExitCode = await MigrateJob.RunAsync(apiImage, network, networkConnectionString);
+        if (migrateExitCode != 0)
+        {
+            throw new InvalidOperationException($"The migrate job exited with {migrateExitCode}.");
+        }
 
         api = new ContainerBuilder(apiImage)
             .WithNetwork(network)
@@ -69,6 +129,7 @@ public sealed class ApiFixture : IAsyncLifetime
             .WithEnvironment("Authentication__Authority", $"http://{IssuerAlias}:{IssuerPort}/default")
             .WithEnvironment("Authentication__Audience", Audience)
             .WithEnvironment("Authentication__RequireHttpsMetadata", "false")
+            .WithEnvironment("ConnectionStrings__MealMath", networkConnectionString)
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
                 .ForPort(ApiPort)
                 .ForPath("/health")))
@@ -84,10 +145,11 @@ public sealed class ApiFixture : IAsyncLifetime
         }
 
         await issuer.DisposeAsync();
+        await sqlServer.DisposeAsync();
         await network.DisposeAsync();
     }
 
-    private async Task<string> TokenAsync(string kind)
+    private async Task<string> TokenAsync(string kind, string userId)
     {
         using var http = new HttpClient();
         using var request = new HttpRequestMessage(
@@ -97,7 +159,7 @@ public sealed class ApiFixture : IAsyncLifetime
             Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["grant_type"] = "client_credentials",
-                ["client_id"] = UserId,
+                ["client_id"] = userId,
                 ["client_secret"] = "test-secret",
                 ["scope"] = kind,
             }),

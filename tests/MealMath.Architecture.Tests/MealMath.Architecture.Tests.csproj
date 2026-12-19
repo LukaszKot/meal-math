@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/MealMath.Api/MealMath.Api.csproj" />
-    <ProjectReference Include="../../src/MealMath.Jobs/MealMath.Jobs.csproj" />
+    <ProjectReference Include="../../src/Hosts/MealMath.Api/MealMath.Api.csproj" />
+    <ProjectReference Include="../../src/Hosts/MealMath.Jobs/MealMath.Jobs.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,10 +1,21 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/MealMath.Api/MealMath.Api.csproj" />
-    <Project Path="src/MealMath.Application/MealMath.Application.csproj" />
-    <Project Path="src/MealMath.Domain/MealMath.Domain.csproj" />
-    <Project Path="src/MealMath.Infrastructure/MealMath.Infrastructure.csproj" />
-    <Project Path="src/MealMath.Jobs/MealMath.Jobs.csproj" />
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/MealMath.Persistence/MealMath.Persistence.csproj" />
+    <Project Path="src/BuildingBlocks/MealMath.SharedKernel/MealMath.SharedKernel.csproj" />
+    <Project Path="src/BuildingBlocks/MealMath.SharedKernel.UnitTests/MealMath.SharedKernel.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/MealMath.Api/MealMath.Api.csproj" />
+    <Project Path="src/Hosts/MealMath.Jobs/MealMath.Jobs.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Tenancy/">
+    <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Application/MealMath.Tenancy.Application.csproj" />
+    <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Contracts/MealMath.Tenancy.Contracts.csproj" />
+    <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Domain/MealMath.Tenancy.Domain.csproj" />
+    <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Infrastructure/MealMath.Tenancy.Infrastructure.csproj" />
+    <Project Path="src/Modules/Tenancy/MealMath.Tenancy.UnitTests/MealMath.Tenancy.UnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MealMath.Architecture.Tests/MealMath.Architecture.Tests.csproj" />

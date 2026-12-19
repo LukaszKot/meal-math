@@ -1,5 +1,3 @@
-using DotNet.Testcontainers.Builders;
-
 using Microsoft.Data.SqlClient;
 
 namespace MealMath.IntegrationTests;
@@ -37,6 +35,23 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     }
 
     [Fact]
+    public async Task Migrate_drops_the_legacy_mealmath_migrations_history()
+    {
+        var connectionString = await CreateDatabaseAsync("legacy_history", "CREATE SCHEMA [mealmath];");
+        await ExecuteAsync(connectionString, """
+            CREATE TABLE [mealmath].[__EFMigrationsHistory] (
+                [MigrationId] nvarchar(150) NOT NULL PRIMARY KEY,
+                [ProductVersion] nvarchar(32) NOT NULL);
+            INSERT INTO [mealmath].[__EFMigrationsHistory] VALUES (N'20261209092740_InitialCreate', N'11.0.0');
+            """);
+
+        Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("legacy_history")));
+
+        Assert.Equal(0, await ScalarAsync(connectionString, "SELECT COUNT(*) FROM sys.tables WHERE SCHEMA_NAME(schema_id) = N'mealmath'"));
+        Assert.Equal(0, await ScalarAsync(connectionString, "SELECT COUNT(*) FROM sys.schemas WHERE name = N'mealmath'"));
+    }
+
+    [Fact]
     public async Task Migrate_twice_succeeds()
     {
         var connectionString = await CreateDatabaseAsync("twice", CreateIdentityUsers);
@@ -60,19 +75,8 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.NotEqual(0, await RunMigrateAsync(connectionString));
     }
 
-    private async Task<long> RunMigrateAsync(string connectionString)
-    {
-        await using var migrate = new ContainerBuilder(fixture.ApiImage)
-            .WithNetwork(fixture.Network)
-            .WithEntrypoint("dotnet", "/app/jobs/MealMath.Jobs.dll")
-            .WithCommand("migrate")
-            .WithEnvironment("ConnectionStrings__MealMath", connectionString)
-            .Build();
-
-        await migrate.StartAsync(TestContext.Current.CancellationToken);
-
-        return await migrate.GetExitCodeAsync(TestContext.Current.CancellationToken);
-    }
+    private Task<long> RunMigrateAsync(string connectionString) =>
+        MigrateJob.RunAsync(fixture.ApiImage, fixture.Network, connectionString);
 
     private async Task<string> CreateDatabaseAsync(string name, string? setup = null)
     {
@@ -88,7 +92,7 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     }
 
     private static Task<int> AppliedMigrationsAsync(string connectionString) =>
-        ScalarAsync(connectionString, "SELECT COUNT(*) FROM [mealmath].[__EFMigrationsHistory]");
+        ScalarAsync(connectionString, "SELECT COUNT(*) FROM [tenancy].[__EFMigrationsHistory]");
 
     private static async Task<int> ScalarAsync(string connectionString, string sql)
     {

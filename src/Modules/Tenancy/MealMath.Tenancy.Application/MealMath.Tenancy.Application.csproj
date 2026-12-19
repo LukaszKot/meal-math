@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/MealMath.Persistence/MealMath.Persistence.csproj" />
+    <ProjectReference Include="../MealMath.Tenancy.Contracts/MealMath.Tenancy.Contracts.csproj" />
+    <ProjectReference Include="../MealMath.Tenancy.Domain/MealMath.Tenancy.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

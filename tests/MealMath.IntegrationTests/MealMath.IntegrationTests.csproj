@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/MealMath.Api/MealMath.Api.csproj" />
+    <ProjectReference Include="../../src/Hosts/MealMath.Api/MealMath.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
