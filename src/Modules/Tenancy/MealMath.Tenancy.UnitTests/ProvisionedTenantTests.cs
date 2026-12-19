@@ -5,7 +5,7 @@ namespace MealMath.Tenancy.UnitTests;
 
 public class ProvisionedTenantTests
 {
-    private static readonly Guid UserId = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
+    private static readonly UserProfileId UserId = new(Guid.Parse("00000000-0000-0000-0000-0000000000a1"));
     private static readonly DateTimeOffset Now = new(2026, 12, 18, 9, 30, 0, TimeSpan.Zero);
 
     private readonly ProvisionedTenant provisioned = ProvisionedTenant.For(UserId, "Ada Lovelace", Now);
@@ -13,7 +13,7 @@ public class ProvisionedTenantTests
     [Fact]
     public void Creates_a_tenant_named_after_the_user_in_Warsaw_time()
     {
-        Assert.NotEqual(Guid.Empty, provisioned.Tenant.Id);
+        Assert.NotEqual(Guid.Empty, provisioned.Tenant.Id.Value);
         Assert.Equal("Ada Lovelace", provisioned.Tenant.Name);
         Assert.Equal("Europe/Warsaw", provisioned.Tenant.TimeZone);
         Assert.Equal(Now, provisioned.Tenant.CreatedAt);
@@ -39,9 +39,9 @@ public class ProvisionedTenantTests
     public void Creates_the_default_settings()
     {
         Assert.Equal(provisioned.Tenant.Id, provisioned.Settings.TenantId);
-        Assert.Equal(3, provisioned.Settings.LookAheadDays);
-        Assert.Equal(2, provisioned.Settings.ExpiryWarningDays);
-        Assert.Equal(3, provisioned.Settings.LeftoverDefaultDays);
+        Assert.Equal(3, provisioned.Settings.LookAheadDays.Value);
+        Assert.Equal(2, provisioned.Settings.ExpiryWarningDays.Value);
+        Assert.Equal(3, provisioned.Settings.LeftoverDefaultDays.Value);
         Assert.Equal(new TimeOnly(12, 0), provisioned.Settings.ReminderTimeOfDay);
     }
 

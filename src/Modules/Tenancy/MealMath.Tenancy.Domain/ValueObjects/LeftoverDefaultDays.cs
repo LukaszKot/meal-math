@@ -17,5 +17,8 @@ public sealed record LeftoverDefaultDays
 
     public int Value { get; }
 
-    public static Result<LeftoverDefaultDays> Create(int value) => throw new NotImplementedException();
+    public static Result<LeftoverDefaultDays> Create(int value) =>
+        value is < Min or > Max
+            ? Error.Validation($"Leftovers must keep {Min} to {Max} days.")
+            : new LeftoverDefaultDays(value);
 }

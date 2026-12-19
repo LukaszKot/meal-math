@@ -8,6 +8,8 @@ using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
 
 using MealMath.SharedKernel;
+using MealMath.SharedKernel.ValueObjects;
+using MealMath.Tenancy.Domain.ValueObjects;
 using MealMath.Tenancy.Infrastructure.Persistence;
 
 using Microsoft.Data.SqlClient;
@@ -70,12 +72,12 @@ public sealed class ApiFixture : IAsyncLifetime
     public async Task<HttpClient> CreateClientAsync(Guid userId) =>
         CreateClient(await ValidTokenAsync(userId.ToString()));
 
-    public TenancyDbContext CreateDbContext(Guid? tenantId = null) =>
+    public TenancyDbContext CreateDbContext(TenantId? tenantId = null) =>
         new(
             new DbContextOptionsBuilder<TenancyDbContext>().UseSqlServer(ConnectionString).Options,
             new TenantContext { TenantId = tenantId });
 
-    public async Task<Guid> SignInAsync(Guid userId)
+    public async Task<TenantId> SignInAsync(Guid userId)
     {
         using var client = await CreateClientAsync(userId);
         using var response = await client.GetAsync("/api/v1/me", TestContext.Current.CancellationToken);
@@ -84,12 +86,12 @@ public sealed class ApiFixture : IAsyncLifetime
         return await TenantIdOfAsync(userId);
     }
 
-    public async Task<Guid> TenantIdOfAsync(Guid userId)
+    public async Task<TenantId> TenantIdOfAsync(Guid userId)
     {
         await using var db = CreateDbContext();
 
         return await db.UserProfiles.IgnoreQueryFilters()
-            .Where(user => user.Id == userId)
+            .Where(user => user.Id == new UserProfileId(userId))
             .Select(user => user.TenantId)
             .SingleAsync(TestContext.Current.CancellationToken);
     }

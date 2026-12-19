@@ -1,6 +1,8 @@
 using MealMath.SharedKernel;
+using MealMath.SharedKernel.ValueObjects;
 using MealMath.Tenancy.Contracts;
 using MealMath.Tenancy.Domain;
+using MealMath.Tenancy.Domain.ValueObjects;
 
 using Mediator;
 
@@ -13,9 +15,10 @@ public sealed class EnsureTenantHandler(ITenancyDbContext db, TenantContext tena
 {
     public async ValueTask<Unit> Handle(EnsureTenantCommand command, CancellationToken cancellationToken)
     {
+        var userId = new UserProfileId(command.UserId);
         var tenantId = await db.UserProfiles.IgnoreQueryFilters()
-            .Where(user => user.Id == command.UserId)
-            .Select(user => (Guid?)user.TenantId)
+            .Where(user => user.Id == userId)
+            .Select(user => (TenantId?)user.TenantId)
             .SingleOrDefaultAsync(cancellationToken);
         if (tenantId is not null)
         {
@@ -23,7 +26,7 @@ public sealed class EnsureTenantHandler(ITenancyDbContext db, TenantContext tena
             return Unit.Value;
         }
 
-        var provisioned = ProvisionedTenant.For(command.UserId, command.Name ?? string.Empty, timeProvider.GetUtcNow());
+        var provisioned = ProvisionedTenant.For(userId, command.Name ?? string.Empty, timeProvider.GetUtcNow());
         tenantContext.TenantId = provisioned.Tenant.Id;
         db.Tenants.Add(provisioned.Tenant);
         db.UserProfiles.Add(provisioned.User);

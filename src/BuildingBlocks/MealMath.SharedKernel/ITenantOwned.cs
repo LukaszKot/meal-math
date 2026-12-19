@@ -1,6 +1,8 @@
+using MealMath.SharedKernel.ValueObjects;
+
 namespace MealMath.SharedKernel;
 
 public interface ITenantOwned
 {
-    Guid TenantId { get; }
+    TenantId TenantId { get; }
 }

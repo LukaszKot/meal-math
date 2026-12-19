@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 
+using MealMath.SharedKernel.ValueObjects;
 using MealMath.Tenancy.Domain.Entities;
 
 using Microsoft.EntityFrameworkCore;
@@ -99,10 +100,10 @@ public class TenantIsolationTests(ApiFixture fixture) : IClassFixture<ApiFixture
         Assert.Equal(userB.ToString(), (await GetMeAsync(userB)).Id);
     }
 
-    private async Task<(Guid TenantA, Guid TenantB)> TwoTenantsAsync() =>
+    private async Task<(TenantId TenantA, TenantId TenantB)> TwoTenantsAsync() =>
         (await fixture.SignInAsync(Guid.NewGuid()), await fixture.SignInAsync(Guid.NewGuid()));
 
-    private async Task<MealSlot> FirstSlotOfAsync(Guid tenantId)
+    private async Task<MealSlot> FirstSlotOfAsync(TenantId tenantId)
     {
         await using var db = fixture.CreateDbContext(tenantId);
 

@@ -17,5 +17,8 @@ public sealed record ExpiryWarningDays
 
     public int Value { get; }
 
-    public static Result<ExpiryWarningDays> Create(int value) => throw new NotImplementedException();
+    public static Result<ExpiryWarningDays> Create(int value) =>
+        value is < Min or > Max
+            ? Error.Validation($"The expiry warning must be {Min} to {Max} days before expiry.")
+            : new ExpiryWarningDays(value);
 }

@@ -1,6 +1,7 @@
 using System.Reflection;
 
 using MealMath.SharedKernel;
+using MealMath.SharedKernel.ValueObjects;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -14,7 +15,7 @@ public abstract class TenantScopedDbContext(DbContextOptions options, TenantCont
     private static readonly MethodInfo ConfigureTenantOwnedMethod =
         typeof(TenantScopedDbContext).GetMethod(nameof(ConfigureTenantOwned), BindingFlags.NonPublic | BindingFlags.Instance)!;
 
-    protected Guid? CurrentTenantId => tenantContext.TenantId;
+    protected TenantId CurrentTenantId => tenantContext.TenantId ?? default;
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -29,6 +30,9 @@ public abstract class TenantScopedDbContext(DbContextOptions options, TenantCont
 
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<TenantId>().HaveConversion<TenantIdConverter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,9 +65,9 @@ public abstract class TenantScopedDbContext(DbContextOptions options, TenantCont
             }
 
             var tenantId = entry.Property(tenantKey);
-            if (CurrentTenantId is null
-                || !Equals(tenantId.CurrentValue, CurrentTenantId)
-                || (entry.State is not EntityState.Added && !Equals(tenantId.OriginalValue, CurrentTenantId)))
+            if (tenantContext.TenantId is not { } current
+                || !Equals(tenantId.CurrentValue, current)
+                || (entry.State is not EntityState.Added && !Equals(tenantId.OriginalValue, current)))
             {
                 throw new InvalidOperationException(
                     $"{entry.Metadata.ClrType.Name} isn't in the current tenant, so it can't be {entry.State.ToString().ToLowerInvariant()}.");

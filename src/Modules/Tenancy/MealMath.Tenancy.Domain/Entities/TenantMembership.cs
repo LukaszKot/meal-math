@@ -1,13 +1,14 @@
 using MealMath.SharedKernel;
+using MealMath.SharedKernel.ValueObjects;
 using MealMath.Tenancy.Domain.ValueObjects;
 
 namespace MealMath.Tenancy.Domain.Entities;
 
-public sealed class TenantMembership(Guid tenantId, Guid userId, TenantRole role) : ITenantOwned
+public sealed class TenantMembership(TenantId tenantId, UserProfileId userId, TenantRole role) : ITenantOwned
 {
-    public Guid TenantId { get; private set; } = tenantId;
+    public TenantId TenantId { get; private set; } = tenantId;
 
-    public Guid UserId { get; private set; } = userId;
+    public UserProfileId UserId { get; private set; } = userId;
 
     public TenantRole Role { get; private set; } = role;
 }

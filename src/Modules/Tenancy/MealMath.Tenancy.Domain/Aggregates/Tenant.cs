@@ -1,8 +1,10 @@
+using MealMath.SharedKernel.ValueObjects;
+
 namespace MealMath.Tenancy.Domain.Aggregates;
 
-public sealed class Tenant(Guid id, string name, string timeZone, DateTimeOffset createdAt)
+public sealed class Tenant(TenantId id, string name, string timeZone, DateTimeOffset createdAt)
 {
-    public Guid Id { get; private set; } = id;
+    public TenantId Id { get; private set; } = id;
 
     public string Name { get; private set; } = name;
 

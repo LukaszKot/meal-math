@@ -17,5 +17,8 @@ public sealed record LookAheadDays
 
     public int Value { get; }
 
-    public static Result<LookAheadDays> Create(int value) => throw new NotImplementedException();
+    public static Result<LookAheadDays> Create(int value) =>
+        value is < Min or > Max
+            ? Error.Validation($"Look-ahead must be {Min} to {Max} days.")
+            : new LookAheadDays(value);
 }

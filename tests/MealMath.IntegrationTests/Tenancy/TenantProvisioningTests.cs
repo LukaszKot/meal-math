@@ -19,11 +19,11 @@ public class TenantProvisioningTests(ApiFixture fixture) : IClassFixture<ApiFixt
         Assert.Equal(ApiFixture.UserName, tenant.Name);
         Assert.Equal("Europe/Warsaw", tenant.TimeZone);
         var membership = await db.TenantMemberships.SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal((userId, TenantRole.Owner), (membership.UserId, membership.Role));
+        Assert.Equal((new UserProfileId(userId), TenantRole.Owner), (membership.UserId, membership.Role));
         var settings = await db.TenantSettings.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(
             (3, 2, 3, new TimeOnly(12, 0)),
-            (settings.LookAheadDays, settings.ExpiryWarningDays, settings.LeftoverDefaultDays, settings.ReminderTimeOfDay));
+            (settings.LookAheadDays.Value, settings.ExpiryWarningDays.Value, settings.LeftoverDefaultDays.Value, settings.ReminderTimeOfDay));
         Assert.Equal(
             ["Breakfast", "Second breakfast", "Lunch", "Afternoon snack", "Dinner"],
             await db.MealSlots.OrderBy(slot => slot.SortOrder).Select(slot => slot.Name).ToListAsync(TestContext.Current.CancellationToken));

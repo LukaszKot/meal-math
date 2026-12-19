@@ -5,6 +5,7 @@ using MealMath.SharedKernel;
 using MealMath.Tenancy.Application;
 using MealMath.Tenancy.Domain.Aggregates;
 using MealMath.Tenancy.Domain.Entities;
+using MealMath.Tenancy.Domain.ValueObjects;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -28,6 +29,15 @@ public sealed class TenancyDbContext(DbContextOptions<TenancyDbContext> options,
     public DbSet<TenantSettings> TenantSettings => Set<TenantSettings>();
 
     public DbSet<MealSlot> MealSlots => Set<MealSlot>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<UserProfileId>().HaveConversion<UserProfileIdConverter>();
+        configurationBuilder.Properties<LookAheadDays>().HaveConversion<LookAheadDaysConverter>();
+        configurationBuilder.Properties<ExpiryWarningDays>().HaveConversion<ExpiryWarningDaysConverter>();
+        configurationBuilder.Properties<LeftoverDefaultDays>().HaveConversion<LeftoverDefaultDaysConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

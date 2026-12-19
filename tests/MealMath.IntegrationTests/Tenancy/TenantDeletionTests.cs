@@ -1,5 +1,7 @@
 using System.Net;
 
+using MealMath.SharedKernel.ValueObjects;
+
 using Microsoft.Data.SqlClient;
 
 namespace MealMath.IntegrationTests.Tenancy;
@@ -54,7 +56,7 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         return await client.DeleteAsync("/api/v1/me", TestContext.Current.CancellationToken);
     }
 
-    private async Task<Dictionary<string, int>> RowsPerTableAsync(Guid tenantId)
+    private async Task<Dictionary<string, int>> RowsPerTableAsync(TenantId tenantId)
     {
         await using var connection = new SqlConnection(fixture.ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
@@ -87,10 +89,10 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         return tables;
     }
 
-    private static async Task<int> CountAsync(SqlConnection connection, string sql, Guid tenantId)
+    private static async Task<int> CountAsync(SqlConnection connection, string sql, TenantId tenantId)
     {
         await using var command = new SqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@tenantId", tenantId);
+        command.Parameters.AddWithValue("@tenantId", tenantId.Value);
 
         return Convert.ToInt32(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken));
     }
