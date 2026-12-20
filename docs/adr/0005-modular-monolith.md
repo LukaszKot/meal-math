@@ -1,7 +1,7 @@
 # ADR-0005: Modular monolith: each module has its own projects, DbContext and schema
 
 **Date**: 2026-12-19
-**Status**: accepted (amendment proposed 2026-12-20: `Nutrition` in SharedKernel, Catalog starts with Domain only, see below)
+**Status**: accepted (amended 2026-12-20: `Nutrition` in SharedKernel, Catalog starts with Domain only, see below)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -80,7 +80,7 @@ A module with use cases:
 - adds its DbContext to `DatabaseMigrator`;
 - registers its `ITenantDataEraser`.
 
-### Amendment: shared nutrition and a Domain-only Catalog (2026-12-20, proposed)
+### Amendment: shared nutrition and a Domain-only Catalog (2026-12-20)
 
 PA-60 added the nutrition math. Two things follow from it:
 
