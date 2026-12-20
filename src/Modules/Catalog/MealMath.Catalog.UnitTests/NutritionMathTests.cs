@@ -53,6 +53,14 @@ public class NutritionMathTests
     }
 
     [Fact]
+    public void Per_serving_keeps_midpoints_exact_when_the_servings_do_not_divide_evenly()
+    {
+        var perServing = NutritionMath.PerServing(new Nutrition(1312.5m, 6.15m, 0.45m, 0.75m), Servings.Create(3).Value);
+
+        Assert.Equal(new Nutrition(438m, 2.1m, 0.2m, 0.3m), perServing.Rounded());
+    }
+
+    [Fact]
     public void A_fractional_portion_scales_one_serving()
     {
         var portion = NutritionMath.Portion(new Nutrition(200m, 15m, 25m, 5m), PortionServings.Create(1.5m).Value);
