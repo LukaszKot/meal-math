@@ -10,6 +10,10 @@
     <Project Path="src/Hosts/MealMath.Jobs/MealMath.Jobs.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/MealMath.Catalog.Domain/MealMath.Catalog.Domain.csproj" />
+    <Project Path="src/Modules/Catalog/MealMath.Catalog.UnitTests/MealMath.Catalog.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Tenancy/">
     <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Application/MealMath.Tenancy.Application.csproj" />
     <Project Path="src/Modules/Tenancy/MealMath.Tenancy.Contracts/MealMath.Tenancy.Contracts.csproj" />

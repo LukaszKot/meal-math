@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/MealMath.SharedKernel/MealMath.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>
