@@ -13,5 +13,8 @@ public sealed record Servings
 
     public int Value { get; }
 
-    public static Result<Servings> Create(int value) => throw new NotImplementedException();
+    public static Result<Servings> Create(int value) =>
+        value < Min
+            ? Error.Validation($"A recipe must make at least {Min} serving.")
+            : new Servings(value);
 }

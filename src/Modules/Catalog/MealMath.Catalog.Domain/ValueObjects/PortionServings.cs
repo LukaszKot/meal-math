@@ -11,5 +11,8 @@ public sealed record PortionServings
 
     public decimal Value { get; }
 
-    public static Result<PortionServings> Create(decimal value) => throw new NotImplementedException();
+    public static Result<PortionServings> Create(decimal value) =>
+        value <= 0
+            ? Error.Validation("A portion must be more than zero servings.")
+            : new PortionServings(value);
 }
