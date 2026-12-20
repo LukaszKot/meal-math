@@ -1,7 +1,7 @@
 # ADR-0005: Modular monolith: each module has its own projects, DbContext and schema
 
 **Date**: 2026-12-19
-**Status**: accepted
+**Status**: accepted (amendment proposed 2026-12-20: `Nutrition` in SharedKernel, Catalog starts with Domain only, see below)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -18,7 +18,7 @@ TaskHive solved this in its ADR-0001 (PA-102) with a modular monolith. Meal Math
 ```
 src/
   BuildingBlocks/
-    MealMath.SharedKernel/      TenantId, MealSlotId, TenantContext, ITenantOwned, IUnitOfWork, ITenantDataEraser, Result (no dependencies)
+    MealMath.SharedKernel/      TenantId, MealSlotId, Nutrition, TenantContext, ITenantOwned, IUnitOfWork, ITenantDataEraser, Result (no dependencies)
     MealMath.Persistence/       TenantScopedDbContext: tenant query filter, write guard, TenantId and MealSlotId converters (EF Core)
   Hosts/
     MealMath.Api/               controllers, filters, Mediator, UnitOfWorkBehavior, data protection
@@ -79,6 +79,13 @@ A module with use cases:
 - calls `Add<Module>Module` in both hosts;
 - adds its DbContext to `DatabaseMigrator`;
 - registers its `ITenantDataEraser`.
+
+### Amendment: shared nutrition and a Domain-only Catalog (2026-12-20, proposed)
+
+PA-60 added the nutrition math. Two things follow from it:
+
+- **`Nutrition` is in SharedKernel.** Catalog computes it for recipes. Planning will store it as the eaten snapshot and the catering values, and sum it per day. A module's Domain depends only on SharedKernel, so the type both modules use goes there, like `MealSlotId`. Ingredient units, the ingredient line, per-serving and portion math are catalog rules and stay in `MealMath.Catalog.Domain`.
+- **A module can start with only its Domain and UnitTests.** Catalog has no use cases until PA-61, so it isn't added to the hosts yet. `ModuleBoundaryTests` loads every layer of each module it finds, so Catalog joins those tests when PA-61 adds its other layers and wires it into the hosts. Until then, its Domain project referencing only SharedKernel keeps the Domain rule.
 
 ## Alternatives Considered
 
