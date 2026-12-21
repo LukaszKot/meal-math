@@ -1,7 +1,7 @@
 # ADR-0004: Commands and queries through Mediator, with handlers in Application
 
 **Date**: 2026-12-19
-**Status**: accepted (amended 2026-12-19: modules, see ADR-0005; amendment proposed 2026-12-21: expected failures as `Result`, see below)
+**Status**: accepted (amended 2026-12-19: modules, see ADR-0005; amended 2026-12-21: expected failures as `Result`, see below)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -48,7 +48,7 @@ With modules (ADR-0005), Meal Math now matches TaskHive's ADR-0008 exactly:
 - **`AddMediator`'s `Assemblies` lists each module's Contracts and Application assemblies.**
 - **The architecture test** fails if controllers or filters depend on any module assembly other than a Contracts one.
 
-### Amendment: expected failures as `Result` (2026-12-21, proposed)
+### Amendment: expected failures as `Result` (2026-12-21)
 
 PA-61 added the first use cases that can fail for reasons the client must see: a value out of range, an unknown or another tenant's ingredient, or a name that's already taken.
 
