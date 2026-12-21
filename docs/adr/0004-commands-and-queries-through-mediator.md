@@ -1,7 +1,7 @@
 # ADR-0004: Commands and queries through Mediator, with handlers in Application
 
 **Date**: 2026-12-19
-**Status**: accepted (amended 2026-12-19: modules, see ADR-0005)
+**Status**: accepted (amended 2026-12-19: modules, see ADR-0005; amendment proposed 2026-12-21: expected failures as `Result`, see below)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-59
 
@@ -47,6 +47,16 @@ With modules (ADR-0005), Meal Math now matches TaskHive's ADR-0008 exactly:
 - **`UnitOfWorkBehavior` saves every `IUnitOfWork` in the request scope,** one per module DbContext.
 - **`AddMediator`'s `Assemblies` lists each module's Contracts and Application assemblies.**
 - **The architecture test** fails if controllers or filters depend on any module assembly other than a Contracts one.
+
+### Amendment: expected failures as `Result` (2026-12-21, proposed)
+
+PA-61 added the first use cases that can fail for reasons the client must see: a value out of range, an unknown or another tenant's ingredient, or a name that's already taken.
+
+- **A handler returns `Result` or `Result<T>` for an expected failure,** and its message declares that response, e.g. `CreateIngredientCommand : ICommand<Result<Guid>>`. Domain factories already return `Result`, so the handler passes their error through. Exceptions stay for bugs and infrastructure faults.
+- **Controllers map the error to ProblemDetails** through `ApiControllerBase.Problem(Error)`. `NotFound` gives 404, `Validation` 400, `Forbidden` 403 and `Conflict` 409, with the error's description as `detail`.
+- **A uniqueness rule is checked in the handler first,** so the client gets a specific message such as "An ingredient named 'Egg' already exists." The unique index stays. A lost race still reaches `UniqueConstraintConflictHandler` and returns its generic 409.
+- **Another tenant's row is `NotFound`,** because the tenant filter hides it, so the API doesn't reveal that it exists.
+- `UnitOfWorkBehavior` still saves after a failed command. A handler adds or changes nothing before it fails, so the save is a no-op.
 
 ## Alternatives Considered
 
