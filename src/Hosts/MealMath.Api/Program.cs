@@ -3,6 +3,9 @@ using System.Security.Claims;
 using MealMath.Api;
 using MealMath.Api.Controllers;
 using MealMath.Api.DataProtection;
+using MealMath.Catalog.Application.Commands;
+using MealMath.Catalog.Contracts;
+using MealMath.Catalog.Infrastructure;
 using MealMath.SharedKernel;
 using MealMath.Tenancy.Application.Commands;
 using MealMath.Tenancy.Contracts;
@@ -20,10 +23,11 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddMealMathDataProtection(builder.Configuration, builder.Environment);
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddTenancyModule(builder.Configuration);
+builder.Services.AddCatalogModule(builder.Configuration);
 builder.Services.AddMediator((MediatorOptions options) =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
-    options.Assemblies = [typeof(EnsureTenantCommand), typeof(EnsureTenantHandler)];
+    options.Assemblies = [typeof(EnsureTenantCommand), typeof(EnsureTenantHandler), typeof(CreateIngredientCommand), typeof(CreateIngredientHandler)];
     options.PipelineBehaviors = [typeof(UnitOfWorkBehavior<,>)];
 });
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy

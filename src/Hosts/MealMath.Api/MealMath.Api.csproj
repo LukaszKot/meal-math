@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../Modules/Catalog/MealMath.Catalog.Infrastructure/MealMath.Catalog.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Tenancy/MealMath.Tenancy.Infrastructure/MealMath.Tenancy.Infrastructure.csproj" />
   </ItemGroup>
 

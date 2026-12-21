@@ -1,7 +1,8 @@
 import { InteractionRequiredAuthError } from '@azure/msal-browser'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App.tsx'
+import { renderWithProviders } from './test/render.tsx'
 
 const msal = vi.hoisted(() => ({
   isAuthenticated: false,
@@ -37,13 +38,13 @@ afterEach(() => {
 })
 
 it('renders the app title', () => {
-  render(<App />)
+  renderWithProviders(<App />)
 
   expect(screen.getByRole('heading', { name: 'Meal Math' })).toBeDefined()
 })
 
 it('signs in with the API scope', () => {
-  render(<App />)
+  renderWithProviders(<App />)
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
@@ -58,7 +59,7 @@ it('shows the signed-in user from the API', async () => {
   )
   vi.stubGlobal('fetch', fetch)
 
-  render(<App />)
+  renderWithProviders(<App />)
 
   expect(await screen.findByText('Signed in as Ada Lovelace')).toBeDefined()
   expect(msal.instance.acquireTokenSilent).toHaveBeenCalledWith({
@@ -77,7 +78,7 @@ it('falls back to a redirect when a token cannot be acquired silently', async ()
   )
   vi.stubGlobal('fetch', vi.fn())
 
-  render(<App />)
+  renderWithProviders(<App />)
 
   await vi.waitFor(() =>
     expect(msal.instance.acquireTokenRedirect).toHaveBeenCalledWith({
@@ -93,7 +94,7 @@ it('does not redirect when acquiring a token fails for another reason', async ()
   msal.instance.acquireTokenSilent.mockRejectedValue(new Error('invalid_scope'))
   vi.stubGlobal('fetch', vi.fn())
 
-  render(<App />)
+  renderWithProviders(<App />)
 
   await vi.waitFor(() => expect(msal.instance.acquireTokenSilent).toHaveBeenCalled())
   await Promise.resolve()
@@ -105,9 +106,28 @@ it('signs out', () => {
   msal.isAuthenticated = true
   msal.instance.acquireTokenSilent.mockReturnValue(new Promise(() => {}))
 
-  render(<App />)
+  renderWithProviders(<App />)
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
   expect(msal.instance.logoutRedirect).toHaveBeenCalled()
+})
+
+it('opens the ingredients page from the navigation', async () => {
+  msal.isAuthenticated = true
+  msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(url.endsWith('/me') ? { id: 'ada-id', name: 'Ada' } : [])),
+      ),
+    ),
+  )
+
+  renderWithProviders(<App />)
+
+  fireEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
+
+  expect(await screen.findByRole('heading', { name: 'Ingredients' })).toBeDefined()
 })

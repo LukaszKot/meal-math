@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/MealMath.Persistence/MealMath.Persistence.csproj" />
+    <ProjectReference Include="../MealMath.Catalog.Application/MealMath.Catalog.Application.csproj" />
+  </ItemGroup>
+
+</Project>
