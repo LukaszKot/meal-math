@@ -15,6 +15,13 @@ public sealed record IngredientName
 
     public static Result<IngredientName> Create(string value)
     {
-        throw new NotImplementedException();
+        var trimmed = value.Trim();
+
+        return trimmed switch
+        {
+            "" => Error.Validation("Name is required."),
+            { Length: > MaxLength } => Error.Validation($"Name must be at most {MaxLength} characters."),
+            _ => new IngredientName(trimmed),
+        };
     }
 }

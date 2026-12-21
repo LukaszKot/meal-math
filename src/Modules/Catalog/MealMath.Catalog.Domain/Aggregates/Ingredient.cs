@@ -33,16 +33,39 @@ public sealed class Ingredient : ITenantOwned
         Nutrition per100,
         UnitsPerPiece? unitsPerPiece)
     {
-        throw new NotImplementedException();
+        var ingredient = new Ingredient { Id = id, TenantId = tenantId };
+        var updated = ingredient.Update(name, baseUnit, per100, unitsPerPiece);
+
+        return updated.IsSuccess ? ingredient : updated.Error!;
     }
 
     public Result Update(IngredientName name, BaseUnit baseUnit, Nutrition per100, UnitsPerPiece? unitsPerPiece)
     {
-        throw new NotImplementedException();
+        var valid = Result.Combine(
+            NotNegative(per100.Kcal, "Kcal"),
+            NotNegative(per100.ProteinG, "Protein"),
+            NotNegative(per100.CarbsG, "Carbs"),
+            NotNegative(per100.FatG, "Fat"));
+        if (!valid.IsSuccess)
+        {
+            return valid;
+        }
+
+        Name = name.Value;
+        BaseUnit = baseUnit;
+        Per100 = per100;
+        UnitsPerPiece = unitsPerPiece;
+
+        return Result.Success();
     }
 
     public void Archive(DateTimeOffset now)
     {
-        throw new NotImplementedException();
+        ArchivedAt ??= now;
     }
+
+    private static Result NotNegative(decimal value, string name) =>
+        value < 0
+            ? Error.Validation($"{name} per 100 must be 0 or more.")
+            : Result.Success();
 }

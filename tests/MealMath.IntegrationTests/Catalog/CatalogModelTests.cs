@@ -3,6 +3,7 @@ using MealMath.Catalog.Infrastructure.Persistence;
 using MealMath.SharedKernel;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace MealMath.IntegrationTests.Catalog;
@@ -35,6 +36,6 @@ public class CatalogModelTests
             new DbContextOptionsBuilder<CatalogDbContext>().UseSqlServer().Options,
             new TenantContext());
 
-        return db.Model;
+        return db.GetService<IDesignTimeModel>().Model;
     }
 }

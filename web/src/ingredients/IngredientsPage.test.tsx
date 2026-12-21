@@ -66,6 +66,8 @@ function fillEgg() {
 
 beforeEach(() => {
   vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.test')
+  vi.stubEnv('VITE_AUTH_CLIENT_ID', 'web-client-id')
+  vi.stubEnv('VITE_AUTH_AUTHORITY', 'https://tenant.ciamlogin.com/tenant-id')
   vi.stubEnv('VITE_API_SCOPE', 'api://api-client-id/access_as_user')
   msal.instance.acquireTokenSilent.mockResolvedValue({ accessToken: 'token' })
   fetch = vi.fn()

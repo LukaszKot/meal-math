@@ -1,7 +1,9 @@
-import { InteractionRequiredAuthError } from '@azure/msal-browser'
 import { useIsAuthenticated, useMsal } from '@azure/msal-react'
-import { useEffect, useState } from 'react'
-import { apiBaseUrl, authConfig } from './config.ts'
+import { useQuery } from '@tanstack/react-query'
+import { NavLink, Route, Routes } from 'react-router'
+import { useApi } from './api.ts'
+import { authConfig } from './config.ts'
+import { IngredientsPage } from './ingredients/IngredientsPage.tsx'
 
 interface Me {
   id: string
@@ -18,8 +20,15 @@ function App() {
       <h1>Meal Math</h1>
       {isAuthenticated ? (
         <>
+          <nav>
+            <NavLink to="/">Home</NavLink> <NavLink to="/ingredients">Ingredients</NavLink>
+          </nav>
           <SignedInUser />
           <button onClick={() => instance.logoutRedirect()}>Sign out</button>
+          <Routes>
+            <Route path="/" element={null} />
+            <Route path="/ingredients" element={<IngredientsPage />} />
+          </Routes>
         </>
       ) : (
         <button onClick={() => instance.loginRedirect({ scopes: [authConfig().apiScope] })}>
@@ -31,41 +40,9 @@ function App() {
 }
 
 function SignedInUser() {
-  const me = useMe()
+  const api = useApi()
+  const { data: me } = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/api/v1/me') })
   return me ? <p>Signed in as {me.name ?? me.email}</p> : null
-}
-
-function useMe(): Me | undefined {
-  const { instance, accounts } = useMsal()
-  const [me, setMe] = useState<Me>()
-  const account = accounts[0]
-
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      const request = { scopes: [authConfig().apiScope], account }
-      let token
-      try {
-        token = await instance.acquireTokenSilent(request)
-      } catch (error) {
-        if (error instanceof InteractionRequiredAuthError && !cancelled) {
-          await instance.acquireTokenRedirect(request)
-        }
-        return
-      }
-      const response = await fetch(`${apiBaseUrl()}/api/v1/me`, {
-        headers: { Authorization: `Bearer ${token.accessToken}` },
-      })
-      if (response.ok && !cancelled) {
-        setMe((await response.json()) as Me)
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [instance, account])
-
-  return me
 }
 
 export default App
