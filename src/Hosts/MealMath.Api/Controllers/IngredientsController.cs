@@ -22,19 +22,15 @@ public class IngredientsController(ISender sender) : ApiControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<IngredientDetails>> Create(IngredientRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<IngredientCreatedResponse>> Create(IngredientRequest request, CancellationToken cancellationToken)
     {
         var created = await sender.Send(
             new CreateIngredientCommand(request.Name, request.BaseUnit, request.Kcal, request.Protein, request.Carbs, request.Fat, request.UnitsPerPiece),
             cancellationToken);
-        if (!created.IsSuccess)
-        {
-            return Problem(created.Error!);
-        }
 
-        var ingredient = await sender.Send(new GetIngredientQuery(created.Value), cancellationToken);
-
-        return CreatedAtAction(nameof(Get), new { id = created.Value }, ingredient.Value);
+        return created.IsSuccess
+            ? CreatedAtAction(nameof(Get), new { id = created.Value }, new IngredientCreatedResponse(created.Value))
+            : Problem(created.Error!);
     }
 
     [HttpPut("{id:guid}")]
@@ -64,3 +60,5 @@ public record IngredientRequest(
     decimal Carbs,
     decimal Fat,
     decimal? UnitsPerPiece);
+
+public record IngredientCreatedResponse(Guid Id);
