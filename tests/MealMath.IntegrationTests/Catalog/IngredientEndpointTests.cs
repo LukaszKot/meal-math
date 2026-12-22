@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,16 +31,19 @@ public class IngredientEndpointTests(ApiFixture fixture) : IClassFixture<ApiFixt
     }
 
     [Fact]
-    public async Task A_created_ingredient_is_returned_with_its_location()
+    public async Task Creating_returns_only_the_id_and_the_location_of_the_new_ingredient()
     {
         using var client = await NewUserAsync();
 
         using var response = await client.PostAsJsonAsync(Endpoint, Egg, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var created = (await response.Content.ReadFromJsonAsync<IngredientResponse>(TestContext.Current.CancellationToken))!;
-        Assert.Equal(new IngredientResponse(created.Id, "Egg", "g", 143m, 12.6m, 0.7m, 9.5m, 50m, null), created);
-        Assert.Equal(created, await client.GetFromJsonAsync<IngredientResponse>(response.Headers.Location, TestContext.Current.CancellationToken));
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var id = Assert.Single(body.RootElement.EnumerateObject(), property => property.Name == "id").Value.GetGuid();
+        Assert.Single(body.RootElement.EnumerateObject());
+        Assert.Equal(
+            new IngredientResponse(id, "Egg", "g", 143m, 12.6m, 0.7m, 9.5m, 50m, null),
+            await client.GetFromJsonAsync<IngredientResponse>(response.Headers.Location, TestContext.Current.CancellationToken));
     }
 
     [Fact]

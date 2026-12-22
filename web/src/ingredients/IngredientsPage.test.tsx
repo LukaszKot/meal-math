@@ -110,7 +110,7 @@ it('searches ingredients by name', async () => {
 it('adds an ingredient', async () => {
   fetch
     .mockResolvedValueOnce(json([]))
-    .mockResolvedValueOnce(json(egg, 201))
+    .mockResolvedValueOnce(json({ id: 'egg-id' }, 201))
     .mockResolvedValue(json([egg]))
   renderWithProviders(<IngredientsPage />)
 
@@ -138,7 +138,7 @@ it('adds an ingredient', async () => {
 it('sends no piece size when it is left empty', async () => {
   fetch
     .mockResolvedValueOnce(json([]))
-    .mockResolvedValueOnce(json(egg, 201))
+    .mockResolvedValueOnce(json({ id: 'egg-id' }, 201))
     .mockResolvedValue(json([egg]))
   renderWithProviders(<IngredientsPage />)
 

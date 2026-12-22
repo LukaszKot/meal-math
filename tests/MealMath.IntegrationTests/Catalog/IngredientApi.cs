@@ -23,7 +23,9 @@ public static class IngredientApi
         using var response = await client.PostAsJsonAsync(Endpoint, request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        return (await response.Content.ReadFromJsonAsync<IngredientResponse>(TestContext.Current.CancellationToken))!;
+        var created = await response.Content.ReadFromJsonAsync<CreatedResponse>(TestContext.Current.CancellationToken);
+
+        return await GetAsync(client, created!.Id);
     }
 
     public static async Task<List<IngredientResponse>> ListAsync(HttpClient client, string? search = null) =>
@@ -34,6 +36,8 @@ public static class IngredientApi
     public static async Task<IngredientResponse> GetAsync(HttpClient client, Guid id) =>
         (await client.GetFromJsonAsync<IngredientResponse>($"{Endpoint}/{id}", TestContext.Current.CancellationToken))!;
 }
+
+public sealed record CreatedResponse(Guid Id);
 
 public sealed record IngredientRequest(
     string Name,
