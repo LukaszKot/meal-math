@@ -13,10 +13,8 @@ public sealed class CreateIngredientHandler(ICatalogDbContext db, TenantContext 
 {
     public async ValueTask<Result<Guid>> Handle(CreateIngredientCommand command, CancellationToken cancellationToken)
     {
-        var input = IngredientInput.Parse(command.Name, command.BaseUnit, command.Kcal, command.Protein, command.Carbs, command.Fat, command.UnitsPerPiece);
-        var available = await input.OnSuccessAsync(parsed => db.Ingredients.CheckNameIsFreeAsync(parsed, default, cancellationToken));
-
-        return available
+        return await IngredientInput.Parse(command.Name, command.BaseUnit, command.Kcal, command.Protein, command.Carbs, command.Fat, command.UnitsPerPiece)
+            .OnSuccessAsync(parsed => db.Ingredients.CheckNameIsFreeAsync(parsed, default, cancellationToken))
             .OnSuccess(parsed => Ingredient.Create(
                 new IngredientId(Guid.CreateVersion7()),
                 tenantContext.TenantId!.Value,
