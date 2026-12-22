@@ -79,7 +79,7 @@ public class CatalogIsolationTests(ApiFixture fixture) : IClassFixture<ApiFixtur
             IngredientName.Create("Egg").Value,
             BaseUnit.Grams,
             Nutrition.Zero,
-            null).Value;
+            null);
 
         await using var db = fixture.CreateCatalogDbContext(tenantB);
         db.Ingredients.Add(ingredient);
