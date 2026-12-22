@@ -9,16 +9,25 @@ namespace MealMath.Catalog.Application;
 
 internal static class Ingredients
 {
-    public static Error NotFound() => Error.NotFound("This ingredient doesn't exist.");
+    public static async Task<Result<Ingredient>> SingleOrNotFoundAsync(
+        this IQueryable<Ingredient> ingredients,
+        Guid ingredientId,
+        CancellationToken cancellationToken)
+    {
+        var id = new IngredientId(ingredientId);
+        var ingredient = await ingredients.SingleOrDefaultAsync(ingredient => ingredient.Id == id, cancellationToken);
 
-    public static Error NameTaken(IngredientName name) => Error.Conflict($"An ingredient named '{name.Value}' already exists.");
+        return ingredient is null ? Error.NotFound("This ingredient doesn't exist.") : ingredient;
+    }
 
-    public static Task<bool> IsNameTakenAsync(
-        this DbSet<Ingredient> ingredients,
-        IngredientName name,
+    public static async Task<Result<IngredientInput>> CheckNameIsFreeAsync(
+        this IQueryable<Ingredient> ingredients,
+        IngredientInput input,
         IngredientId except,
         CancellationToken cancellationToken) =>
-        ingredients.AnyAsync(ingredient => ingredient.Name == name.Value && ingredient.Id != except, cancellationToken);
+        await ingredients.AnyAsync(ingredient => ingredient.Name == input.Name.Value && ingredient.Id != except, cancellationToken)
+            ? Error.Conflict($"An ingredient named '{input.Name.Value}' already exists.")
+            : input;
 
     public static IngredientDetails ToDetails(this Ingredient ingredient) =>
         new(

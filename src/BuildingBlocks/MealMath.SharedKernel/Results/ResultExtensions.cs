@@ -62,6 +62,6 @@ public static class ResultExtensions
         return result;
     }
 
-    public static Task<Result<TOut>> OnSuccessAsync<T, TOut>(this Result<T> result, Func<T, Task<Result<TOut>>> next) =>
-        throw new NotImplementedException();
+    public static async Task<Result<TOut>> OnSuccessAsync<T, TOut>(this Result<T> result, Func<T, Task<Result<TOut>>> next) =>
+        result.IsSuccess ? await next(result.Value) : result.Error!;
 }

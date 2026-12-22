@@ -14,30 +14,17 @@ public sealed class CreateIngredientHandler(ICatalogDbContext db, TenantContext 
     public async ValueTask<Result<Guid>> Handle(CreateIngredientCommand command, CancellationToken cancellationToken)
     {
         var input = IngredientInput.Parse(command.Name, command.BaseUnit, command.Kcal, command.Protein, command.Carbs, command.Fat, command.UnitsPerPiece);
-        if (!input.IsSuccess)
-        {
-            return input.Error!;
-        }
+        var available = await input.OnSuccessAsync(parsed => db.Ingredients.CheckNameIsFreeAsync(parsed, default, cancellationToken));
 
-        if (await db.Ingredients.IsNameTakenAsync(input.Value.Name, default, cancellationToken))
-        {
-            return Ingredients.NameTaken(input.Value.Name);
-        }
-
-        var ingredient = Ingredient.Create(
-            new IngredientId(Guid.CreateVersion7()),
-            tenantContext.TenantId!.Value,
-            input.Value.Name,
-            input.Value.BaseUnit,
-            input.Value.Per100,
-            input.Value.UnitsPerPiece);
-        if (!ingredient.IsSuccess)
-        {
-            return ingredient.Error!;
-        }
-
-        db.Ingredients.Add(ingredient.Value);
-
-        return ingredient.Value.Id.Value;
+        return available
+            .OnSuccess(parsed => Ingredient.Create(
+                new IngredientId(Guid.CreateVersion7()),
+                tenantContext.TenantId!.Value,
+                parsed.Name,
+                parsed.BaseUnit,
+                parsed.Per100,
+                parsed.UnitsPerPiece))
+            .OnSuccess(ingredient => { db.Ingredients.Add(ingredient); })
+            .OnSuccess(ingredient => ingredient.Id.Value);
     }
 }

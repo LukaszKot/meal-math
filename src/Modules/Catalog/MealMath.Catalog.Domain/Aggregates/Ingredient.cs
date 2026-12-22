@@ -34,30 +34,23 @@ public sealed class Ingredient : ITenantOwned
         UnitsPerPiece? unitsPerPiece)
     {
         var ingredient = new Ingredient { Id = id, TenantId = tenantId };
-        var updated = ingredient.Update(name, baseUnit, per100, unitsPerPiece);
 
-        return updated.IsSuccess ? ingredient : updated.Error!;
+        return ingredient.Update(name, baseUnit, per100, unitsPerPiece).OnSuccess(() => ingredient);
     }
 
-    public Result Update(IngredientName name, BaseUnit baseUnit, Nutrition per100, UnitsPerPiece? unitsPerPiece)
-    {
-        var valid = Result.Combine(
+    public Result Update(IngredientName name, BaseUnit baseUnit, Nutrition per100, UnitsPerPiece? unitsPerPiece) =>
+        Result.Combine(
             NotNegative(per100.Kcal, "Kcal"),
             NotNegative(per100.ProteinG, "Protein"),
             NotNegative(per100.CarbsG, "Carbs"),
-            NotNegative(per100.FatG, "Fat"));
-        if (!valid.IsSuccess)
-        {
-            return valid;
-        }
-
-        Name = name.Value;
-        BaseUnit = baseUnit;
-        Per100 = per100;
-        UnitsPerPiece = unitsPerPiece;
-
-        return Result.Success();
-    }
+            NotNegative(per100.FatG, "Fat"))
+            .OnSuccess(() =>
+            {
+                Name = name.Value;
+                BaseUnit = baseUnit;
+                Per100 = per100;
+                UnitsPerPiece = unitsPerPiece;
+            });
 
     public void Archive(DateTimeOffset now)
     {

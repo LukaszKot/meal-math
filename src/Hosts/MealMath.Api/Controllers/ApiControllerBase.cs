@@ -13,7 +13,11 @@ public abstract class ApiControllerBase : ControllerBase
 
     protected string? UserEmail => User.FindFirstValue("email");
 
-    protected ObjectResult Problem(Error error) =>
+    protected ActionResult ToActionResult<T>(Result<T> result)
+        where T : ActionResult =>
+        result.IsSuccess ? result.Value : Problem(result.Error!);
+
+    private ObjectResult Problem(Error error) =>
         Problem(detail: error.Description, statusCode: error.Type switch
         {
             ErrorType.NotFound => StatusCodes.Status404NotFound,

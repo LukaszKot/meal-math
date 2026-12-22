@@ -18,10 +18,8 @@ internal sealed record IngredientInput(IngredientName Name, BaseUnit BaseUnit, N
         var parsedName = IngredientName.Create(name);
         var parsedUnit = BaseUnitCode.Parse(baseUnit);
         var parsedSize = unitsPerPiece is { } size ? UnitsPerPiece.Create(size) : null;
-        var valid = Result.Combine(parsedName, parsedUnit, parsedSize ?? Result.Success());
 
-        return valid.IsSuccess
-            ? new IngredientInput(parsedName.Value, parsedUnit.Value, new Nutrition(kcal, protein, carbs, fat), parsedSize?.Value)
-            : valid.Error!;
+        return Result.Combine(parsedName, parsedUnit, parsedSize ?? Result.Success())
+            .OnSuccess(() => new IngredientInput(parsedName.Value, parsedUnit.Value, new Nutrition(kcal, protein, carbs, fat), parsedSize?.Value));
     }
 }

@@ -1,4 +1,5 @@
 using MealMath.Catalog.Contracts;
+using MealMath.SharedKernel.Results;
 
 using Mediator;
 
@@ -18,7 +19,7 @@ public class IngredientsController(ISender sender) : ApiControllerBase
     {
         var ingredient = await sender.Send(new GetIngredientQuery(id), cancellationToken);
 
-        return ingredient.IsSuccess ? ingredient.Value : Problem(ingredient.Error!);
+        return ToActionResult(ingredient.OnSuccess(details => Ok(details)));
     }
 
     [HttpPost]
@@ -28,9 +29,7 @@ public class IngredientsController(ISender sender) : ApiControllerBase
             new CreateIngredientCommand(request.Name, request.BaseUnit, request.Kcal, request.Protein, request.Carbs, request.Fat, request.UnitsPerPiece),
             cancellationToken);
 
-        return created.IsSuccess
-            ? CreatedAtAction(nameof(Get), new { id = created.Value }, new IngredientCreatedResponse(created.Value))
-            : Problem(created.Error!);
+        return ToActionResult(created.OnSuccess(id => CreatedAtAction(nameof(Get), new { id }, new IngredientCreatedResponse(id))));
     }
 
     [HttpPut("{id:guid}")]
@@ -40,7 +39,7 @@ public class IngredientsController(ISender sender) : ApiControllerBase
             new UpdateIngredientCommand(id, request.Name, request.BaseUnit, request.Kcal, request.Protein, request.Carbs, request.Fat, request.UnitsPerPiece),
             cancellationToken);
 
-        return updated.IsSuccess ? NoContent() : Problem(updated.Error!);
+        return ToActionResult(updated.OnSuccess(() => NoContent()));
     }
 
     [HttpDelete("{id:guid}")]
@@ -48,7 +47,7 @@ public class IngredientsController(ISender sender) : ApiControllerBase
     {
         var archived = await sender.Send(new ArchiveIngredientCommand(id), cancellationToken);
 
-        return archived.IsSuccess ? NoContent() : Problem(archived.Error!);
+        return ToActionResult(archived.OnSuccess(() => NoContent()));
     }
 }
 

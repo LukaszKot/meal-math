@@ -1,5 +1,4 @@
 using MealMath.Catalog.Contracts;
-using MealMath.Catalog.Domain.ValueObjects;
 using MealMath.SharedKernel.Results;
 
 using Mediator;
@@ -12,9 +11,8 @@ public sealed class GetIngredientHandler(ICatalogDbContext db) : IQueryHandler<G
 {
     public async ValueTask<Result<IngredientDetails>> Handle(GetIngredientQuery query, CancellationToken cancellationToken)
     {
-        var id = new IngredientId(query.Id);
-        var ingredient = await db.Ingredients.AsNoTracking().SingleOrDefaultAsync(ingredient => ingredient.Id == id, cancellationToken);
+        var ingredient = await db.Ingredients.AsNoTracking().SingleOrNotFoundAsync(query.Id, cancellationToken);
 
-        return ingredient is null ? Ingredients.NotFound() : ingredient.ToDetails();
+        return ingredient.OnSuccess(found => found.ToDetails());
     }
 }
