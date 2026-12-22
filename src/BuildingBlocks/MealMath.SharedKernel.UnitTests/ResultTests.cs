@@ -157,4 +157,25 @@ public class ResultTests
         Assert.Same(NameError, failed.Error);
         Assert.Equal(3, typed.Value);
     }
+
+    [Fact]
+    public async Task On_success_chains_an_async_step_that_can_fail()
+    {
+        var calls = 0;
+
+        var succeeded = await Result<int>.Success(1).OnSuccessAsync(value => Next($"#{value}"));
+        var failed = await Result<int>.Success(1).OnSuccessAsync(_ => Next(EmojiError));
+        var skipped = await Result<int>.Failure(NameError).OnSuccessAsync(_ => Next("unused"));
+
+        Assert.Equal("#1", succeeded.Value);
+        Assert.Same(EmojiError, failed.Error);
+        Assert.Same(NameError, skipped.Error);
+        Assert.Equal(2, calls);
+
+        Task<Result<string>> Next(Result<string> next)
+        {
+            calls++;
+            return Task.FromResult(next);
+        }
+    }
 }
