@@ -1,52 +1,108 @@
-# Meal Math — Design Specification
+# CrossPeak: Design spec
 
-**Date**: 2026-11-24
-**Status**: draft (for review)
-**Owner**: Łukasz Kot (with Claude Code)
-**Jira**: TBD (no epic yet)
+**Date**: 2026-12-24
+**Status**: draft
+**Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
+**Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
+**Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
+**Jira**: PA-528 (epic PA-527)
 
-## 1. Purpose
+## Goal
 
-Meal Math plans meals and tracks nutrition. You define recipes from your own ingredients, schedule home-cooked and catering (box diet) meals, see kcal and macros against daily targets, and generate a shopping list from the plan and what's in the fridge. The app sends reminders for catering menu deadlines, missing ingredients and expiring food. Body weight comes from Garmin Connect.
+CrossPeak plans one athlete's whole week across running, trail and sky running, hiking, mountaineering, climbing, gym strength and cycling, and it plans the meals that fuel that training. It is one app with two parts: **Training** (new) and **Nutrition** (today's Meal Math).
 
-It's built as a **multi-tenant SaaS** from day one, following the portfolio's "designed as if it could serve many users" principle (see `platform` ADR-0002). In practice it serves **only the owner**, it's **free** (no billing), and there's **no public sign-up**.
+- **Training** decides what to do each day and why. It builds a periodized plan toward goal events (half marathon, marathon, trail races, mountain expeditions). It adapts that plan to readiness, missed sessions, conditions (season, weather, air quality, avalanche danger), injuries and a weekly session budget.
+- **Nutrition** keeps every Meal Math feature and adds training-aware daily targets (F34).
+- **Garmin** stays the recording device. The app reads data through the Garmin Connect Personal API and puts planned workouts on the watch through intervals.icu.
+- **Starting point**: the owner follows a Garmin Coach running plan today. At first CrossPeak treats that plan as the authority for running and plans everything else around it. Later, CrossPeak's own running planner replaces it.
 
-## 2. Decisions taken during requirements
+The app gives training advice. It does not make medical or avalanche-safety decisions.
+
+## Users
+
+- **Athlete**: the owner, and in practice the only user. The athlete plans, logs, checks in and reviews everything.
+- The app is built as a **multi-tenant SaaS**, like every portfolio app:
+  - every row is tenant-scoped;
+  - sign-in uses the shared Entra External ID tenant (`platform` ADR-0002);
+  - it is **free**;
+  - **self-service sign-up is disabled**.
+- The gym coach is not a user. Coach sessions are fixed appointments in the athlete's plan.
+
+## Decisions and constraints
 
 | Topic | Decision |
-|---|---|
-| "Ordered meal" | A meal from an external **catering / box-diet** provider. You choose its menu on the provider's side N days ahead. |
-| Users | Single user per account, **multi-tenant SaaS**: every row is tenant-scoped. No households in v1. |
-| SaaS scope | Serves only the owner in practice. **Free**: no billing or plans. **No public sign-up**: self-service sign-up is disabled in the External ID user flow. |
-| Repo | **Public** from day one (same posture as `email-triage`, `platform` ADR-0001). |
-| Macros | kcal, protein, carbs and fat only. |
-| Targets | One target per effective date range. No per-weekday or training-day variants. |
-| Reminder time | **12:00** local time, per tenant setting. |
-| Nutrition data | **Manual only**: each tenant keeps its own ingredient catalog. No external food database. |
-| Catering entry | **Manual per meal**: name, slot, kcal and macros. Catering meals have no ingredients, so they never affect the fridge or the shopping list. |
-| Reminder channels | **iOS push (APNs)** and **Web Push**. |
-| iOS offline | **Read-only cache**. Shopping-list check-offs are queued and synced later. |
-| Extras in scope | Cooked/eaten tracking, servings and leftovers, Garmin Connect weight import. |
+| --- | --- |
+| Relation to Meal Math | **One app, two modules** (Training, Nutrition) in one modular monolith, with one iOS app and one web app. Meal Math's spec, ADRs and code become the Nutrition module. Everything is renamed to CrossPeak: repo, solution, namespaces, images, Azure resources, Entra registrations, GitHub variables and the Jira label. This goes through an ADR ([ADR-0006](adr/0006-merge-into-crosspeak-and-rename.md)) and Jira tasks. |
+| Users | Only the owner. Built **multi-tenant**: `TenantId` on every aggregate, tenant taken from the token, shared Entra External ID tenant, self-service sign-up disabled. No coach role. |
+| Planner | A **deterministic rules engine** builds and adapts the plan, and every rule is unit-tested ([ADR-0008](adr/0008-deterministic-rules-engine-for-planning.md)). An optional LLM layer could explain changes and draft race strategies (deferred, HS-02). It never decides the plan. |
+| Running plan in v1 | **Garmin Coach** stays the running plan. The owner enters its weekly pattern (run days, long-run day, key sessions). CrossPeak schedules everything else around it and reconciles the pattern with completed runs. |
+| Garmin tier | **Personal API only** (free, own data, read-only). No Starter or Enterprise application. |
+| Workouts to the watch | **intervals.icu** acts as a bridge. Its API creates planned workouts, and its official Garmin link pushes the next ~7 days to the Garmin calendar. A FIT workout file export is the fallback (F32, [ADR-0007](adr/0007-garmin-personal-api-and-intervals-icu-bridge.md)). |
+| Load metric | **Session-RPE × minutes** for every sport, plus HR-based load where Garmin provides it. Separate counters track finger-intensive sessions and leg-damaging descents. No ACWR "sweet spot" gating. |
+| Medical stance | A training-support tool, not a medical device. A recorded clinician sign-off gates progress after high-risk injuries. Red-flag symptoms show a "see a clinician" alert and pause the affected sport. |
+| Avalanche stance | Bulletins only **restrict** planned winter sessions, and the check fails closed if a bulletin is missing or stale. The app never shows "safe" or "go". |
 
-## 3. Features
+## Scope
 
-Each feature is listed with acceptance criteria that can be verified.
+Each feature has acceptance criteria that can be verified.
 
-### F1. Ingredient catalog (prerequisite for recipes)
-- Create, edit and archive ingredients: name; base unit (`g` or `ml`); kcal, protein, carbs and fat **per 100 base units**; optional `gramsPerPiece` (or `mlPerPiece`) so you can enter "2 eggs".
-- An archived ingredient can't be added to new recipes. Existing recipes and inventory that use it keep working.
+- Every number in F17–F36 is a tenant setting unless it is marked *(fixed)*. *(default)* marks a value that the research report doesn't settle and that the owner may want to tune first.
+- Most training thresholds are expert opinion, so all of them are adjustable.
+
+### Conventions used by all features
+
+**Dates and weeks.**
+- All dates are local dates in the tenant's IANA time zone.
+- A training week runs Monday 00:00 to Sunday 24:00 local.
+- An activity belongs to the local date it starts on.
+- Overnight HRV and sleep belong to the date the sleep ends.
+- Behaviour during travel to other time zones is HS-13.
+
+**Session classes.** Every planned and completed session has an intensity class:
+
+`Rest` < `Recovery` < `Easy` (below AeT, Z1–2) < `Moderate` (tempo, Z3) < `Hard` (threshold, VO2max, max strength, limit bouldering, a weighted ME carry)
+
+- **Key session**: a session that is priority 1 or 2 in F20.
+- **Heavy lower-body**: squat, deadlift or step-up at ≥ 80% e1RM, or a weighted carry.
+- **Finger-intensive**: hangboard, campus, or bouldering/lead within N grades of the athlete's max. ARC and easy top-rope don't count.
+- **Mountain day**: a hike, mountaineering or ski-touring session with ≥ X m ascent or ≥ Y h.
+- **Downgrade one level**: the session moves one class down (Hard → Moderate → Easy). It keeps its sport, and its duration doesn't grow.
+- The defaults for N, X and Y are HS-08.
+
+**Rule strength.** Rules in F19–F23, F26 and F31 are tagged **[hard]** or **[soft]**:
+- hard rules are never broken;
+- soft rules are satisfied in the order they are listed;
+- if no week satisfies every hard rule, sessions are dropped in reverse F20 priority until one does, and each drop records the rule that caused it;
+- every planned session has a start time inside an availability window (F21).
+
+### Nutrition features (F1–F16, from the Meal Math spec)
+
+#### F1. Ingredient catalog (prerequisite for recipes)
+
+- Create, edit and archive ingredients. Each one has:
+  - a name;
+  - a base unit (`g` or `ml`);
+  - kcal, protein, carbs and fat **per 100 base units**;
+  - an optional `gramsPerPiece` (or `mlPerPiece`), so you can enter “2 eggs”.
+- An archived ingredient can’t be added to new recipes. Existing recipes and inventory that use it keep working.
 - Names are unique per tenant, ignoring case.
 
-### F2. Add recipe
-- Fields: name, description, **servings** (≥ 1), ingredient lines (ingredient, quantity, unit ∈ {base unit, `piece` if the ingredient defines a piece size}).
+#### F2. Add recipe
+
+- Fields:
+  - name and description;
+  - **servings** (≥ 1);
+  - ingredient lines: ingredient, quantity, and unit ∈ {base unit, `piece` if the ingredient defines a piece size}.
 - The app computes and shows total and **per-serving** kcal, protein, carbs and fat.
-- Edits are versioned only in the sense that meals already eaten keep a **nutrition snapshot** (see F6), so editing a recipe never changes history.
+- Recipe edits are not versioned. Instead, each meal already eaten keeps a **nutrition snapshot** (see F6), so editing a recipe never changes history.
 
-### F3. Remove recipe
+#### F3. Remove recipe
+
 - Removing a recipe **archives** it (soft delete). It disappears from pickers and lists.
-- If future planned meals use the recipe, the user sees them and chooses to **remove those meals too** or **cancel**. Eaten or past meals stay, through their snapshot.
+- If future planned meals use the recipe, the user sees them and chooses to **remove those meals too** or **cancel**. Eaten or past meals stay, kept by their snapshot.
 
-### F4. Schedule meal
+#### F4. Schedule meal
+
 - A scheduled meal has a **date**, a **slot** and a **source**:
   - `Recipe`: a recipe plus a portion in servings (e.g. 1.5).
   - `Leftover`: a portion from an existing cooked batch (F11).
@@ -54,268 +110,575 @@ Each feature is listed with acceptance criteria that can be verified.
 - Slots are configurable per tenant. The defaults are Breakfast, Second breakfast, Lunch, Snack and Dinner. One slot can hold several meals.
 - Meal status: `Planned` → `Eaten` | `Skipped`.
 
-### F5. Remove meal schedule
-- Deletes a `Planned` meal. An `Eaten` meal can be reverted to `Planned` (undo), but the app doesn't delete it silently.
+#### F5. Remove meal schedule
+
+- Deletes a `Planned` meal. An `Eaten` meal can be reverted to `Planned` (undo), but the app doesn’t delete it silently.
 - Removing a planned `Leftover` meal frees its reserved portion back to the batch.
 
-### F6. Cooked / eaten tracking
-- **Mark eaten**: stores a nutrition snapshot (kcal and macros for that portion) on the meal and counts it in "actual" intake.
-- **Cook** (recipe meals only): you confirm the batch size, which defaults to the recipe's servings. The app:
-  1. deducts the scaled ingredient quantities from inventory, oldest expiry first (FEFO). If stock is short, you're warned and the inventory floors at 0;
+#### F6. Cooked / eaten tracking
+
+- **Mark eaten**: stores a nutrition snapshot (kcal and macros for that portion) on the meal and counts it in “actual” intake.
+- **Cook** (recipe meals only): you confirm the batch size, which defaults to the recipe’s servings. The app:
+  1. deducts the scaled ingredient quantities from inventory, oldest expiry first (FEFO). If stock is short, you’re warned and the inventory floors at 0;
   2. creates a **cooked batch** for the servings not taken by this meal (F11).
-- Cooking and eating are separate actions, because you can cook on Sunday and eat on Monday. A shortcut, "cooked & eaten", does both.
+- Cooking and eating are separate actions, because you can cook on Sunday and eat on Monday. A “cooked & eaten” shortcut does both.
 
-### F7. Catering meals and choice reminder
-- **Catering provider**: name, plus **choice deadline in days** (e.g. 3 = you must choose the menu at least 3 days before delivery).
+#### F7. Catering meals and choice reminder
+
+- **Catering provider**: a name, plus a **choice deadline in days**. For example, 3 means you must choose the menu at least 3 days before delivery.
 - **Catering order**: provider, date range and covered slots. This is the period you paid for.
-- For every covered day that has **no catering meal entered yet**, a reminder fires on `deliveryDate − deadlineDays`, at the tenant's reminder time (12:00). One reminder covers all days due on that date, e.g. "Choose your Maczfit menu for Thu 27 Nov".
-- The reminder for a day resolves once a catering meal is entered for each covered slot of that day, or the day is marked "chosen, details later".
+- A reminder fires for every covered day that has **no catering meal entered yet**:
+  - it fires on `deliveryDate − deadlineDays`, at the tenant’s reminder time (12:00);
+  - one reminder covers all days due on that date, e.g. “Choose your Maczfit menu for Thu 27 Nov”.
+- A day's reminder resolves when either:
+  - a catering meal is entered for each covered slot of that day; or
+  - the day is marked “chosen, details later”.
 
-### F8. Nutrition of a scheduled meal
-- Every meal card shows kcal, protein, carbs and fat for its portion. Recipe and leftover meals are computed live from the current recipe until eaten, then from the snapshot. Catering meals use the entered values.
+#### F8. Nutrition of a scheduled meal
 
-### F9. Daily calories and macros
-- Per day the app shows: **Planned** (all non-skipped meals), **Eaten** (eaten meals only) and **Target**, with the difference and the % of target for kcal, P, C and F.
+- Every meal card shows kcal, protein, carbs and fat for its portion.
+  - Recipe and leftover meals are computed live from the current recipe until eaten, then taken from the snapshot.
+  - Catering meals use the entered values.
+
+#### F9. Daily calories and macros
+
+- For each day the app shows three totals: **Planned** (all non-skipped meals), **Eaten** (eaten meals only) and **Target** (the F34 training-adjusted target). For kcal, protein, carbs and fat it shows the difference from target and the % of target.
 - A week view shows the same numbers per day, plus a weekly average.
 
-### F10. Daily targets
-- Targets: kcal, protein g, carbs g, fat g. Each macro is optional.
-- Targets are **effective-dated**: a new target applies from a chosen date onward, and past days are compared against the target in force at the time.
+#### F10. Daily targets
 
-### F11. Servings and leftovers
-- A **cooked batch** records: recipe, cooked date, servings remaining, and an expiry date (default: cooked date + 3 days, editable).
+- Targets: kcal, protein g, carbs g, fat g. Each macro is optional.
+- Targets are **effective-dated**. A new target applies from a chosen date onward, and each past day is compared against the target in force on that day.
+
+#### F11. Servings and leftovers
+
+- A **cooked batch** records:
+  - the recipe;
+  - the cooked date;
+  - the servings remaining;
+  - an expiry date (default: cooked date + 3 days, editable).
 - A batch shows up in the fridge view and can be scheduled as `Leftover` meals. Scheduling reserves servings and eating consumes them.
 - Batches near expiry trigger the expiry reminder (F15).
 
-### F12. Shopping list
-- You generate it for a **date range**, defaulting to the next 7 days. Required quantity per ingredient = the sum over `Planned` recipe meals in range that **aren't yet cooked**, scaled by portion. If a recipe is scheduled for several meals, the app assumes one batch per meal.
-- Net quantity = required − usable inventory. Inventory counts as usable when it doesn't expire before the meal date that needs it (FEFO projection, see F14).
-- The list holds generated lines (with "why": which meals need them) and **manual lines** (free text or an ingredient). You can tick lines off. Regenerating keeps manual lines and ticks.
-- Optional: ticking an ingredient line offers "add to fridge" with quantity and expiry pre-filled.
+#### F12. Shopping list
 
-### F13. Fridge inventory
+- You generate the list for a **date range**, defaulting to the next 7 days.
+  - Required quantity per ingredient = the sum over `Planned` recipe meals in range that **aren’t cooked yet**, scaled by portion.
+  - If a recipe is scheduled for several meals, the app assumes one batch per meal.
+- Net quantity = required − usable inventory. Inventory counts as usable when it doesn’t expire before the meal date that needs it (FEFO projection, see F14).
+- The list holds two kinds of lines:
+  - generated lines, each with a "why" (the meals that need it);
+  - **manual lines** (free text or an ingredient).
+- You can tick lines off. Regenerating the list keeps manual lines and ticks.
+- Optional: ticking an ingredient line offers “add to fridge”, with quantity and expiry pre-filled.
+
+#### F13. Fridge inventory
+
 - Inventory lots: ingredient, quantity (base unit or pieces), optional expiry date, added date. One ingredient can have several lots with different expiries.
 - You can add, edit, consume (manual adjustment) and discard lots.
-- Cooking (F6) consumes lots automatically. Cooked batches (F11) are listed alongside.
+- Cooking (F6) consumes lots automatically. Cooked batches (F11) are listed alongside the lots.
 
-### F14. Missing-ingredient reminder
-- A daily job projects inventory forward over a **look-ahead horizon** (default 3 days, per tenant). It walks planned, uncooked recipe meals in date order, consumes inventory FEFO, and skips lots that expire before the meal date.
-- Any shortfall produces one grouped notification, e.g. "Missing for Wed dinner (Chili): 300 g minced beef, 1 onion". The app doesn't repeat a reminder for the same shortfall unless the shortfall changes.
+#### F14. Missing-ingredient reminder
 
-### F15. Expiry reminder
-- A daily job checks inventory lots and cooked batches that expire within a **warning window** (default 2 days, per tenant). It sends one grouped notification per day and notes whether each item is already planned to be used.
+- A daily job projects inventory forward over a **look-ahead horizon** (default 3 days, per tenant):
+  - it walks planned, uncooked recipe meals in date order;
+  - it consumes inventory FEFO;
+  - it skips lots that expire before the meal date.
+- Any shortfall produces one grouped notification, e.g. “Missing for Wed dinner (Chili): 300 g minced beef, 1 onion”. The app doesn’t repeat a reminder for the same shortfall unless the shortfall changes.
 
-### F16. Body weight (Garmin Connect)
-- The app imports daily weight from the **Garmin Connect Developer Program**. A manual weight entry is the fallback.
+#### F15. Expiry reminder
+
+- A daily job checks inventory lots and cooked batches that expire within a **warning window** (default 2 days, per tenant).
+- It sends one grouped notification per day, which notes whether each item is already planned to be used.
+
+#### F16. Body weight (Garmin Connect)
+
+- The app imports daily weight from the Garmin Connect Personal API. A manual weight entry is the fallback. If both exist for the same date, the Garmin value wins.
 - The weight chart sits next to daily kcal adherence (e.g. a 30/90-day view).
-- Integration details and constraints are in §6.4.
+- It shares the Garmin connection with F32.
 
-## 4. Out of scope for v1 (candidates for later)
+### Training features (F17–F33)
 
-- Households / shared fridge and lists (the data model leaves room for it, see §5.1)
-- External food database, barcode scanning, recipe import from URL
+#### F17. Athlete profile and zones
+
+- The profile stores:
+  - max HR, resting HR, LTHR and aerobic threshold HR (AeT);
+  - threshold pace and VDOT;
+  - body weight (from F16);
+  - climbing grades (boulder, lead), climbing start date, and a hang-test log (edge size, seconds).
+- The athlete enters profile values. Values Garmin provides (max HR, resting HR, VO2max) are offered as suggestions, never applied silently.
+- Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated.
+- An **AeT drift test** can be logged: a steady 40–60 min effort. The app compares the HR drift between the two halves and proposes:
+  - drift < 3.5%: AeT +3 bpm;
+  - drift > 5%: AeT −3 bpm;
+  - otherwise: keep the current AeT *(default step size)*.
+- The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR *(default)*.
+- A retest reminder is sent every 5 months.
+
+#### F18. Goals and events
+
+- A goal has:
+  - a type: `RoadRace`, `TrailRace`, `SkyRace`, `Expedition`, `ClimbingGrade` or `Maintenance`;
+  - a date or date range;
+  - a priority: **A**, B or C;
+  - targets: finish time, vert, altitude, grade.
+- At most one A goal per 8-week window. A second A goal inside 8 weeks is rejected with a message.
+- Only A goals get a full taper. B races get a mini-taper (3 days at −30% volume) and C races get 1 easy day *(defaults)*.
+- Expedition goals also store max altitude, pack weight, approach days, and an itinerary (a list of day, sleeping altitude and activity) for F31.
+- Changing a goal's date or priority, or deleting the goal, re-plans from tomorrow (F35).
+- After an A goal:
+  - the athlete records a result;
+  - the plan inserts a 1-week *(default)* recovery block (F31's longer block after an expedition);
+  - then it switches to `Maintenance` until the next A goal.
+- With no A goal at all, the plan is `Maintenance`: the base-phase structure, repeated in mesocycles.
+
+#### F19. Plan generation (rules engine)
+
+- The plan is built backwards from the A goal: base → build → peak → taper.
+  - Plan length and taper per goal type come from a defaults table. Known values: marathon 18 weeks; half marathon 12 weeks (taper 7–10 days); 8000 m expedition 24 weeks. The other goal types are HS-12.
+  - If the lead time is shorter than the default, base is shortened first, then build. The taper is never shortened.
+- "Race phases" means build, peak and taper. "Base phases" means base and `Maintenance`.
+- Mesocycles are 3 load weeks + 1 recovery week *(default; 2:1 selectable)*. A recovery week cuts volume by 30% *(default; expert opinion)*.
+- Running volume is measured in minutes:
+  - [soft] the easy share is 80% ± 2 of running minutes per mesocycle;
+  - [hard] weekly volume rises at most +7.5% per week *(default; research range 5–10%)*, and week n ≤ 1.30 × week n−2;
+  - [hard] in any week, at most one of {running minutes, weekly vert, minutes at `Moderate` or harder} rises.
+- [hard] Long run ≤ min(30% of weekly running minutes, 150 min).
+- Taper: 8–14 days for a marathon, with volume cut by 41–60% *(default 50%)*, and intensity and frequency kept.
+- Mountain goals add:
+  - vert progression: weekly vert rises from 50% to 90–100% of the goal's biggest day, by at most +10% per week;
+  - weighted carries: only after the AeT/LT gap test passes, once a week, with a pack of 5–10% of body weight rising to the goal load. Each week either weight or vert goes up, never both;
+  - back-to-back long days in the last block.
+- Every generated session carries a **reason**, e.g. "Long run: marathon build week 3, ≤ 30% of volume".
+- The same inputs always produce the same plan.
+
+#### F20. Weekly session budget
+
+- The athlete sets sessions per week (and optionally hours), with overrides for specific weeks, e.g. "busy week: 3 sessions".
+- When the budget is lower than the plan, sessions are kept in this fixed priority order, and the lowest-priority sessions are dropped first *(order is expert opinion; editable)*:
+  1. the goal's key session (quality run, long run or ME carry);
+  2. the second key session;
+  3. strength once a week;
+  4. climbing;
+  5. easy volume.
+- Fixed sessions (F21) and locked sessions (F35) always count against the budget and are never dropped. If they alone exceed the budget, the planner adds nothing and shows an over-budget warning.
+- A coach session counts as one strength session for F20 and F27.
+- The minimum effective dose (2 runs a week with intensity, 1 heavy strength session a week) is kept only if it fits the budget. The budget wins.
+- Missed sessions are **never crammed** into later days. The week is re-planned instead (F35).
+
+#### F21. Fixed appointments, availability and the Garmin Coach pattern
+
+- Recurring fixed sessions each have a day, time and duration: coach gym sessions, climbing-gym slots, group runs. The planner never moves them; it plans around them.
+- The athlete sets weekly availability windows for each day. [hard] Sessions are planned only inside them.
+- A fixed appointment can be cancelled or moved for one date without changing its recurrence. Editing a recurrence applies from a chosen date and re-plans from then.
+- The plan can be exported as an iCal feed (scope is HS-18).
+- **Garmin Coach pattern**: the athlete enters the current Garmin Coach plan’s run days, long-run day and quality days.
+  - These become fixed running sessions until CrossPeak’s own running planner (F19) takes over.
+  - Completed Coach runs are matched on import (F32).
+  - CrossPeak can't change a Coach run on the watch. F23, F24 and F26 therefore only advise on Coach runs ("Garmin Coach: intervals; CrossPeak advises: easy"). This is HS-11.
+  - Ending the Coach pattern is an explicit athlete action. From its end date F19 plans running, and the app tells the athlete to stop the Garmin Coach plan.
+
+#### F22. Sport spacing and interference rules
+
+- [hard] No heavy lower-body strength within 48 h before a key run or mountain day *(default; expert opinion)*.
+- [hard] If strength and a `Hard` run fall on the same day, they start ≥ 6 h apart. If that isn't possible, they move to separate days.
+- Climbing:
+  - [hard] at most 2 finger-intensive sessions a week, ≥ 48 h apart;
+  - [hard] hangboarding is offered only after 1 year of climbing (F17 start date) and a logged 10 s hang on a 20 mm edge.
+- [hard] Each weighted carry is followed by ≥ 3 days with nothing above `Easy` for the legs.
+- [soft] `Hard` sessions are grouped on the same or adjacent days ("keep hard days hard").
+
+#### F23. Conditions-aware scheduling
+
+- Each activity type has condition rules:
+  - a season window (e.g. ski touring Dec–Apr);
+  - max AQI;
+  - a temperature range and wind chill;
+  - rain or thunderstorm;
+  - daylight;
+  - max avalanche danger level per aspect and elevation.
+- Default values come from the research report's environment table (temperature, wind chill below −15 °C for hard sessions, thunderstorm, daylight).
+- Each outdoor session uses its own location if one is set, otherwise the tenant's home location.
+- Forecasts for the next 72 h are refreshed every 3 h (QA3). A session that breaks a rule gets a **swap proposal**:
+  - an indoor alternative (treadmill, gym, climbing wall);
+  - a different day;
+  - or a different outdoor area.
+- **Smog** (European AQI, or GIOŚ where it is worse). Smog rules are recommendations, never blocks:
+
+  | Band | Action |
+  | --- | --- |
+  | Poor | Outdoor `Hard` and long sessions get an indoor proposal |
+  | Very poor | All intensity indoors; outdoor easy ≤ 60 min |
+  | Extremely poor | Indoor-only proposal |
+
+- **Heat** (WBGT):
+
+  | WBGT | Action |
+  | --- | --- |
+  | 23–28 °C | Targets switch from pace to HR |
+  | 28–30 °C | No outdoor intervals or long runs; easy runs < 45 min |
+  | ≥ 30 °C | Indoors |
+
+  Race-day plans adjust pace targets (F30).
+- **Avalanche**:
+  - ski-touring and winter-mountaineering sessions carry an athlete-entered EAWS region, elevation band and aspects;
+  - until a bulletin covering the session date is published, the session is `AwaitingBulletin`, shown as "avalanche danger unknown";
+  - the check runs when that bulletin is published, and again on the morning of the session;
+  - [hard] *(fixed)* the session is flagged "not planned" when either:
+    - the danger for its region, elevation and aspect exceeds the athlete's limit (default ≤ 2; HS-14 for guided trips); or
+    - on the session day, no bulletin covers it, or the bulletin is older than 24 h;
+  - *(fixed)* the app never shows a slope or day as “safe”;
+  - regions: Polish and Slovak Tatras, all Beskidy ranges, all Alpine countries;
+  - winter trips are a future goal.
+
+#### F24. Daily readiness and adjustment
+
+- Each morning the app imports HRV, resting HR, sleep and Body Battery from Garmin.
+- The baseline is the mean and SD of daily lnRMSSD over the previous 42 days (range 28–60).
+- If the 7-day rolling lnRMSSD is outside the baseline band (mean ± 0.5 SD), in either direction (Javaloyes), that day's `Hard` and `Moderate` sessions are downgraded one level.
+- [hard] *(fixed)* Readiness never adds intensity.
+- There is no gating:
+  - until 21 days of HRV data exist;
+  - while an F31 itinerary is active, or for 7 days after it ends;
+  - on a day with no HRV imported by the session's start.
+- Sleep and Body Battery are shown, not used in rules.
+- The athlete can always override for that day and log a reason.
+- A daily subjective check-in records soreness, mood and a pain map (the pain map feeds F26).
+
+#### F25. Load and fatigue tracking
+
+- Every completed session gets a load: session-RPE (CR-10, 0–10) × minutes, plus HR-based load from Garmin when present.
+  - The app asks for RPE after each match or import.
+  - Without RPE, load is the HR-based load only, flagged "no RPE".
+- Weekly views show:
+  - total load and its week-to-week change;
+  - monotony and strain;
+  - load per sport;
+  - the easy/hard distribution (minutes below and above AeT HR).
+- The acute:chronic ratio “sweet spot” is not used as an injury signal.
+- A **body-region fatigue map** is fed by every sport:
+  - legs, from running and descents;
+  - posterior chain, from carries;
+  - fingers and forearms, from climbing;
+  - upper body, from gym work.
+- Cycling and hiking feed the legs too. Each region has a score from 0 to 100 that decays exponentially with a 48 h half-life *(default)*, and it counts as "fatigued" at ≥ 60 *(default)*.
+- F22 and F27 use the map. Its coefficients per sport and region start as expert estimates.
+
+#### F26. Injury and illness management
+
+- **Report an injury**:
+  - body region;
+  - type, from a catalogue: Achilles, plantar fascia, patellofemoral, ITB, shin, bone stress (with site), hamstring, ankle sprain, finger pulley grade I–IV, elbow, shoulder, back, other;
+  - date and severity;
+  - whether a clinician diagnosed it.
+- Injury states: `Active` → `InReturn(stage n)` → `Resolved`. An injury can be edited, or deleted if it was entered by mistake.
+- Each injury type maps to a **return protocol**: the affected sports, the allowed substitutes (cycling, deep-water running, elliptical, upper-body gym), the gated stages and the gate to advance each stage.
+  - The protocol table, one row per catalogue type, is filled from the research report at stage 3. Pulley, elbow and ankle timelines are already in the research.
+  - For "other", the athlete picks the affected sports.
+  - With several injuries, the strictest restriction applies for each sport.
+- **Running return**:
+  1. Start gate: 30 min of pain-free walking, 20–25 single-leg calf raises, and 200–250 pain-free hop contacts.
+  2. Walk/run ladder: 4:1 → 3:2 → 2:3 → 1:4 → 30 min continuous, with a rest day between runs. Each step advances after 6 clean runs.
+  3. Then +10% volume per week.
+  4. Hills and speed come back at 50–60% of pre-injury volume (the 4-week average before the injury date); normal training resumes at 75–80%.
+- **Pain rule**: pain ≤ 3/10 during the session, settled by the next morning *(default, the stricter variant; 5/10 selectable for tendinopathy)*.
+  - Pain above the limit, or a higher weekly peak pain than the week before, regresses the athlete one stage.
+  - [hard] Bone stress progresses only when pain-free.
+- [hard] *(fixed)* High-risk injuries need a recorded clinician clearance before the next stage unlocks: bone stress at the femoral neck, anterior tibia, navicular, 5th metatarsal or sesamoids, and pulley grade III–IV.
+- Check-in pain ≥ 4/10 in the same region on 2 days, with no injury reported, prompts "report an injury?".
+- **Illness**:
+  - [hard] *(fixed)* fever or below-neck symptoms mean no training;
+  - after that, a graded return over ≥ 4 stages of at least 1 day each: 15 min easy → 30 → 45 → 60 min, capped at < 70% HRmax in stage 1 and < 80% after;
+  - if symptoms come back, the athlete drops one stage and needs 24 h symptom-free before progressing.
+- Substitutes keep intensity. For example, if running is off, the plan keeps the intervals on the bike to preserve fitness.
+- Red flags (night pain, numbness, a finger "pop" with bowstringing, chest pain after illness) show a "see a clinician" alert and pause the sport. *(fixed)* The pause ends only when a clinician clearance is recorded.
+
+#### F27. Strength workouts
+
+- An exercise library, with equipment profiles per gym. Each exercise tracks sets, reps, load, RIR and an estimated 1RM.
+- The generator:
+  - plans 2 sessions a week in base phases (4–10RM, 2–3 sets) and 1 heavy session a week in race phases;
+  - avoids fatigued body regions (F25) and heavy leg work before key days (F22);
+  - in any week with planned climbing, adds a 15-min antagonist and core block to the 2 nearest strength or climbing sessions *(default)*;
+  - progresses load from e1RM and RIR. The method is chosen at stage 5.
+- Coach sessions are fixed appointments without exercise detail.
+  - Their load comes from the Garmin strength activity when one is recorded, otherwise from the RPE check-in.
+  - The fatigue map treats them as full-body strength.
+
+#### F28. Climbing log
+
+- Log sessions as bouldering, top-rope, lead or hangboard, with grades, sends, attempts and session RPE. Hangboard sessions also log edge size, added weight and hang times.
+- Finger-intensive sessions feed the finger fatigue counter (F22, F25).
+- A manual log can be attached to an imported Garmin climbing activity, so the same session isn't counted twice.
+
+#### F29. Mobility
+
+- A mobility self-test gives each area a score from 0 to 3 *(default scale)*: shoulders, overhead, thorax, hips, posterior chain, ankles, wrists and fingers.
+- Short routines (pre, post, recovery) come from a seeded library, each tagged with areas and the sessions it suits. Where the seed content comes from is HS-16.
+- A routine covers the 2 lowest-scoring areas plus the areas mapped to the day's sessions. Painful movements can be excluded.
+
+#### F30. Race strategy
+
+- For a race with a GPX course, the app produces:
+  - segments by gradient;
+  - a target effort or pace per segment, grade-adjusted for trail;
+  - an even-effort default;
+  - cut-off checks.
+- A fuelling plan:
+  - carbohydrate per hour by expected duration: < 1 h: 0 g; 1–2 h: 30 g; 2–2.5 h: 60 g; > 2.5 h: 90 g of glucose + fructose;
+  - fluid = sweat rate (athlete-entered, or from a logged sweat test) minus 2% of body mass, spread over the duration;
+  - sodium 500 mg per litre *(default)*;
+  - gut training on long runs from 10 to 6 weeks before the race.
+- The target pace is adjusted for heat from the race-day forecast.
+- A finish-time prediction is shown with its inputs (recent races, training volume). Riegel 1.06 is shown alongside only as a reference, because it underestimates recreational marathons. The model is chosen at stage 5.
+
+#### F31. Altitude and expedition planning
+
+- An acclimatization itinerary check on the F18 itinerary, above 3000 m. A night is flagged if:
+  - its sleeping gain is > 500 m; or
+  - it ends a run of more than 4 nights without a no-gain night.
+- While an itinerary is active, F24 gating is paused.
+- A post-expedition return block: 2–4 weeks of reduced load *(default; weak evidence)*.
+
+#### F32. Garmin sync and workouts on the watch
+
+- The app imports from the Garmin Connect Personal API:
+  - activities (with FIT files) and daily summaries;
+  - sleep, HRV, Body Battery and stress;
+  - VO2max and weight.
+- Import:
+  - each import pulls a 7-day overlap and upserts by Garmin ID;
+  - the first connection backfills 90 days *(default)*, enough for the F24 baseline and the F26 pre-injury volume;
+  - an activity that disappears from a later overlap pull is marked removed, and its match is undone (if the API exposes deletions; HS-05).
+- If the Garmin key is rejected, the connection becomes `Failed` and one push notification is sent. Manual entry and planning carry on with the data they have.
+- Matching:
+  - each activity is matched to a planned session on the same local date, with a sport from the compatibility table (stage 3) and the closest planned start time;
+  - otherwise it is recorded as unplanned;
+  - the athlete can re-match or un-match.
+- Watch push:
+  - planned run, bike and strength sessions with structure are pushed to intervals.icu, which puts them on the Garmin calendar (next ~7 days);
+  - any change to a pushed session updates or deletes it on intervals.icu;
+  - a push that fails 2 runs in a row marks the session "not on watch" and sends a push notification.
+- A FIT workout file can be downloaded for any session.
+
+#### F33. Plan explanations (deferred, HS-02; out of scope for this design pass)
+
+- "Why did my plan change?" is answered from the rule trace.
+- Race-strategy notes are drafted from the F30 output.
+
+### Training-aware nutrition (F34)
+
+#### F34. Training-aware daily targets
+
+- The daily nutrition target = the base target (F10) + a training adjustment from that day's planned load. It switches to the actual load once the activity is imported. What the adjustment is based on is HS-15.
+- The day's target is frozen at 23:59 local; later imports don't change it (consistent with F10).
+- Carbohydrate guidance scales with the day's duration and intensity. Race days use the F30 fuelling plan, and in-race fuelling is logged as a catering-type meal.
+
+### Plan changes and notifications (F35–F36)
+
+#### F35. Plan lifecycle, re-planning and manual edits
+
+- PlannedSession states:
+  - `Planned` → `Completed` (matched to an activity) | `Missed` | `Skipped` (by the athlete) | `Cancelled` (by a re-plan).
+  - Separate flags: `Modified` (downgraded or swapped, with the original kept), `AwaitingBulletin` and `NotPlanned-Avalanche` (F23), and `NotOnWatch` (F32).
+  - A session becomes `Missed` when no activity has matched it by 12:00 the next local day *(default)*. A later import can still move it to `Completed`.
+- Plans are versioned: every change creates a new version with a reason. Past days, and the current day after a session's start, are never changed.
+- The athlete can move, resize, add, delete or lock any future planned session.
+  - A locked session survives re-generation unchanged and counts as fixed for F20–F22.
+  - Whether a manual edit locks the session automatically is HS-09.
+- Re-planning triggers. "Auto" means applied and shown with its reason. A proposal expires at the session start and leaves the original plan in place.
+
+  | Trigger | Default | Horizon re-planned |
+  | --- | --- | --- |
+  | Avalanche (F23) | auto *(fixed)* | that session |
+  | Red flag, injury, illness (F26) | auto | from today, for the affected sports |
+  | Readiness (F24) | auto | today |
+  | Weather, smog, heat (F23) | proposal | that session |
+  | Missed session (F20) | auto | the rest of the week |
+  | Goal change (F18), budget override (F20), fixed-appointment or settings change | auto | from tomorrow |
+
+  The owner confirms these defaults in HS-10.
+
+#### F36. Training notifications
+
+- Training notifications use Meal Math's channels (APNs, Web Push) and its `NotificationLog` deduplication.
+- Each type has a trigger and a dedupe key, at most one per key per day:
+  - swap proposal;
+  - missed session;
+  - readiness downgrade;
+  - retest reminder;
+  - red flag;
+  - stage gate reached;
+  - Garmin or intervals.icu sync failure;
+  - avalanche "not planned".
+- They go out at the tenant's reminder time, except red flags and sync failures, which go out immediately.
+
+### Non-goals
+
+- Garmin Starter/Enterprise tiers, direct Garmin Training or Courses API writes, and a Connect IQ watch app
+- Coach or other user roles, sharing, and social features
+- Direct GOWOD or Fitbod integration, since neither has an API; their useful features are rebuilt (F27, F29)
+- Strava as a data source: its API has been paid since June 2026 and bans AI use
+- Route planning, maps and 3D terrain, which Garmin Connect and the watch already do
+- Any avalanche "go/no-go" decision or slope-angle analysis
+- Medical diagnosis, and physio exercise prescription beyond the generic return ladders
+- Swimming and triathlon, video exercise demos, badges and gamification
+- Households and shared fridges or lists
+- External food databases, barcode scanning, and recipe import from a URL
 - Catering provider integrations (menu scraping)
-- Pack-size rounding on the shopping list, prices, store sections
-- Meal suggestions ("what can I cook with what's expiring"), AI features
-- Micronutrients, fiber and sugar
-- Billing / subscription plans, public self-sign-up
-- Per-weekday or training-day targets
+- Pack-size rounding on the shopping list, prices and store sections
+- Meal suggestions (“what can I cook with what’s expiring”)
+- Micronutrients, fibre and sugar
+- Billing and subscription plans, and public self-sign-up
 - Email notifications
 
-## 5. Domain model
+## Quality attributes
 
-### 5.1 Tenancy
-- **Tenant** = one account. In v1 a tenant has exactly one **User** (the Entra External ID subject `oid`). The `TenantId` lives on every aggregate. EF Core global query filters enforce isolation, and the tenant comes from the token only, never from the request body.
-- A `TenantMembership(TenantId, UserId, Role)` table exists from the start, so households later only means allowing more than one membership row.
+The numbers in QA1, QA2 and QA7 are proposals for the owner to confirm at this gate (HS-04).
 
-### 5.2 Entities (aggregate roots in bold)
+- **QA1 Planning speed**: generating a 24-week plan, or re-planning after any F35 trigger, takes under 2 s at the 95th percentile. It is measured at the API on a warm instance.
+- **QA2 Cold start**: after a scale-to-zero, the first request (container start plus database resume) gets an answer in under 60 s. Meanwhile the iOS app shows its cached plan.
+- **QA3 Data freshness**:
+  - a Garmin activity appears in the app within 3 h of reaching Garmin Connect;
+  - a morning import runs at 07:00 local, so HRV and sleep synced before then are used that day;
+  - weather and air-quality data used for a decision are at most 3 h old;
+  - avalanche data used for a decision is at most 24 h old; otherwise F23 fails closed.
+- **QA4 Reliability**: there is no availability SLA, because there is a single user.
+  - A failed job retries at its next run, and two failed runs in a row send a push notification. A rejected Garmin key sends one immediately (F32).
+  - Data can be recovered through the database’s point-in-time restore.
+- **QA5 Determinism and testability**:
+  - the same inputs produce the same plan (F19);
+  - every planning and return-to-sport rule has at least one Given/When/Then test with its default parameters;
+  - every number in F17–F36 not marked *(fixed)* is a tenant setting.
+- **QA6 Privacy**: injuries, HRV, sleep and weight are special-category health data (GDPR Art. 9).
+  - Every endpoint has a tenant-isolation integration test.
+  - A per-tenant hard delete exists.
+  - No raw Garmin data leaves the app. The only data that does leave:
+    - planned workouts (intervals.icu);
+    - coarse location (weather and air-quality providers);
+    - notification text (APNs, Web Push), with no health details;
+    - the iCal feed, if it is kept (HS-18): a secret, revocable per-tenant URL with no health data in event text.
+  - A tenant hard delete also deletes that tenant's workouts on intervals.icu.
+- **QA7 Cost**: CrossPeak adds at most €5/month to the portfolio’s Azure bill, measured as the month-over-month change in the CrossPeak resource group's cost.
+  - It uses scale-to-zero compute, the free-tier database within its 100k vCore-seconds, and free data APIs.
+  - QA3's 3-hourly jobs resume the database far more often than Meal Math's 2 runs a day. Whether they fit the allowance is checked at stage 5; if they don't, HS-17 decides which one gives way.
+- **QA8 Offline**: the iOS app shows the plan for today and the next 7 days and accepts check-ins while offline.
+  - Offline check-ins keep their local timestamp. On sync they are applied and may trigger a re-plan.
+  - An offline edit to a session the server changed meanwhile is rejected with a message.
 
-```
-**Tenant**            Id, Name, TimeZone (IANA), CreatedAt
-**UserProfile**       Id (= Entra oid), TenantId, DisplayName
-**TenantSettings**    TenantId, Slots[], LookAheadDays=3, ExpiryWarningDays=2,
-                      LeftoverDefaultDays=3, ReminderTimeOfDay=12:00
-**Ingredient**        Id, TenantId, Name, BaseUnit(g|ml), Kcal100, Protein100,
-                      Carbs100, Fat100, UnitsPerPiece?, ArchivedAt?
-**Recipe**            Id, TenantId, Name, Description, Servings, ArchivedAt?
-  RecipeLine          IngredientId, Quantity, Unit(base|piece)
-**ScheduledMeal**     Id, TenantId, Date, SlotId, Status(Planned|Eaten|Skipped),
-                      Source(Recipe|Leftover|Catering), PortionServings?,
-                      RecipeId?, CookedBatchId?, CateringOrderId?,
-                      CateringName?, ManualNutrition?, NutritionSnapshot?, CookedAt?
-**CookedBatch**       Id, TenantId, RecipeId, CookedOn, ServingsTotal,
-                      ServingsRemaining, ExpiresOn
-**InventoryLot**      Id, TenantId, IngredientId, Quantity (base units),
-                      ExpiresOn?, AddedOn
-**ShoppingList**      Id, TenantId, From, To, GeneratedAt
-  ShoppingLine        IngredientId? | FreeText, Quantity?, Unit?, Checked,
-                      IsManual, Reasons[] (meal ids)
-**NutritionTarget**   Id, TenantId, EffectiveFrom, Kcal, ProteinG?, CarbsG?, FatG?
-**CateringProvider**  Id, TenantId, Name, ChoiceDeadlineDays
-**CateringOrder**     Id, TenantId, ProviderId, From, To, CoveredSlotIds[],
-                      ChosenDays[] (date marked "chosen, details later")
-**WeightEntry**       Id, TenantId, Date, WeightKg, Source(Garmin|Manual), ExternalId?
-**GarminConnection**  TenantId, CredentialRef (Key Vault secret name), LastSyncAt, Status
-**DeviceRegistration** Id, TenantId, UserId, Channel(Apns|WebPush),
-                      Token / Subscription JSON, CreatedAt, LastSeenAt
-**NotificationLog**   Id, TenantId, Kind, DedupeKey, SentAt, Payload
-```
+## Proposed architecture (sketch, to be refined in ADRs)
 
-`Nutrition` is a value object (`Kcal, ProteinG, CarbsG, FatG`) with `+` and `× scalar`. All nutrition math lives in the Domain layer and is unit-tested: recipe totals, per serving, portion scaling, piece→base-unit conversion and daily sums.
+The existing Meal Math hosting stays (meal-math ADR-0001, 0005):
 
-### 5.3 Key rules
-- Quantities are stored in **base units** (g or ml). `piece` converts at input time through `UnitsPerPiece`, and the UI shows the original unit.
-- Dates are **local dates in the tenant's time zone**. Jobs evaluate "today" per tenant.
-- A `NutritionSnapshot` is written when a meal is marked eaten and is never recomputed.
-- The FEFO projection (used by F12 and F14) is a single pure domain service: `InventoryProjection.Project(lots, batches, plannedMeals, horizon) → shortfalls[]`.
+- one .NET modular monolith API and one Container Apps Job image on the shared platform;
+- the free-tier database on the shared SQL server;
+- the shared Entra External ID tenant;
+- a React web app and a SwiftUI iOS app.
 
-## 6. Architecture
-
-### 6.1 Overview
-
-```
- React SPA (Static Web App, Free) ─┐
-                                   ├─ HTTPS + JWT ──► meal-math-api (Container App, min 0) ──► free-tier SQL DB
- iOS app (SwiftUI) ────────────────┘   (Entra External ID)   │  REST API               (shared logical server)
-                                                             │
-                          meal-math-jobs (Container Apps Job, cron) ─┬─► APNs
-                            reminders, Garmin sync                   ├─► Web Push (VAPID)
-                                                                     └─► Garmin Connect API
-                          Key Vault (APNs key, VAPID key, Garmin credentials)
-                          Application Insights (sampled)
-```
-
-The API and job run in the **shared Container Apps environment** (`platform` ADR-0004, PA-12). The database is a free-tier database on the **shared Azure SQL logical server** (PA-13/PA-14; ADR-0005 once written). Sign-in goes through the **shared Entra External ID tenant** (ADR-0002). Container images go to **GHCR**. This is the same hosting pattern as `email-triage` (PA-18, PA-19).
-
-### 6.2 Components
-
-| Component | Tech | Notes |
-|---|---|---|
-| `meal-math-api` | .NET 11 (STS, supported to 2028-11-14, the same end date as .NET 10 LTS), ASP.NET Core, EF Core, Azure SQL. Plan the move to .NET 12 LTS (expected Nov 2027) before that date | One container app, `minReplicas = 0`, image from GHCR. REST API only. CORS allows the Static Web App origin. JWT bearer auth only (no cookies). Data protection keys persisted to Blob Storage per ADR-0004's .NET note. |
-| `meal-math-jobs` | Same image, different entrypoint | **Container Apps Job** on cron. Job cron runs in UTC, so it fires at **10:00 and 11:00 UTC**, which covers 12:00 Europe/Warsaw in summer and winter time. Each run handles only tenants whose local reminder time has passed and that haven't been notified today (`NotificationLog` dedupe), so exactly one reminder batch goes out per day. Covers F7, F14 and F15 plus the Garmin sync. Zero cost between runs. Supporting other time zones later means adding cron hours. |
-| Web | React + TypeScript (Vite), MSAL.js, TanStack Query, Material UI, hosted on **Azure Static Web Apps (Free)**, deployed by CI | Web Push through a service worker. Note: on iPhone, Safari supports Web Push only for a web app added to the Home Screen, so the native app covers iPhone. |
-| iOS | Swift / SwiftUI, MSAL for iOS, APNs | Read-only cache (SwiftData) of the next 7 days of plan, the current shopping list and inventory. Shopping check-offs go to an outbox queue and sync when online. |
-| Database | Azure SQL Database, **free-tier General Purpose serverless** (`use_free_limit`) on the shared logical server | The app owns its database, its managed-identity access and its EF Core migrations (PA-13). Free allowance: 100k vCore-seconds and 32 GB per month. If the allowance runs out, the database stays online and the overage is billed (`BillOverUsage`, platform ADR-0005). The database auto-pauses after 15 minutes of inactivity, and the first request after a pause has a resume delay, on top of the container cold start. |
-| Secrets | Azure Key Vault + managed identity | APNs `.p8` key, VAPID private key, Garmin credentials (one secret per tenant connection). No secret values in the repo. |
-| Notifications | Direct APNs (HTTP/2, token auth) and Web Push (VAPID) from the job | No Notification Hubs at this scale. Wrapped behind `INotificationSender` so it could be swapped later. |
-
-### 6.3 API (REST, `/api/v1`, tenant implied by token)
-
-```
-GET                  /me                            signed-in user (oid, name, email)
-GET/POST/PUT/DELETE  /ingredients[/{id}]           (DELETE = archive)
-GET/POST/PUT/DELETE  /recipes[/{id}]               (DELETE = archive; ?removeFutureMeals=true)
-GET                  /meals?from=&to=
-POST/PUT/DELETE      /meals[/{id}]
-POST                 /meals/{id}/eat | /skip | /plan (undo)
-POST                 /meals/{id}/cook               { batchServings }
-GET                  /batches
-GET/POST/PUT/DELETE  /inventory[/{id}]
-GET                  /days/{date}/summary          planned / eaten / target
-GET                  /days/summary?from=&to=
-GET/POST             /targets
-POST                 /shopping-lists/generate      { from, to }
-GET/PUT              /shopping-lists/current
-PATCH                /shopping-lists/current/lines/{id}   { checked }
-POST                 /shopping-lists/current/lines        (manual line)
-GET/POST/PUT/DELETE  /catering/providers[/{id}]
-GET/POST/PUT/DELETE  /catering/orders[/{id}]
-POST                 /catering/orders/{id}/chosen/{date}
-GET/POST             /weight
-POST/DELETE          /garmin/connection
-POST/DELETE          /devices                       (APNs token / Web Push subscription)
-GET/PUT              /settings
+```mermaid
+flowchart LR
+  subgraph Clients
+    ios[iOS app]
+    web[React web]
+  end
+  subgraph Azure["Azure, shared platform"]
+    api["CrossPeak API<br/>Training: Athlete, Planning, Activity and Load, Health, Conditions<br/>Nutrition (Meal Math)<br/>Rules engine: pure domain code"]
+    jobs["Jobs (cron)<br/>Garmin import, conditions refresh,<br/>plan adjustment, workout push, notifications"]
+    store[("Azure SQL, Blob, Key Vault<br/>shared by API and Jobs")]
+  end
+  subgraph External["External services"]
+    garmin["Garmin Personal API<br/>read: FIT, HRV, sleep"]
+    icu["intervals.icu<br/>bridge: planned workouts"]
+    gc["Garmin Connect, watch<br/>calendar, next ~7 days"]
+    meteo["Open-Meteo, GIOŚ<br/>weather, AQI, PM2.5"]
+    aval["Avalanche bulletins<br/>CAAML v6 (EAWS feeds)"]
+  end
+  ios --> api
+  web --> api
+  api --> store
+  jobs --> store
+  jobs --> garmin
+  jobs --> icu
+  icu --> gc
+  jobs --> meteo
+  jobs --> aval
 ```
 
-An OpenAPI document is generated from the API. The React and Swift clients are generated from it, or at least checked against it.
+ADRs written with this spec (accepted 2026-12-24):
 
-### 6.4 Garmin Connect integration
+- [ADR-0006](adr/0006-merge-into-crosspeak-and-rename.md): merge Meal Math into CrossPeak and rename everything;
+- [ADR-0007](adr/0007-garmin-personal-api-and-intervals-icu-bridge.md): the Garmin Personal API plus the intervals.icu bridge;
+- [ADR-0008](adr/0008-deterministic-rules-engine-for-planning.md): a deterministic rules engine for planning.
 
-Garmin relaunched the Connect Developer Program in October 2026 with three tiers. Sources: [DC Rainmaker](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html), [the5krunner](https://the5krunner.com/2026/10/22/garmin-personal-api/).
-- **Personal**: free. You create the key yourself in Garmin Connect, with no application. Pull-only access to **your own** activity and health data. Garmin says it isn't for apps that serve other people.
-- **Starter**: free business tier, up to 1,000 users, approval reported as "virtually instant" (results vary).
-- **Enterprise**: paid.
+Earlier domain and architecture hypotheses are in [`reference/crosspeak-design-notes.md`](reference/crosspeak-design-notes.md). They are input to stages 2–5, not decisions.
 
-Because the app is a multi-tenant SaaS but has one real user today:
-- **Phase A (now)**: the owner's tenant uses the **Personal** key, stored in Key Vault. The job pulls weight from the dedicated weight endpoint (below).
-- **Phase B (only if a second real user is ever onboarded)**: apply for **Starter** and move to per-user consent (OAuth). As long as the app serves only the owner, the Personal tier is within its terms, so Phase B isn't planned.
-- Code sits behind `IWeightSource`, with `GarminPersonalWeightSource` first and `GarminStarterWeightSource` later. Manual entry is always available.
+## Delivery approach
 
-**Personal API mechanics.** Verified against Garmin's official client, [`garmin/connect-personal-api-python`](https://github.com/garmin/connect-personal-api-python) (v1.1.0, 2026-11-20):
+The app already has Meal Math code, so it goes through **retrofit mode** (design pipeline §5):
 
-- Base URL: `https://personal.connectapi.garmin.com`
-- **Auth is a two-step key → JWT exchange**, not OAuth:
-  1. `POST /personalapitoken-service/personal-api/personal-api-key/token` with header `Authorization: ApiKey {key}`. The response body is a raw JWT bearer token, with its expiry in the `exp` claim.
-  2. Data calls send `Authorization: Bearer {jwt}`.
-  - A token can be revoked before `exp`. Calls then return `401`, and the fix is to exchange the key for a new token.
-- **Weight**: `GET /weight-service/weight/range/{yyyy-MM-dd}/{yyyy-MM-dd}?includeAll=true`. The date range is inclusive and returns all weight data in it. There's also `GET /goal-service/goal/user/effective/weightgoal/{start}/{end}` for weight goals, which v1 doesn't use.
-- All 26 endpoints are read-only GETs.
+1. as-is extraction of the Meal Math code;
+2. stages 2–5 for the whole app;
+3. a gap analysis;
+4. a keep/adjust/redesign ADR;
+5. rework tickets.
 
-**Sync design (`GarminPersonalWeightSource`, run by `meal-math-jobs`):**
-- Each run reads the API key from Key Vault and exchanges it for a fresh JWT. The job runs only twice a day, so it doesn't cache tokens. If a data call returns `401`, the job exchanges the key once more and retries once.
-- The job pulls the range `LastSyncAt − 7 days … today` and upserts `WeightEntry` by its Garmin measurement id. The 7-day overlap catches back-dated or late-synced scale entries. The first sync backfills 90 days.
-- If a run still fails (key revoked or deleted in Garmin Connect), it sets `GarminConnection.Status = Failed` and sends one push notification ("Garmin sync failed: create a new Personal API key"). Manual entry keeps working.
-- If the user enters a weight manually for a date that Garmin also has, both entries are kept and the chart prefers the Garmin value. *(Assumption, easy to flip.)*
+All features are delivered; there is no pilot subset. The suggested order, to be confirmed at stage 6:
 
-**Still unknown, so phase 6 starts with a short spike** that calls the endpoint with the real key and records a sanitized response as a test fixture:
-- **Response shape and units.** Garmin's client returns raw JSON, and its tests contain no response fixtures. Garmin Connect has historically reported weight in grams, but that's unverified here.
-- **Rate limits.** Neither the client nor its README documents any. Two calls a day per tenant is far below any plausible limit.
+1. **Rename and merge**: rename everything to CrossPeak and restructure into modules (ADR-0006 and Jira tasks).
+2. **Observe**: F32 import, F25 load and fatigue, the F17 profile, and the F21 Garmin Coach pattern.
+3. **Plan around Coach**: F18, F20, F21, F22, F27, F28, F35, F36, and the F19 periodization skeleton (phases, mesocycles, recovery weeks) for non-running sessions.
+4. **Adapt**: F24 readiness, F26 injuries and illness, F23 weather and air quality.
+5. **Own running planner**: the F19 running rules and the F32 workout push. The Garmin Coach plan ends here.
+6. **Mountains and races**: the F19 mountain parts, the F23 avalanche rules, F29, F30, F31.
+7. **Nutrition link**: F34. (F33 is deferred.)
 
-### 6.5 Security and privacy
-- Tenant isolation through global query filters, plus an integration test per endpoint showing that tenant A can't read or modify tenant B's data.
-- **Body weight is health data** (special-category data under GDPR Art. 9). While the app serves only the owner, that doesn't require extra consent or export flows. If others were ever onboarded, those flows would be needed. The schema supports per-tenant hard delete from v1.
-- Public repo: no tenant IDs, keys or personal data in the repo or its history, only GitHub Variables and Key Vault references.
-- Least-privilege managed identity for the API and the job (Key Vault secrets user, SQL contained user).
+Nutrition features F1–F16 keep their existing delivery, in parallel. The as-is extraction runs on the current `MealMath` code; ADR-0006's rename table maps the old names to the new ones.
 
-### 6.6 Cost posture
-- Compute: scale to zero (container app `min 0`, job runs only on cron).
-- The database is free tier. The job wakes the database only twice a day (§6.2), which keeps usage well within the 100k vCore-seconds monthly allowance.
-- Static Web Apps Free: the subscription allows 10 Free apps, shared across the portfolio.
-- Application Insights with sampling and short retention.
+## Resolved questions
 
-## 7. Repository layout (proposed)
+1. Meal Math and CrossPeak are **one app** with two parts, and everything is renamed to CrossPeak.
+2. **No pilot**: all features are delivered.
+3. Only the owner uses the app, but it is built multi-tenant on the shared Entra tenant.
+4. Garmin: **Personal API tier only**. Workouts reach the watch through intervals.icu, with a FIT file as the fallback.
+5. Avalanche regions: Polish and Slovak Tatras, all Beskidy, all Alps. Winter trips are a future goal.
+6. Coach sessions are not logged in detail.
+7. Meal Math data is kept: the database is renamed in place.
+8. The renamed repo lives in `~/Projects/crosspeak`. Research goes to `docs/reference/`.
 
-```
-meal-math/
-  src/
-    BuildingBlocks/           SharedKernel, Persistence (tenant filter and guard)
-    Hosts/MealMath.Api/       ASP.NET Core host, REST API only (web is on Static Web Apps)
-    Hosts/MealMath.Jobs/      job entrypoints (scheduled reminders/sync, migrations)
-    Modules/<Module>/         Domain, Contracts, Application, Infrastructure, UnitTests (ADR-0005):
-                              Tenancy, Catalog, Planning, Kitchen, Catering, Body, Notifications
-  tests/                      Domain unit, API integration (Testcontainers SQL), E2E (Playwright)
-  web/                        React + Vite
-  ios/                        Xcode project (SwiftUI)
-  infra/                      Terraform: container app, job, SQL, Key Vault, app registration
-  .github/workflows/          build/test, image push, terraform plan/apply (OIDC, CI-only)
-  docs/                       this spec, app ADRs
-```
+## Open questions
 
-## 8. Delivery phases
+- **HS-01** (resolved 2026-12-24): the owner accepted intervals.icu (free tier) holding planned workouts and a Garmin link, by accepting ADR-0007.
+- **HS-02** (deferred by the owner): the optional LLM layer (F33), and Garmin's reported licence clause against building AI systems from its data. Revisit before phase 7.
+- **HS-03**: accept or reject each suggested addition S1–S6 below, one by one. Accepted ones get F37+ IDs.
+- **HS-04**: confirm the proposed numbers in QA1, QA2 and QA7.
+- **HS-05**: which of these the Garmin Personal API actually exposes:
+  - activities with FIT files;
+  - nightly HRV with RMSSD values, not just a status;
+  - sleep, Body Battery and VO2max;
+  - deleted-activity signals.
+  
+  It also asks what the rate limits are and whether FIT downloads lose Garmin-proprietary fields. A spike at the start of phase 2 settles this. Fallback for missing HRV: manual entry.
+- **HS-06**: whether a workout created through the intervals.icu API arrives on the watch as structured steps. A spike at the start of phase 5 settles this.
+- **HS-07**: which ranges GOPR’s three avalanche bulletins cover, and the exact EAWS region IDs. A spike at the start of the avalanche work in phase 6 settles this.
+- **HS-08**: default thresholds for the session classes: the finger-intensive grade margin N, and the mountain-day minimum ascent X and duration Y.
+- **HS-09**: does a manual edit lock the session automatically, or only when the athlete chooses "lock"?
+- **HS-10**: confirm which re-planning triggers apply automatically and which are proposals (F35 table).
+- **HS-11**: during the Garmin Coach period, are F23, F24 and F26 advisory only for Coach runs?
+- **HS-12**: plan length and taper for the goal types without defaults: trail race, sky race, expeditions below 8000 m, climbing grade.
+- **HS-13**: during travel, do dates follow the tenant's time zone or the local time zone? Proposal: the tenant's, until S3 is decided.
+- **HS-14**: is there a separate avalanche danger limit for guided trips, or should "unguided" be dropped?
+- **HS-15**: what is F34's training adjustment based on: Garmin active kcal, a carbohydrate g/kg table by session class, or both?
+- **HS-16**: where the seed mobility routines (F29) come from.
+- **HS-17**: if 3-hourly freshness (QA3) breaks the free database allowance (QA7), which gives way?
+- **HS-18**: is the iCal feed (F21) in scope?
 
-Tracked in Jira project **PA**, label `meal-math`: one epic per phase, plus a repo-foundations epic.
+Suggested additions (HS-03):
 
-1. **Foundation**: repo, CI, Terraform for the app's resources, app registration in the shared tenant, auth end to end, tenancy filters.
-2. **Core nutrition**: F1, F2, F3, F4, F5, F8, F9, F10 (web first).
-3. **Kitchen**: F6, F11, F12, F13.
-4. **Reminders**: device registration, jobs, F7, F14, F15 (web push first, then APNs).
-5. **iOS app**: feature parity for viewing, eat/cook actions, shopping list with offline cache, APNs.
-6. **Weight**: F16 Phase A (Personal API).
+- **S1.** Season planner view: a year timeline of goals, phases, winter-only blocks and expeditions.
+- **S2.** Gear and pack-weight log for expedition prep, which feeds the weighted-carry progression.
+- **S3.** Travel and altitude mode: time zones, an acclimatization itinerary, and a reduced plan during travel.
+- **S4.** Morning brief push: today's session, its reason, the conditions and the nutrition target.
+- **S5.** Fitness-loss estimate during injury (VO2max drops about 4–14% after 4 weeks of full rest), used to set realistic goal changes.
+- **S6.** Retrospective after each A goal: plan vs actual, load, and what worked.
 
-## 9. Platform dependencies (changes outside this repo)
-
-- `platform` ADR-0004 (shared Container Apps environment) is still **proposed**, and the environment exists only on branch `task/PORT-TBD-shared-container-apps`. Meal Math can't deploy until it's accepted and provisioned (**PA-11**, **PA-12**).
-- Shared Azure SQL logical server: ADR-0005 (**PA-13**) and provisioning (**PA-14**).
-- Shared External ID tenant imported into Terraform (**PA-10**) before the app registrations.
-- `platform/workspace.dsl`: add a `Meal Math` software system (Runs on shared compute, Authenticates via shared identity, uses Garmin Connect as an external system).
-- `platform` outputs needed as GitHub Variables: the Container Apps environment ID and its resource group, plus the existing External ID tenant outputs.
-- **Apple Developer account** (the owner is creating it): needed for APNs, the APNs `.p8` key and TestFlight. Blocks the APNs part of phase 4 and phase 5, but not the web work.
-
-## 10. Open questions
-
-None blocking. Two items are settled during implementation and recorded in this spec when done:
-
-1. **Garmin weight response shape and units**: the spike at the start of phase 6 (§6.4).
-2. **Manual vs Garmin weight on the same date**: the assumption is to prefer Garmin (§6.4).
-
-Confirmed by the owner (2026-11-24): the product name is **Meal Math**. Defaults are look-ahead 3 days, expiry warning 2 days, leftover shelf life 3 days and reminders at 12:00.
+Goals, the Garmin Coach pattern, fixed appointments, the running baseline and injuries are the athlete’s data, entered in the app (F17, F18, F21, F26). The spec doesn’t need them.

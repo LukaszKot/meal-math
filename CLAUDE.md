@@ -9,5 +9,5 @@ This repo follows the App Portfolio cooperation rules in [`../platform/CLAUDE.md
 ## Repo-specific rules
 
 - This repo is **public**. Anything committed is published, including history. Secrets, keys (APNs `.p8`, certificates) and personal data stay out of git; IDs that must be shared with CI go in GitHub Variables/Secrets.
-- `docs/design-spec.md` is the design spec for the app.
+- `docs/design-spec.md` is the design spec for the app (CrossPeak, design pipeline stage 1). The earlier Meal Math spec is in `docs/reference/meal-math-design-spec-2026-11-24.md`; when ADR-0001–0005 cite "design spec §N", they mean that file. Research and design notes live in `docs/reference/`.
 - ADRs live in `docs/adr/` (Nygard format, numbered `0001-...`).
