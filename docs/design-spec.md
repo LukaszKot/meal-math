@@ -211,8 +211,8 @@ Each feature has acceptance criteria that can be verified.
 - An **AeT drift test** can be logged: a steady 40–60 min effort. The app compares the HR drift between the two halves and proposes:
   - drift < 3.5%: AeT +3 bpm;
   - drift > 5%: AeT −3 bpm;
-  - otherwise: keep the current AeT.
-- The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR.
+  - otherwise: keep the current AeT *(default step size)*.
+- The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR *(default)*.
 - A retest reminder is sent every 5 months.
 
 #### F18. Goals and events
@@ -223,12 +223,12 @@ Each feature has acceptance criteria that can be verified.
   - a priority: **A**, B or C;
   - targets: finish time, vert, altitude, grade.
 - At most one A goal per 8-week window. A second A goal inside 8 weeks is rejected with a message.
-- Only A goals get a full taper. B races get a mini-taper (3 days at −30% volume) and C races get 1 easy day.
+- Only A goals get a full taper. B races get a mini-taper (3 days at −30% volume) and C races get 1 easy day *(defaults)*.
 - Expedition goals also store max altitude, pack weight, approach days, and an itinerary (a list of day, sleeping altitude and activity) for F31.
 - Changing a goal's date or priority, or deleting the goal, re-plans from tomorrow (F35).
 - After an A goal:
   - the athlete records a result;
-  - the plan inserts a 1-week recovery block (F31's longer block after an expedition);
+  - the plan inserts a 1-week *(default)* recovery block (F31's longer block after an expedition);
   - then it switches to `Maintenance` until the next A goal.
 - With no A goal at all, the plan is `Maintenance`: the base-phase structure, repeated in mesocycles.
 
@@ -241,7 +241,7 @@ Each feature has acceptance criteria that can be verified.
 - Mesocycles are 3 load weeks + 1 recovery week *(default; 2:1 selectable)*. A recovery week cuts volume by 30% *(default; expert opinion)*.
 - Running volume is measured in minutes:
   - [soft] the easy share is 80% ± 2 of running minutes per mesocycle;
-  - [hard] weekly volume rises at most +7.5% per week (range 5–10%), and week n ≤ 1.30 × week n−2;
+  - [hard] weekly volume rises at most +7.5% per week *(default; research range 5–10%)*, and week n ≤ 1.30 × week n−2;
   - [hard] in any week, at most one of {running minutes, weekly vert, minutes at `Moderate` or harder} rises.
 - [hard] Long run ≤ min(30% of weekly running minutes, 150 min).
 - Taper: 8–14 days for a marathon, with volume cut by 41–60% *(default 50%)*, and intensity and frequency kept.
@@ -399,7 +399,7 @@ Each feature has acceptance criteria that can be verified.
 - The generator:
   - plans 2 sessions a week in base phases (4–10RM, 2–3 sets) and 1 heavy session a week in race phases;
   - avoids fatigued body regions (F25) and heavy leg work before key days (F22);
-  - in any week with planned climbing, adds a 15-min antagonist and core block to the 2 nearest strength or climbing sessions;
+  - in any week with planned climbing, adds a 15-min antagonist and core block to the 2 nearest strength or climbing sessions *(default)*;
   - progresses load from e1RM and RIR. The method is chosen at stage 5.
 - Coach sessions are fixed appointments without exercise detail.
   - Their load comes from the Garmin strength activity when one is recorded, otherwise from the RPE check-in.
@@ -413,7 +413,7 @@ Each feature has acceptance criteria that can be verified.
 
 #### F29. Mobility
 
-- A mobility self-test gives each area a score from 0 to 3: shoulders, overhead, thorax, hips, posterior chain, ankles, wrists and fingers.
+- A mobility self-test gives each area a score from 0 to 3 *(default scale)*: shoulders, overhead, thorax, hips, posterior chain, ankles, wrists and fingers.
 - Short routines (pre, post, recovery) come from a seeded library, each tagged with areas and the sessions it suits. Where the seed content comes from is HS-16.
 - A routine covers the 2 lowest-scoring areas plus the areas mapped to the day's sessions. Painful movements can be excluded.
 
@@ -481,7 +481,7 @@ Each feature has acceptance criteria that can be verified.
 - PlannedSession states:
   - `Planned` → `Completed` (matched to an activity) | `Missed` | `Skipped` (by the athlete) | `Cancelled` (by a re-plan).
   - Separate flags: `Modified` (downgraded or swapped, with the original kept), `AwaitingBulletin` and `NotPlanned-Avalanche` (F23), and `NotOnWatch` (F32).
-  - A session becomes `Missed` when no activity has matched it by 12:00 the next local day. A later import can still move it to `Completed`.
+  - A session becomes `Missed` when no activity has matched it by 12:00 the next local day *(default)*. A later import can still move it to `Completed`.
 - Plans are versioned: every change creates a new version with a reason. Past days, and the current day after a session's start, are never changed.
 - The athlete can move, resize, add, delete or lock any future planned session.
   - A locked session survives re-generation unchanged and counts as fixed for F20–F22.
