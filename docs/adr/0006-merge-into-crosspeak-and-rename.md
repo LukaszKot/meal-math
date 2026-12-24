@@ -1,7 +1,7 @@
 # ADR-0006: Meal Math becomes the Nutrition module of CrossPeak, and everything is renamed
 
 **Date**: 2026-12-24
-**Status**: proposed
+**Status**: accepted (2026-12-24)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-528
 

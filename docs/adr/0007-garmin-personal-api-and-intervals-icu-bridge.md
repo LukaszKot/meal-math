@@ -1,7 +1,7 @@
 # ADR-0007: Read Garmin through the Personal API, put workouts on the watch through intervals.icu
 
 **Date**: 2026-12-24
-**Status**: proposed
+**Status**: accepted (2026-12-24)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-528
 
@@ -84,7 +84,6 @@ It has no third party. But the athlete must copy every workout to the watch by h
 
 ### Risks
 
-- **HS-01**: the owner has not yet confirmed that intervals.icu is acceptable.
 - **HS-05**: the Personal API's rate limits, and whether FIT downloads keep Garmin-proprietary fields, are unknown until a spike.
 - **HS-06**: whether intervals.icu events arrive on the watch as structured steps is unknown until a spike.
 - intervals.icu's free tier and AI-use terms can change. If the bridge stops working, the FIT fallback still works.

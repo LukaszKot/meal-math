@@ -32,7 +32,7 @@ The app gives training advice. It does not make medical or avalanche-safety deci
 
 | Topic | Decision |
 | --- | --- |
-| Relation to Meal Math | **One app, two modules** (Training, Nutrition) in one modular monolith, with one iOS app and one web app. Meal Math's spec, ADRs and code become the Nutrition module. Everything is renamed to CrossPeak: repo, solution, namespaces, images, Azure resources, Entra registrations, GitHub variables and the Jira label. This goes through a proposed ADR ([ADR-0006](adr/0006-merge-into-crosspeak-and-rename.md)) and Jira tasks. |
+| Relation to Meal Math | **One app, two modules** (Training, Nutrition) in one modular monolith, with one iOS app and one web app. Meal Math's spec, ADRs and code become the Nutrition module. Everything is renamed to CrossPeak: repo, solution, namespaces, images, Azure resources, Entra registrations, GitHub variables and the Jira label. This goes through an ADR ([ADR-0006](adr/0006-merge-into-crosspeak-and-rename.md)) and Jira tasks. |
 | Users | Only the owner. Built **multi-tenant**: `TenantId` on every aggregate, tenant taken from the token, shared Entra External ID tenant, self-service sign-up disabled. No coach role. |
 | Planner | A **deterministic rules engine** builds and adapts the plan, and every rule is unit-tested ([ADR-0008](adr/0008-deterministic-rules-engine-for-planning.md)). An optional LLM layer could explain changes and draft race strategies (deferred, HS-02). It never decides the plan. |
 | Running plan in v1 | **Garmin Coach** stays the running plan. The owner enters its weekly pattern (run days, long-run day, key sessions). CrossPeak schedules everything else around it and reconciles the pattern with completed runs. |
@@ -604,7 +604,7 @@ flowchart LR
   jobs --> aval
 ```
 
-Proposed ADRs written with this spec:
+ADRs written with this spec (accepted 2026-12-24):
 
 - [ADR-0006](adr/0006-merge-into-crosspeak-and-rename.md): merge Meal Math into CrossPeak and rename everything;
 - [ADR-0007](adr/0007-garmin-personal-api-and-intervals-icu-bridge.md): the Garmin Personal API plus the intervals.icu bridge;
@@ -647,7 +647,7 @@ Nutrition features F1–F16 keep their existing delivery, in parallel. The as-is
 
 ## Open questions
 
-- **HS-01**: is the owner fine with intervals.icu (free tier) holding planned workouts and a Garmin link?
+- **HS-01** (resolved 2026-12-24): the owner accepted intervals.icu (free tier) holding planned workouts and a Garmin link, by accepting ADR-0007.
 - **HS-02** (deferred by the owner): the optional LLM layer (F33), and Garmin's reported licence clause against building AI systems from its data. Revisit before phase 7.
 - **HS-03**: accept or reject each suggested addition S1–S6 below, one by one. Accepted ones get F37+ IDs.
 - **HS-04**: confirm the proposed numbers in QA1, QA2 and QA7.

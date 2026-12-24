@@ -1,7 +1,7 @@
 # ADR-0008: A deterministic rules engine builds and adapts the training plan
 
 **Date**: 2026-12-24
-**Status**: proposed
+**Status**: accepted (2026-12-24)
 **Deciders**: Łukasz Kot (with Claude Code)
 **Jira**: PA-528
 
