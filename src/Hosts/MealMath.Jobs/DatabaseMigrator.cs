@@ -1,3 +1,4 @@
+using MealMath.Catalog.Infrastructure.Persistence;
 using MealMath.Tenancy.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -12,5 +13,6 @@ public static class DatabaseMigrator
         await using var scope = services.CreateAsyncScope();
 
         await scope.ServiceProvider.GetRequiredService<TenancyDbContext>().Database.MigrateAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.MigrateAsync(cancellationToken);
     }
 }

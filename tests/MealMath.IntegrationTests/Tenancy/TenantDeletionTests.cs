@@ -1,5 +1,6 @@
 using System.Net;
 
+using MealMath.IntegrationTests.Catalog;
 using MealMath.SharedKernel.ValueObjects;
 
 using Microsoft.Data.SqlClient;
@@ -12,8 +13,11 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     public async Task Deleting_me_removes_every_row_of_my_tenant_and_no_other()
     {
         var userA = Guid.NewGuid();
+        var userB = Guid.NewGuid();
         var tenantA = await fixture.SignInAsync(userA);
-        var tenantB = await fixture.SignInAsync(Guid.NewGuid());
+        var tenantB = await fixture.SignInAsync(userB);
+        await IngredientApi.CreateAsync(fixture, userA, IngredientApi.Egg);
+        await IngredientApi.CreateAsync(fixture, userB, IngredientApi.Egg);
 
         var response = await DeleteMeAsync(await fixture.ValidTokenAsync(userA.ToString()));
 
@@ -21,7 +25,7 @@ public class TenantDeletionTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var rowsOfA = await RowsPerTableAsync(tenantA);
         var rowsOfB = await RowsPerTableAsync(tenantB);
         Assert.Superset(
-            new HashSet<string> { "tenancy.Tenants", "[tenancy].[UserProfiles]", "[tenancy].[TenantMemberships]", "[tenancy].[TenantSettings]", "[tenancy].[MealSlots]" },
+            new HashSet<string> { "tenancy.Tenants", "[tenancy].[UserProfiles]", "[tenancy].[TenantMemberships]", "[tenancy].[TenantSettings]", "[tenancy].[MealSlots]", "[catalog].[Ingredients]" },
             rowsOfA.Keys.ToHashSet());
         Assert.All(rowsOfA, table => Assert.Equal(0, table.Value));
         Assert.All(rowsOfB, table => Assert.True(table.Value > 0, $"{table.Key} lost tenant B's rows"));

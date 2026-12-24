@@ -157,4 +157,60 @@ public class ResultTests
         Assert.Same(NameError, failed.Error);
         Assert.Equal(3, typed.Value);
     }
+
+    [Fact]
+    public async Task On_success_chains_an_async_step_that_can_fail()
+    {
+        var calls = 0;
+
+        var succeeded = await Result<int>.Success(1).OnSuccessAsync(value => Next($"#{value}"));
+        var failed = await Result<int>.Success(1).OnSuccessAsync(_ => Next(EmojiError));
+        var skipped = await Result<int>.Failure(NameError).OnSuccessAsync(_ => Next("unused"));
+
+        Assert.Equal("#1", succeeded.Value);
+        Assert.Same(EmojiError, failed.Error);
+        Assert.Same(NameError, skipped.Error);
+        Assert.Equal(2, calls);
+
+        Task<Result<string>> Next(Result<string> next)
+        {
+            calls++;
+            return Task.FromResult(next);
+        }
+    }
+
+    [Fact]
+    public async Task On_success_continues_an_async_chain()
+    {
+        var seen = 0;
+
+        var typed = await Result<int>.Success(1)
+            .OnSuccessAsync(value => Task.FromResult(Result<int>.Success(value + 1)))
+            .OnSuccess(value => { seen = value; })
+            .OnSuccess(value => Result<int>.Success(value * 10))
+            .OnSuccess(value => $"#{value}");
+        var untyped = await Task.FromResult(Result<int>.Success(1)).OnSuccess(_ => Result.Failure(EmojiError));
+
+        Assert.Equal(2, seen);
+        Assert.Equal("#20", typed.Value);
+        Assert.Same(EmojiError, untyped.Error);
+    }
+
+    [Fact]
+    public async Task On_failure_the_rest_of_an_async_chain_is_skipped()
+    {
+        var calls = 0;
+        var failure = Task.FromResult(Result<int>.Failure(NameError));
+
+        var tapped = await failure.OnSuccess(_ => { calls++; });
+        var mapped = await failure.OnSuccess(_ => ++calls);
+        var bound = await failure.OnSuccess(_ => Result<int>.Success(++calls));
+        var untyped = await failure.OnSuccess(_ => { calls++; return Result.Success(); });
+
+        Assert.Equal(0, calls);
+        Assert.Same(NameError, tapped.Error);
+        Assert.Same(NameError, mapped.Error);
+        Assert.Same(NameError, bound.Error);
+        Assert.Same(NameError, untyped.Error);
+    }
 }

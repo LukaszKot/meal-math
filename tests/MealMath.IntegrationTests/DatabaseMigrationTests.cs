@@ -32,6 +32,7 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
         Assert.Equal(0, await RunMigrateAsync(fixture.NetworkConnectionString("without_identities")));
 
         Assert.True(await AppliedMigrationsAsync(connectionString) > 0);
+        Assert.True(await ScalarAsync(connectionString, "SELECT COUNT(*) FROM [catalog].[__EFMigrationsHistory]") > 0);
     }
 
     [Fact]
@@ -92,7 +93,7 @@ public class DatabaseMigrationTests(SqlServerFixture fixture) : IClassFixture<Sq
     }
 
     private static Task<int> AppliedMigrationsAsync(string connectionString) =>
-        ScalarAsync(connectionString, "SELECT COUNT(*) FROM [tenancy].[__EFMigrationsHistory]");
+        ScalarAsync(connectionString, "SELECT (SELECT COUNT(*) FROM [tenancy].[__EFMigrationsHistory]) + (SELECT COUNT(*) FROM [catalog].[__EFMigrationsHistory])");
 
     private static async Task<int> ScalarAsync(string connectionString, string sql)
     {

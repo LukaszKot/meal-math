@@ -1,3 +1,4 @@
+using MealMath.Catalog.Infrastructure;
 using MealMath.Jobs;
 using MealMath.SharedKernel;
 using MealMath.Tenancy.Infrastructure;
@@ -14,6 +15,7 @@ var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddTenancyModule(builder.Configuration);
+builder.Services.AddCatalogModule(builder.Configuration);
 
 using var host = builder.Build();
 

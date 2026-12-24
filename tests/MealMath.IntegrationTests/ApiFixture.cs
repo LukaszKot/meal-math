@@ -7,6 +7,7 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Networks;
 
+using MealMath.Catalog.Infrastructure.Persistence;
 using MealMath.SharedKernel;
 using MealMath.SharedKernel.ValueObjects;
 using MealMath.Tenancy.Domain.ValueObjects;
@@ -75,6 +76,11 @@ public sealed class ApiFixture : IAsyncLifetime
     public TenancyDbContext CreateDbContext(TenantId? tenantId = null) =>
         new(
             new DbContextOptionsBuilder<TenancyDbContext>().UseSqlServer(ConnectionString).Options,
+            new TenantContext { TenantId = tenantId });
+
+    public CatalogDbContext CreateCatalogDbContext(TenantId? tenantId = null) =>
+        new(
+            new DbContextOptionsBuilder<CatalogDbContext>().UseSqlServer(ConnectionString).Options,
             new TenantContext { TenantId = tenantId });
 
     public async Task<TenantId> SignInAsync(Guid userId)
