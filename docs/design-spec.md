@@ -426,8 +426,14 @@ Each feature has acceptance criteria that can be verified.
 #### F29. Mobility
 
 - A mobility self-test gives each area a score from 0 to 3 *(default scale)*: shoulders, overhead, thorax, hips, posterior chain, ankles, wrists and fingers.
-- Short routines (pre, post, recovery) come from a seeded library, each tagged with areas and the sessions it suits. The library is seeded from an open-licensed exercise dataset, chosen in spike PA-544 (HS-16).
-- A routine covers the 2 lowest-scoring areas plus the areas mapped to the day's sessions. Painful movements can be excluded.
+- There are three routine types, each lasting 8 or 12 minutes, as the athlete chooses:
+  - **Daily**: offered every day, including rest days, for the 2 lowest-scoring areas.
+  - **Activation**: offered before each training session, with dynamic movements for the areas that session uses.
+  - **Recovery**: offered after each completed session, for the areas it loaded. It is based on what was actually done, so an unplanned activity gets one too.
+- A table maps each sport and session type to its activation and recovery areas, for example a downhill run to quads, hips and ankles, and bouldering to shoulders, thorax and wrists. The table is filled at stage 3.
+- Routines come from a seeded library, each tagged with its type, its areas and the sessions it suits. The library is seeded from an open-licensed exercise dataset, chosen in spike PA-544 (HS-16).
+- Painful movements can be excluded.
+- Mobility never counts against the session budget (F20). A skipped routine is never marked as missed and never triggers a re-plan (F35).
 
 #### F30. Race strategy
 
