@@ -115,7 +115,7 @@ Fitting the plan into a real week, and onto the watch.
 | `EV-32` | Session dropped | `EV-31` Session budget set, or no week satisfies every hard rule | Lowest priority first. The rule that caused it is recorded. |
 | `EV-33` | Over-budget warning raised | Fixed and locked sessions alone exceed the budget |  |
 | `EV-34` | Strength workout generated | `EV-25` Plan generated, or a re-plan | Exercises and loads that avoid fatigued regions and key days. |
-| `EV-35` | Mobility routine selected | Clock: daily, or a session is planned | Daily, for the 2 weakest areas, also on rest days. Activation, for what the planned session uses. |
+| `EV-35` | Activation routine offered | A session is planned | Before the session: dynamic movements for the areas it uses. |
 | `EV-36` | Session edited by hand | Athlete | Move, resize, add or delete. |
 | `EV-37` | Hard rule overridden | `EV-36` Session edited by hand, after the warning | Recorded with the session. Safety rules can't be overridden. |
 | `EV-38` | Session locked | `EV-36` Session edited by hand, or the athlete | Survives re-planning, except for safety rules. |
@@ -144,6 +144,7 @@ Every day, before training: is today's session still right?
 | `EV-54` | Session awaiting bulletin | A winter session has no bulletin for its date yet | Shown as "avalanche danger unknown". |
 | `EV-55` | Session ruled out for avalanche | Policy, after `EV-53` Avalanche bulletin received, or none by the session day | The app never says a day is safe. |
 | `EV-56` | Morning brief sent | Clock: 07:30 | Session, reason, conditions, target. Goes out even if data is missing. |
+| `EV-162` | Daily routine offered | Clock: every day | For the 2 weakest areas, also on rest days. |
 
 ### Phase 5: Session done
 
@@ -155,6 +156,7 @@ From the watch to load and fatigue.
 | `EV-58` | Activity matched | Policy, after `EV-57` Activity imported | Same date, compatible sport, closest start. |
 | `EV-59` | Unplanned activity recorded | Policy, when nothing matches |  |
 | `EV-60` | Session completed ⭐ | `EV-58` Activity matched | Also when a missed session turns up late. |
+| `EV-161` | Recovery routine offered | `EV-60` Session completed or `EV-59` Unplanned activity recorded | After the session, for the areas it actually loaded. |
 | `EV-61` | Session RPE recorded | Athlete, asked after `EV-57` Activity imported |  |
 | `EV-62` | Session load recorded | `EV-60` Session completed, `EV-59` Unplanned activity recorded or `EV-61` Session RPE recorded | RPE × minutes, plus HR load. Flagged when there is no RPE. |
 | `EV-63` | Fatigue map updated | `EV-62` Session load recorded | Per body region, with a 48 h half-life. |
@@ -165,7 +167,6 @@ From the watch to load and fatigue.
 | `EV-68` | Weighted carry logged | Athlete | With the pack weight actually carried. |
 | `EV-69` | Climbing session logged | Athlete | Grades, sends, attempts, hang times. Feeds the finger counter. |
 | `EV-70` | Climbing log attached to activity | Athlete | So the session isn't counted twice. |
-| `EV-161` | Recovery routine offered | `EV-60` Session completed or `EV-59` Unplanned activity recorded | For the areas the session actually loaded. |
 | `EV-71` | Mobility self-test completed | Athlete | A score per area. |
 | `EV-72` | Mobility routine completed | Athlete | Daily, activation or recovery. Skipping one has no effect on the plan. |
 
@@ -422,7 +423,7 @@ Candidates only. Stage 4 decides the bounded contexts and modules. The pattern n
 | F26 Injury and illness management | `EV-03`, `EV-07`, `EV-48`, `EV-75`, `EV-78`, `EV-79`, `EV-80`, `EV-81`, `EV-82`, `EV-83`, `EV-84`, `EV-85`, `EV-86`, `EV-87`, `EV-88`, `EV-89`, `EV-92` |
 | F27 Strength workouts | `EV-19`, `EV-25`, `EV-34`, `EV-63`, `EV-66`, `EV-67` |
 | F28 Climbing log | `EV-69`, `EV-70` |
-| F29 Mobility | `EV-25`, `EV-35`, `EV-71`, `EV-72`, `EV-161` |
+| F29 Mobility | `EV-25`, `EV-35`, `EV-71`, `EV-72`, `EV-161`, `EV-162` |
 | F30 Race strategy | `EV-93`, `EV-94`, `EV-95`, `EV-96`, `EV-97`, `EV-144` |
 | F31 Altitude and expedition planning | `EV-24`, `EV-102`, `EV-103`, `EV-104`, `EV-105`, `EV-107` |
 | F32 Garmin sync and workouts on the watch | `EV-03`, `EV-06`, `EV-07`, `EV-08`, `EV-40`, `EV-41`, `EV-42`, `EV-43`, `EV-44`, `EV-57`, `EV-58`, `EV-59`, `EV-64`, `EV-65`, `EV-70`, `EV-145`, `EV-148`, `EV-149`, `EV-150`, `EV-151`, `EV-156`, `EV-158` |
@@ -477,7 +478,7 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `EV-32` | Session dropped | F20, F22 |
 | `EV-33` | Over-budget warning raised | F20 |
 | `EV-34` | Strength workout generated | F22, F25, F27 |
-| `EV-35` | Mobility routine selected | F29 |
+| `EV-35` | Activation routine offered | F29 |
 | `EV-36` | Session edited by hand | F35 |
 | `EV-37` | Hard rule overridden | F22, F35 |
 | `EV-38` | Session locked | F20, F35 |
@@ -604,6 +605,7 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `EV-159` | Lab test recorded | F17 |
 | `EV-160` | Lab value expired | F17 |
 | `EV-161` | Recovery routine offered | F29 |
+| `EV-162` | Daily routine offered | F29 |
 | `HS-01` | May intervals.icu hold planned workouts and a Garmin link? (resolved) | F32 |
 | `HS-02` | Is the optional LLM layer in, given Garmin's reported licence clause on AI? (deferred) | F33 |
 | `HS-03` | Which suggested additions are in? (resolved) | F37, F38, F39, F40, F41, F42 |
