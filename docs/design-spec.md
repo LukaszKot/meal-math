@@ -218,7 +218,7 @@ Each feature has acceptance criteria that can be verified.
   - drift > 5%: AeT −3 bpm;
   - otherwise: keep the current AeT *(default step size)*.
 - The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR *(default)*.
-- A retest reminder is sent every 5 months.
+- A retest reminder is sent 5 months after the last threshold test. An AeT drift test counts, and so does a lab test that measured AeT, LTHR or threshold pace. A lab test of VO2max or max HR alone doesn't.
 
 #### F18. Goals and events
 

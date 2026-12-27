@@ -180,7 +180,7 @@ What really happened, against the plan.
 | `EV-74` | Session missed | Clock: no match by 12:00 the next day | A later import can still complete it. |
 | `EV-75` | Plan re-planned ⭐ | Policy | A new plan version with its reason. Past days never change, and missed work is never crammed in. |
 | `EV-76` | Session cancelled by re-plan | `EV-75` Plan re-planned |  |
-| `EV-77` | Retest reminder sent | Clock: 5 months after the last threshold test |  |
+| `EV-77` | Retest reminder sent | Clock: 5 months after the last threshold test | `EV-12` AeT drift test logged or `EV-159` Lab test recorded restarts the 5 months. A lab test counts only if it measured AeT, LTHR or threshold pace. |
 
 ### Phase 7: Injury and illness
 
