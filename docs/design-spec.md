@@ -1,11 +1,11 @@
 # CrossPeak: Design spec
 
 **Date**: 2026-12-24
-**Status**: draft
+**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped.
 **Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
 **Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
-**Jira**: PA-528 (epic PA-527)
+**Jira**: PA-528, amended in PA-530 (epic PA-527)
 
 ## Goal
 
@@ -46,7 +46,7 @@ The app gives training advice. It does not make medical or avalanche-safety deci
 
 Each feature has acceptance criteria that can be verified.
 
-- Every number in F17–F36 is a tenant setting unless it is marked *(fixed)*. *(default)* marks a value that the research report doesn't settle and that the owner may want to tune first.
+- Every number in F17–F42 is a tenant setting unless it is marked *(fixed)*. *(default)* marks a value that the research report doesn't settle and that the owner may want to tune first.
 - Most training thresholds are expert opinion, so all of them are adjustable.
 
 ### Conventions used by all features
@@ -56,7 +56,7 @@ Each feature has acceptance criteria that can be verified.
 - A training week runs Monday 00:00 to Sunday 24:00 local.
 - An activity belongs to the local date it starts on.
 - Overnight HRV and sleep belong to the date the sleep ends.
-- Behaviour during travel to other time zones is HS-13.
+- While a travel period is active (F39), dates follow the trip's time zone instead. Past days are never re-dated.
 
 **Session classes.** Every planned and completed session has an intensity class:
 
@@ -64,13 +64,12 @@ Each feature has acceptance criteria that can be verified.
 
 - **Key session**: a session that is priority 1 or 2 in F20.
 - **Heavy lower-body**: squat, deadlift or step-up at ≥ 80% e1RM, or a weighted carry.
-- **Finger-intensive**: hangboard, campus, or bouldering/lead within N grades of the athlete's max. ARC and easy top-rope don't count.
-- **Mountain day**: a hike, mountaineering or ski-touring session with ≥ X m ascent or ≥ Y h.
+- **Finger-intensive**: hangboard, campus, or bouldering/lead within 2 French half-grades of the athlete's max *(default)*. For example, with a max of 6c it starts at 6b. ARC and easy top-rope don't count.
+- **Mountain day**: a hike, mountaineering or ski-touring session with ≥ 1000 m ascent or ≥ 4 h *(default)*.
 - **Downgrade one level**: the session moves one class down (Hard → Moderate → Easy). It keeps its sport, and its duration doesn't grow.
-- The defaults for N, X and Y are HS-08.
 
 **Rule strength.** Rules in F19–F23, F26 and F31 are tagged **[hard]** or **[soft]**:
-- hard rules are never broken;
+- the planner never breaks a hard rule. The athlete can, with a manual edit, after a warning (F35);
 - soft rules are satisfied in the order they are listed;
 - if no week satisfies every hard rule, sessions are dropped in reverse F20 priority until one does, and each drop records the rule that caused it;
 - every planned session has a start time inside an availability window (F21).
@@ -203,17 +202,23 @@ Each feature has acceptance criteria that can be verified.
 
 - The profile stores:
   - max HR, resting HR, LTHR and aerobic threshold HR (AeT);
-  - threshold pace and VDOT;
+  - threshold pace, VDOT and VO2max;
   - body weight (from F16);
   - climbing grades (boulder, lead), climbing start date, and a hang-test log (edge size, seconds).
-- The athlete enters profile values. Values Garmin provides (max HR, resting HR, VO2max) are offered as suggestions, never applied silently.
-- Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated.
+- Profile values come from three sources, and each value keeps its source and date:
+  - **Garmin**: every profile value the Personal API provides is applied automatically on import. Which ones it provides (max HR, resting HR, VO2max, LTHR, threshold pace) is settled by HS-05.
+  - **Manual**: the athlete can enter or correct any value, including one copied from Garmin Connect that the API doesn't provide.
+  - **Lab test**: the athlete records a professional test with its date and any of VO2max, max HR, LTHR, AeT and threshold pace.
+- A newer value replaces an older one, with one exception: Garmin doesn't overwrite a lab value that is still valid. It is shown as a suggestion instead, until the athlete accepts it or removes the lab value.
+- A lab value is valid for 12 months from the test date *(default)*. When it expires, the latest Garmin value is applied automatically. If Garmin provides none, the lab value stays in use and is marked as expired.
+- Each automatic change is shown with its old and new value, and the athlete can revert it.
+- Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated: when a profile value changes, planned sessions from tomorrow use the new zones, and past sessions keep theirs.
 - An **AeT drift test** can be logged: a steady 40–60 min effort. The app compares the HR drift between the two halves and proposes:
   - drift < 3.5%: AeT +3 bpm;
   - drift > 5%: AeT −3 bpm;
   - otherwise: keep the current AeT *(default step size)*.
 - The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR *(default)*.
-- A retest reminder is sent every 5 months.
+- A retest reminder is sent 5 months after the last threshold test. An AeT drift test counts, and so does a lab test that measured AeT, LTHR or threshold pace. A lab test of VO2max or max HR alone doesn't.
 
 #### F18. Goals and events
 
@@ -235,7 +240,14 @@ Each feature has acceptance criteria that can be verified.
 #### F19. Plan generation (rules engine)
 
 - The plan is built backwards from the A goal: base → build → peak → taper.
-  - Plan length and taper per goal type come from a defaults table. Known values: marathon 18 weeks; half marathon 12 weeks (taper 7–10 days); 8000 m expedition 24 weeks. The other goal types are HS-12.
+  - Plan length and taper per goal type come from a defaults table. Known values: marathon 18 weeks; half marathon 12 weeks (taper 7–10 days); 8000 m expedition 24 weeks. *(Default)* values:
+
+    | Goal type | Plan | Taper |
+    | --- | --- | --- |
+    | Trail race, sky race | 16 weeks | 10 days |
+    | Expedition below 8000 m | 16 weeks | 7 days |
+    | Climbing grade | 10 weeks | the last week is a rest week |
+
   - If the lead time is shorter than the default, base is shortened first, then build. The taper is never shortened.
 - "Race phases" means build, peak and taper. "Base phases" means base and `Maintenance`.
 - Mesocycles are 3 load weeks + 1 recovery week *(default; 2:1 selectable)*. A recovery week cuts volume by 30% *(default; expert opinion)*.
@@ -271,11 +283,11 @@ Each feature has acceptance criteria that can be verified.
 - Recurring fixed sessions each have a day, time and duration: coach gym sessions, climbing-gym slots, group runs. The planner never moves them; it plans around them.
 - The athlete sets weekly availability windows for each day. [hard] Sessions are planned only inside them.
 - A fixed appointment can be cancelled or moved for one date without changing its recurrence. Editing a recurrence applies from a chosen date and re-plans from then.
-- The plan can be exported as an iCal feed (scope is HS-18).
 - **Garmin Coach pattern**: the athlete enters the current Garmin Coach plan’s run days, long-run day and quality days.
   - These become fixed running sessions until CrossPeak’s own running planner (F19) takes over.
   - Completed Coach runs are matched on import (F32).
-  - CrossPeak can't change a Coach run on the watch. F23, F24 and F26 therefore only advise on Coach runs ("Garmin Coach: intervals; CrossPeak advises: easy"). This is HS-11.
+  - CrossPeak can't change a Coach run on the watch. F23 and F24 therefore only advise on Coach runs ("Garmin Coach: intervals; CrossPeak advises: easy").
+  - Injury, illness and red flags (F26) go further: the Coach run is marked "do not run" in CrossPeak, and the athlete skips it on the watch.
   - Ending the Coach pattern is an explicit athlete action. From its end date F19 plans running, and the app tells the athlete to stop the Garmin Coach plan.
 
 #### F22. Sport spacing and interference rules
@@ -325,7 +337,7 @@ Each feature has acceptance criteria that can be verified.
   - until a bulletin covering the session date is published, the session is `AwaitingBulletin`, shown as "avalanche danger unknown";
   - the check runs when that bulletin is published, and again on the morning of the session;
   - [hard] *(fixed)* the session is flagged "not planned" when either:
-    - the danger for its region, elevation and aspect exceeds the athlete's limit (default ≤ 2; HS-14 for guided trips); or
+    - the danger for its region, elevation and aspect exceeds the athlete's limit (default ≤ 2; the same limit for every session, guided or not); or
     - on the session day, no bulletin covers it, or the bulletin is older than 24 h;
   - *(fixed)* the app never shows a slope or day as “safe”;
   - regions: Polish and Slovak Tatras, all Beskidy ranges, all Alpine countries;
@@ -414,8 +426,14 @@ Each feature has acceptance criteria that can be verified.
 #### F29. Mobility
 
 - A mobility self-test gives each area a score from 0 to 3 *(default scale)*: shoulders, overhead, thorax, hips, posterior chain, ankles, wrists and fingers.
-- Short routines (pre, post, recovery) come from a seeded library, each tagged with areas and the sessions it suits. Where the seed content comes from is HS-16.
-- A routine covers the 2 lowest-scoring areas plus the areas mapped to the day's sessions. Painful movements can be excluded.
+- There are three routine types, each lasting 8 or 12 minutes, as the athlete chooses:
+  - **Daily**: offered every day, including rest days, for the 2 lowest-scoring areas.
+  - **Activation**: offered before each training session, with dynamic movements for the areas that session uses.
+  - **Recovery**: offered after each completed session, for the areas it loaded. It is based on what was actually done, so an unplanned activity gets one too.
+- A table maps each sport and session type to its activation and recovery areas, for example a downhill run to quads, hips and ankles, and bouldering to shoulders, thorax and wrists. The table is filled at stage 3.
+- Routines come from a seeded library, each tagged with its type, its areas and the sessions it suits. The library is seeded from an open-licensed exercise dataset, chosen in spike PA-544 (HS-16).
+- Painful movements can be excluded.
+- Mobility never counts against the session budget (F20). A skipped routine is never marked as missed and never triggers a re-plan (F35).
 
 #### F30. Race strategy
 
@@ -439,9 +457,11 @@ Each feature has acceptance criteria that can be verified.
   - it ends a run of more than 4 nights without a no-gain night.
 - While an itinerary is active, F24 gating is paused.
 - A post-expedition return block: 2–4 weeks of reduced load *(default; weak evidence)*.
+- An expedition cut short ends on the date the athlete records. The return block starts the next day at 2 weeks, and the athlete can shorten it. Cancelling before departure deletes the goal (F18) and adds no block.
 
 #### F32. Garmin sync and workouts on the watch
 
+- Nothing is imported until the athlete has given health-data consent (QA6).
 - The app imports from the Garmin Connect Personal API:
   - activities (with FIT files) and daily summaries;
   - sleep, HRV, Body Battery and stress;
@@ -470,7 +490,9 @@ Each feature has acceptance criteria that can be verified.
 
 #### F34. Training-aware daily targets
 
-- The daily nutrition target = the base target (F10) + a training adjustment from that day's planned load. It switches to the actual load once the activity is imported. What the adjustment is based on is HS-15.
+- The daily nutrition target = the base target (F10) + a training adjustment from that day's planned load. It switches to the actual load once the activity is imported.
+  - **Kcal**: the session's Garmin active kcal, estimated from planned load until the activity is imported.
+  - **Carbohydrate**: a g/kg table by session class and duration. Its values are set at stage 3.
 - The day's target is frozen at 23:59 local; later imports don't change it (consistent with F10).
 - Carbohydrate guidance scales with the day's duration and intensity. Race days use the F30 fuelling plan, and in-race fuelling is logged as a catering-type meal.
 
@@ -485,7 +507,9 @@ Each feature has acceptance criteria that can be verified.
 - Plans are versioned: every change creates a new version with a reason. Past days, and the current day after a session's start, are never changed.
 - The athlete can move, resize, add, delete or lock any future planned session.
   - A locked session survives re-generation unchanged and counts as fixed for F20–F22.
-  - Whether a manual edit locks the session automatically is HS-09.
+  - A manual edit locks the session automatically. The athlete can unlock it.
+  - A lock doesn't override safety: illness, red flags, a missing clinician clearance (F26) and avalanche flags (F23) still apply to a locked session.
+- A manual edit that breaks a [hard] rule shows which rule it breaks. The athlete can keep the edit, and the override is recorded with the session. An edit that breaks one of the safety rules above is refused.
 - Re-planning triggers. "Auto" means applied and shown with its reason. A proposal expires at the session start and leaves the original plan in place.
 
   | Trigger | Default | Horizon re-planned |
@@ -495,9 +519,9 @@ Each feature has acceptance criteria that can be verified.
   | Readiness (F24) | auto | today |
   | Weather, smog, heat (F23) | proposal | that session |
   | Missed session (F20) | auto | the rest of the week |
-  | Goal change (F18), budget override (F20), fixed-appointment or settings change | auto | from tomorrow |
+  | Goal change (F18), budget override (F20), fixed-appointment, settings or zone change (F17) | auto | from tomorrow |
 
-  The owner confirms these defaults in HS-10.
+  The owner confirmed these defaults on 2026-12-27 (HS-10).
 
 #### F36. Training notifications
 
@@ -510,8 +534,57 @@ Each feature has acceptance criteria that can be verified.
   - red flag;
   - stage gate reached;
   - Garmin or intervals.icu sync failure;
-  - avalanche "not planned".
-- They go out at the tenant's reminder time, except red flags and sync failures, which go out immediately.
+  - avalanche "not planned";
+  - morning brief (F40).
+- They go out at the tenant's reminder time, except red flags and sync failures, which go out immediately, and the morning brief, which has its own time (F40).
+
+### Additions accepted in stage 2 (F37–F42)
+
+The owner accepted these on 2026-12-27 (HS-03).
+
+#### F37. Season planner view
+
+- A 12-month timeline shows goals with their priority, plan phases, recovery blocks, travel periods, expeditions and each activity type's season window (F23).
+- It is a view: goals and travel periods are edited through F18 and F39.
+- Overlaps are marked, for example an A goal whose base phase was shortened because it starts too close to the previous goal.
+
+#### F38. Gear and pack weight
+
+- A gear item has a name, a weight in grams and an optional category. Items can be archived.
+- A packing list belongs to an expedition goal or a mountain day: items with quantities, plus food and water in kg. The app shows the total pack weight.
+- The expedition's packing-list total can be applied as the goal's pack weight (F18), which is the goal load of the weighted carries (F19). It is never applied silently, and applying it re-plans from tomorrow (F35).
+- Each weighted carry records the pack weight actually carried.
+
+#### F39. Travel and altitude mode
+
+- A travel period has a start and end date, a destination, its IANA time zone, an optional sleeping altitude and the equipment available there.
+- While it is active:
+  - dates follow the destination's time zone (Conventions);
+  - conditions (F23) use the destination's location;
+  - the week's session budget (F20) drops to 50%, rounded up *(default)*, and sessions that need missing equipment are swapped or dropped;
+  - [hard] nothing above `Easy` is planned on the arrival day, or on the day after when the time zone shifts by ≥ 3 h *(default)*.
+- On days covered by an F31 itinerary, the itinerary sets the activity and the travel period only supplies the time zone and location.
+- Adding, changing or deleting a travel period re-plans from tomorrow (F35).
+
+#### F40. Morning brief
+
+- One push each morning at 07:30 *(default)*, after the 07:00 import (QA3). It covers today's session and its reason, the conditions, and the nutrition target (F34).
+- It is sent on rest days too, and can be turned off.
+- If the import failed or HRV is missing, the brief still goes out and says which data is missing.
+- The push text carries no health details (QA6). For example, a readiness downgrade reads "Today: easy run (adjusted)", and the reason is shown in the app.
+
+#### F41. Fitness-loss estimate
+
+- While an injury or illness is active, the app shows an estimated VO2max loss as a range. It grows with the time since the last full training week, reaching about 4–14% after 4 weeks of full rest.
+- Substitute training that keeps intensity (F26) lowers the estimate. The model is chosen at stage 5.
+- If the estimate and the time left make an A goal's target unrealistic, the app proposes a new target or date. It never changes the goal itself.
+- The estimate is labelled as an estimate, and no planning rule uses it.
+
+#### F42. Goal retrospective
+
+- When the athlete records an A goal's result (F18), the app creates a retrospective: target vs result, planned vs completed sessions and load per phase, missed sessions by reason, and injury and illness days.
+- The athlete adds notes on what worked and what didn't.
+- The figures are frozen when the retrospective is created. Notes stay editable.
 
 ### Non-goals
 
@@ -531,10 +604,11 @@ Each feature has acceptance criteria that can be verified.
 - Micronutrients, fibre and sugar
 - Billing and subscription plans, and public self-sign-up
 - Email notifications
+- An iCal feed of the plan (HS-18)
 
 ## Quality attributes
 
-The numbers in QA1, QA2 and QA7 are proposals for the owner to confirm at this gate (HS-04).
+The owner confirmed the numbers in QA1, QA2 and QA7 on 2026-12-27 (HS-04).
 
 - **QA1 Planning speed**: generating a 24-week plan, or re-planning after any F35 trigger, takes under 2 s at the 95th percentile. It is measured at the API on a warm instance.
 - **QA2 Cold start**: after a scale-to-zero, the first request (container start plus database resume) gets an answer in under 60 s. Meanwhile the iOS app shows its cached plan.
@@ -549,19 +623,19 @@ The numbers in QA1, QA2 and QA7 are proposals for the owner to confirm at this g
 - **QA5 Determinism and testability**:
   - the same inputs produce the same plan (F19);
   - every planning and return-to-sport rule has at least one Given/When/Then test with its default parameters;
-  - every number in F17–F36 not marked *(fixed)* is a tenant setting.
+  - every number in F17–F42 not marked *(fixed)* is a tenant setting.
 - **QA6 Privacy**: injuries, HRV, sleep and weight are special-category health data (GDPR Art. 9).
+  - The athlete gives an explicit health-data consent once, at setup. It is stored with its date and version. Without it there is no Garmin import, check-in, injury report or weight entry. It is withdrawn by deleting the tenant.
   - Every endpoint has a tenant-isolation integration test.
   - A per-tenant hard delete exists.
   - No raw Garmin data leaves the app. The only data that does leave:
     - planned workouts (intervals.icu);
     - coarse location (weather and air-quality providers);
-    - notification text (APNs, Web Push), with no health details;
-    - the iCal feed, if it is kept (HS-18): a secret, revocable per-tenant URL with no health data in event text.
+    - notification text (APNs, Web Push), with no health details.
   - A tenant hard delete also deletes that tenant's workouts on intervals.icu.
 - **QA7 Cost**: CrossPeak adds at most €5/month to the portfolio’s Azure bill, measured as the month-over-month change in the CrossPeak resource group's cost.
   - It uses scale-to-zero compute, the free-tier database within its 100k vCore-seconds, and free data APIs.
-  - QA3's 3-hourly jobs resume the database far more often than Meal Math's 2 runs a day. Whether they fit the allowance is checked at stage 5; if they don't, HS-17 decides which one gives way.
+  - QA3's 3-hourly jobs resume the database far more often than Meal Math's 2 runs a day. Whether they fit the allowance is checked at stage 5. If they don't, freshness stays and this cost cap gives way (HS-17); stage 5 then states the resulting monthly cost.
 - **QA8 Offline**: the iOS app shows the plan for today and the next 7 days and accepts check-ins while offline.
   - Offline check-ins keep their local timestamp. On sync they are applied and may trigger a re-plan.
   - An offline edit to a session the server changed meanwhile is rejected with a message.
@@ -626,10 +700,10 @@ All features are delivered; there is no pilot subset. The suggested order, to be
 
 1. **Rename and merge**: rename everything to CrossPeak and restructure into modules (ADR-0006 and Jira tasks).
 2. **Observe**: F32 import, F25 load and fatigue, the F17 profile, and the F21 Garmin Coach pattern.
-3. **Plan around Coach**: F18, F20, F21, F22, F27, F28, F35, F36, and the F19 periodization skeleton (phases, mesocycles, recovery weeks) for non-running sessions.
-4. **Adapt**: F24 readiness, F26 injuries and illness, F23 weather and air quality.
+3. **Plan around Coach**: F18, F20, F21, F22, F27, F28, F35, F36, the F19 periodization skeleton (phases, mesocycles, recovery weeks) for non-running sessions, and the F37 season planner.
+4. **Adapt**: F24 readiness, F26 injuries and illness, F23 weather and air quality, F40 morning brief, F41 fitness-loss estimate.
 5. **Own running planner**: the F19 running rules and the F32 workout push. The Garmin Coach plan ends here.
-6. **Mountains and races**: the F19 mountain parts, the F23 avalanche rules, F29, F30, F31.
+6. **Mountains and races**: the F19 mountain parts, the F23 avalanche rules, F29, F30, F31, F38, F39, F42.
 7. **Nutrition link**: F34. (F33 is deferred.)
 
 Nutrition features F1–F16 keep their existing delivery, in parallel. The as-is extraction runs on the current `MealMath` code; ADR-0006's rename table maps the old names to the new ones.
@@ -645,40 +719,51 @@ Nutrition features F1–F16 keep their existing delivery, in parallel. The as-is
 7. Meal Math data is kept: the database is renamed in place.
 8. The renamed repo lives in `~/Projects/crosspeak`. Research goes to `docs/reference/`.
 
-## Open questions
+## Hotspots
 
-- **HS-01** (resolved 2026-12-24): the owner accepted intervals.icu (free tier) holding planned workouts and a Garmin link, by accepting ADR-0007.
-- **HS-02** (deferred by the owner): the optional LLM layer (F33), and Garmin's reported licence clause against building AI systems from its data. Revisit before phase 7.
-- **HS-03**: accept or reject each suggested addition S1–S6 below, one by one. Accepted ones get F37+ IDs.
-- **HS-04**: confirm the proposed numbers in QA1, QA2 and QA7.
-- **HS-05**: which of these the Garmin Personal API actually exposes:
+No hotspot is waiting for an owner decision. The board, with each resolution, is in [`design/eventstorming/big-picture.md`](design/eventstorming/big-picture.md).
+
+Ticketed as spikes:
+
+- **HS-05** (PA-541): which of these the Garmin Personal API actually exposes:
   - activities with FIT files;
   - nightly HRV with RMSSD values, not just a status;
   - sleep, Body Battery and VO2max;
+  - max HR, LTHR and threshold pace, for the F17 profile;
   - deleted-activity signals.
   
-  It also asks what the rate limits are and whether FIT downloads lose Garmin-proprietary fields. A spike at the start of phase 2 settles this. Fallback for missing HRV: manual entry.
-- **HS-06**: whether a workout created through the intervals.icu API arrives on the watch as structured steps. A spike at the start of phase 5 settles this.
-- **HS-07**: which ranges GOPR’s three avalanche bulletins cover, and the exact EAWS region IDs. A spike at the start of the avalanche work in phase 6 settles this.
-- **HS-08**: default thresholds for the session classes: the finger-intensive grade margin N, and the mountain-day minimum ascent X and duration Y.
-- **HS-09**: does a manual edit lock the session automatically, or only when the athlete chooses "lock"?
-- **HS-10**: confirm which re-planning triggers apply automatically and which are proposals (F35 table).
-- **HS-11**: during the Garmin Coach period, are F23, F24 and F26 advisory only for Coach runs?
-- **HS-12**: plan length and taper for the goal types without defaults: trail race, sky race, expeditions below 8000 m, climbing grade.
-- **HS-13**: during travel, do dates follow the tenant's time zone or the local time zone? Proposal: the tenant's, until S3 is decided.
-- **HS-14**: is there a separate avalanche danger limit for guided trips, or should "unguided" be dropped?
-- **HS-15**: what is F34's training adjustment based on: Garmin active kcal, a carbohydrate g/kg table by session class, or both?
-- **HS-16**: where the seed mobility routines (F29) come from.
-- **HS-17**: if 3-hourly freshness (QA3) breaks the free database allowance (QA7), which gives way?
-- **HS-18**: is the iCal feed (F21) in scope?
+  It also asks what the rate limits are and whether FIT downloads lose Garmin-proprietary fields. The spike runs at the start of phase 2. Fallback for missing HRV: manual entry.
+- **HS-06** (PA-542): whether a workout created through the intervals.icu API arrives on the watch as structured steps. The spike runs at the start of phase 5.
+- **HS-07** (PA-543): which ranges GOPR’s three avalanche bulletins cover, and the exact EAWS region IDs. The spike runs at the start of the avalanche work in phase 6.
+- **HS-16** (PA-544): which open-licensed exercise dataset seeds the mobility routines (F29). The spike runs before the F29 work in phase 6.
 
-Suggested additions (HS-03):
+Deferred by the owner:
 
-- **S1.** Season planner view: a year timeline of goals, phases, winter-only blocks and expeditions.
-- **S2.** Gear and pack-weight log for expedition prep, which feeds the weighted-carry progression.
-- **S3.** Travel and altitude mode: time zones, an acclimatization itinerary, and a reduced plan during travel.
-- **S4.** Morning brief push: today's session, its reason, the conditions and the nutrition target.
-- **S5.** Fitness-loss estimate during injury (VO2max drops about 4–14% after 4 weeks of full rest), used to set realistic goal changes.
-- **S6.** Retrospective after each A goal: plan vs actual, load, and what worked.
+- **HS-02**: the optional LLM layer (F33), and Garmin's reported licence clause against building AI systems from its data. Revisit before phase 7.
+
+Resolved by the owner:
+
+| ID | Question | Decision | In |
+| --- | --- | --- | --- |
+| HS-01 | May intervals.icu hold planned workouts and a Garmin link? | Yes, on the free tier (2026-12-24) | ADR-0007 |
+| HS-03 | Which suggested additions S1–S6 are in? | All six, as F37–F42 | F37–F42 |
+| HS-04 | Are the QA1, QA2 and QA7 numbers right? | Confirmed | QA1, QA2, QA7 |
+| HS-08 | Session-class thresholds? | 2 French half-grades; 1000 m ascent or 4 h | Conventions |
+| HS-09 | Does a manual edit lock the session? | Yes, automatically | F35 |
+| HS-10 | Which re-planning triggers apply automatically? | The F35 table as written | F35 |
+| HS-11 | Are the rules advisory for Garmin Coach runs? | Yes, except injury, illness and red flags | F21 |
+| HS-12 | Plan length and taper for the other goal types? | See the F19 table | F19 |
+| HS-13 | Which time zone do dates follow during travel? | The trip's, while a travel period is active | Conventions, F39 |
+| HS-14 | A separate avalanche limit for guided trips? | No, one limit for every session | F23 |
+| HS-15 | What is the F34 adjustment based on? | Garmin active kcal, plus a carbohydrate g/kg table | F34 |
+| HS-17 | If freshness breaks the free database allowance, which gives way? | Cost | QA7 |
+| HS-18 | Is the iCal feed in scope? | No | Non-goals |
+| HS-19 | A manual edit breaks a hard rule? | Warn and allow an override; safety rules refuse | F35 |
+| HS-20 | An itinerary and a travel period overlap? | The itinerary wins | F39 |
+| HS-21 | An expedition is cut short? | It ends on the recorded date; the return block starts at 2 weeks | F31 |
+| HS-22 | Is explicit health-data consent recorded? | Yes, once at setup | QA6 |
+| HS-23 | Are Garmin profile values suggested or applied? | Applied automatically, except over a lab value less than 12 months old; the athlete enters the rest | F17 |
+
+Decisions without a date were made on 2026-12-27.
 
 Goals, the Garmin Coach pattern, fixed appointments, the running baseline and injuries are the athlete’s data, entered in the app (F17, F18, F21, F26). The spec doesn’t need them.

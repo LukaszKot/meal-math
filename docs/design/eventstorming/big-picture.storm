@@ -1,0 +1,426 @@
+title CrossPeak: big picture
+level big-picture
+
+// Lists the same EV and HS IDs as big-picture.md.
+// Layout: agentic-development/templates/design/README.md. Cell = 220 x 140; sticky centre x = 80 + 220 * column, y = 80 + 140 * row.
+// Arrows show only nearby causes. The full list is in the Markdown.
+
+note Setup [80, 80] (id phase-1)
+note Goals and plan [2720, 80] (id phase-2)
+note Planning the week [3600, 80] (id phase-3)
+note Morning [4920, 80] (id phase-4)
+note Session done [7120, 80] (id phase-5)
+note Adapting the plan [9100, 80] (id phase-6)
+note Injury and illness [9760, 80] (id phase-7)
+note Races, expeditions and travel [11300, 80] (id phase-8)
+note Recipes and meal planning [12840, 80] (id phase-9)
+note Kitchen [13940, 80] (id phase-10)
+note Fuelling the day [15040, 80] (id phase-11)
+note Beside the timeline [16140, 80] (id phase-12)
+line [[2610, 150], [2610, 1130]] (dashed)
+line [[3490, 150], [3490, 1130]] (dashed)
+line [[4810, 150], [4810, 1130]] (dashed)
+line [[7010, 150], [7010, 1130]] (dashed)
+line [[8990, 150], [8990, 1130]] (dashed)
+line [[9650, 150], [9650, 1130]] (dashed)
+line [[11190, 150], [11190, 1130]] (dashed)
+line [[12730, 150], [12730, 1130]] (dashed)
+line [[13830, 150], [13830, 1130]] (dashed)
+line [[14930, 150], [14930, 1130]] (dashed)
+line [[16030, 150], [16030, 1130]] (dashed)
+
+external Entra External ID [80, 220] (id ext-entra)
+event Tenant provisioned [80, 360] (id EV-01)
+event Settings changed [80, 500] (id EV-02)
+actor Athlete [300, 220] (id actor-athlete)
+event Health-data consent given [300, 360] (id EV-03)
+hotspot HS-22 Record health consent? Yes [300, 500] (id HS-22)
+event Device registered [300, 640] (id EV-04)
+event Device removed [300, 780] (id EV-05)
+external Garmin Personal API [520, 220] (id ext-garmin)
+event Garmin connected [520, 360] (id EV-06)
+event Garmin history backfilled [520, 500] (id EV-07)
+hotspot HS-05 Garmin API scope? PA-541 [520, 640] (id HS-05)
+external intervals.icu [740, 220] (id ext-icu)
+event intervals.icu connected [740, 360] (id EV-08)
+hotspot HS-01 intervals.icu? Yes, free tier [740, 500] (id HS-01)
+event Garmin profile value applied [960, 360] (id EV-158)
+hotspot HS-23 Garmin values? Auto-applied [960, 500] (id HS-23)
+actor Athlete [1180, 220] (id actor-athlete-2)
+event Athlete profile updated [1180, 360] (id EV-09)
+event Zones recalculated [1180, 500] (id EV-10)
+actor Athlete [1400, 220] (id actor-athlete-3)
+event Lab test recorded [1400, 360] (id EV-159)
+event Lab value expired [1400, 500] (id EV-160)
+event Profile value suggested [1620, 360] (id EV-11)
+actor Athlete [1840, 220] (id actor-athlete-4)
+event AeT drift test logged [1840, 360] (id EV-12)
+event AeT change proposed [1840, 500] (id EV-13)
+event AeT/LT gap test passed [1840, 640] (id EV-14)
+actor Athlete [2060, 220] (id actor-athlete-5)
+event Availability set [2060, 360] (id EV-15)
+event Fixed appointment added [2060, 500] (id EV-16)
+event Fixed appointment changed [2060, 640] (id EV-17)
+external Garmin Coach [2280, 220] (id ext-coach)
+event Garmin Coach pattern entered [2280, 360] (id EV-18)
+hotspot HS-11 Coach runs? Advise, except safety [2280, 500] (id HS-11)
+actor Athlete [2500, 220] (id actor-athlete-6)
+event Equipment profile defined [2500, 360] (id EV-19)
+event Condition rules changed [2500, 500] (id EV-20)
+event Gear item saved [2500, 640] (id EV-21)
+actor Athlete [2720, 220] (id actor-athlete-7)
+event Goal set [2720, 360] (id EV-22)
+event Goal changed [2720, 500] (id EV-23)
+event Goal deleted [2720, 640] (id EV-24)
+event Plan generated [2940, 360] (id EV-25)
+hotspot HS-04 QA numbers? Confirmed [2940, 500] (id HS-04)
+event Base phase shortened [2940, 640] (id EV-26)
+hotspot HS-12 Other plan lengths? Set in F19 [2940, 780] (id HS-12)
+event Maintenance started [2940, 920] (id EV-27)
+actor Athlete [3160, 220] (id actor-athlete-8)
+event Packing list changed [3160, 360] (id EV-28)
+event Goal pack weight updated [3160, 500] (id EV-29)
+external Garmin Coach [3380, 220] (id ext-coach-2)
+event Garmin Coach pattern ended [3380, 360] (id EV-30)
+actor Athlete [3600, 220] (id actor-athlete-9)
+event Session budget set [3600, 360] (id EV-31)
+event Session dropped [3600, 500] (id EV-32)
+event Over-budget warning raised [3600, 640] (id EV-33)
+event Strength workout generated [3820, 360] (id EV-34)
+event Activation routine offered [3820, 500] (id EV-35)
+hotspot HS-16 Mobility content? PA-544 [3820, 640] (id HS-16)
+actor Athlete [4040, 220] (id actor-athlete-10)
+event Session edited by hand [4040, 360] (id EV-36)
+event Hard rule overridden [4040, 500] (id EV-37)
+hotspot HS-19 Edit breaks a rule? Warn [4040, 640] (id HS-19)
+event Session locked [4040, 780] (id EV-38)
+hotspot HS-09 Does an edit lock? Yes [4040, 920] (id HS-09)
+event Session unlocked [4040, 1060] (id EV-39)
+policy When the plan changes, update watch [4260, 360] (id policy-push)
+external intervals.icu [4480, 220] (id ext-icu-2)
+event Workout pushed [4480, 360] (id EV-40)
+hotspot HS-06 Steps reach the watch? PA-542 [4480, 500] (id HS-06)
+event Pushed workout changed or deleted [4480, 640] (id EV-41)
+event Session marked not on watch [4480, 780] (id EV-42)
+actor Athlete [4700, 220] (id actor-athlete-11)
+event FIT workout downloaded [4700, 360] (id EV-43)
+hotspot HS-18 iCal feed? Dropped [4700, 500] (id HS-18)
+external Garmin Personal API [4920, 220] (id ext-garmin-2)
+event Overnight data imported [4920, 360] (id EV-44)
+event Readiness assessed [4920, 500] (id EV-45)
+policy When HRV is off baseline, downgrade [5140, 360] (id policy-readiness)
+event Session downgraded [5140, 500] (id EV-46)
+actor Athlete [5360, 220] (id actor-athlete-12)
+event Readiness overridden [5360, 360] (id EV-47)
+event Check-in recorded [5360, 500] (id EV-48)
+external Open-Meteo and GIOŚ [5580, 220] (id ext-meteo)
+event Conditions refreshed [5580, 360] (id EV-49)
+hotspot HS-17 Freshness or cost? Freshness [5580, 500] (id HS-17)
+policy When conditions break a rule, propose [5800, 360] (id policy-swap)
+event Swap proposed [5800, 500] (id EV-50)
+actor Athlete [6020, 220] (id actor-athlete-13)
+event Swap accepted [6020, 360] (id EV-51)
+event Swap proposal expired [6020, 500] (id EV-52)
+external Avalanche bulletins [6240, 220] (id ext-aval)
+event Avalanche bulletin received [6240, 360] (id EV-53)
+hotspot HS-07 GOPR coverage? PA-543 [6240, 500] (id HS-07)
+event Session awaiting bulletin [6240, 640] (id EV-54)
+policy No good bulletin: not planned [6460, 360] (id policy-avalanche)
+event Session ruled out for avalanche [6460, 500] (id EV-55)
+hotspot HS-14 Guided trips? Same limit [6460, 640] (id HS-14)
+external APNs and Web Push [6680, 220] (id ext-push)
+event Morning brief sent [6680, 360] (id EV-56)
+hotspot HS-03 Additions S1 to S6? All in [6680, 500] (id HS-03)
+event Daily routine offered [6900, 360] (id EV-162)
+external Garmin Personal API [7120, 220] (id ext-garmin-3)
+event Activity imported [7120, 360] (id EV-57)
+policy When an activity arrives, match it [7340, 360] (id policy-match)
+event Activity matched [7560, 360] (id EV-58)
+event Unplanned activity recorded [7560, 500] (id EV-59)
+event Session completed [7780, 360] (id EV-60)
+event Recovery routine offered [7780, 500] (id EV-161)
+actor Athlete [8000, 220] (id actor-athlete-14)
+event Session RPE recorded [8000, 360] (id EV-61)
+event Session load recorded [8000, 500] (id EV-62)
+event Fatigue map updated [8000, 640] (id EV-63)
+actor Athlete [8220, 220] (id actor-athlete-15)
+event Match changed by hand [8220, 360] (id EV-64)
+event Activity removed [8220, 500] (id EV-65)
+actor Athlete [8440, 220] (id actor-athlete-16)
+event Strength workout logged [8440, 360] (id EV-66)
+event Estimated 1RM updated [8440, 500] (id EV-67)
+event Weighted carry logged [8440, 640] (id EV-68)
+actor Athlete [8660, 220] (id actor-athlete-17)
+event Climbing session logged [8660, 360] (id EV-69)
+hotspot HS-08 Class limits? Set in spec [8660, 500] (id HS-08)
+event Climbing log attached to activity [8660, 640] (id EV-70)
+actor Athlete [8880, 220] (id actor-athlete-18)
+event Mobility self-test completed [8880, 360] (id EV-71)
+event Mobility routine completed [8880, 500] (id EV-72)
+actor Athlete [9100, 220] (id actor-athlete-19)
+event Session skipped [9100, 360] (id EV-73)
+event Session missed [9100, 500] (id EV-74)
+policy When an input changes, re-plan [9320, 360] (id policy-replan)
+event Plan re-planned [9320, 500] (id EV-75)
+hotspot HS-10 Auto or proposal? As in F35 [9320, 640] (id HS-10)
+event Session cancelled by re-plan [9320, 780] (id EV-76)
+hotspot HS-02 LLM explanations? Deferred [9320, 920] (id HS-02)
+external APNs and Web Push [9540, 220] (id ext-push-2)
+event Retest reminder sent [9540, 360] (id EV-77)
+actor Athlete [9760, 220] (id actor-athlete-20)
+event Injury corrected or deleted [9760, 360] (id EV-78)
+event Symptoms returned [9760, 500] (id EV-79)
+event Injury report suggested [9760, 640] (id EV-80)
+actor Athlete [9980, 220] (id actor-athlete-21)
+event Injury reported [9980, 360] (id EV-81)
+event Illness reported [9980, 500] (id EV-82)
+event Red flag raised [9980, 640] (id EV-83)
+policy When injured or ill, protect [10200, 360] (id policy-injury)
+event Sport paused [10200, 500] (id EV-84)
+event Graded return started [10200, 640] (id EV-85)
+actor Clinician [10420, 220] (id actor-clinician)
+event Clinician clearance recorded [10420, 360] (id EV-86)
+event Stage gate reached [10640, 360] (id EV-87)
+event Return stage advanced [10640, 500] (id EV-88)
+event Return stage regressed [10640, 640] (id EV-89)
+event Fitness loss estimated [10860, 360] (id EV-90)
+event Goal change proposed [10860, 500] (id EV-91)
+event Injury or illness resolved [11080, 360] (id EV-92)
+actor Athlete [11300, 220] (id actor-athlete-22)
+event Race course uploaded [11300, 360] (id EV-93)
+event Sweat test logged [11300, 500] (id EV-94)
+event Race strategy prepared [11520, 360] (id EV-95)
+event Finish time predicted [11520, 500] (id EV-96)
+event Race targets adjusted for heat [11520, 640] (id EV-97)
+actor Athlete [11740, 220] (id actor-athlete-23)
+event Travel period added [11740, 360] (id EV-98)
+event Travel period changed or deleted [11740, 500] (id EV-99)
+event Travel mode started [11740, 640] (id EV-100)
+hotspot HS-13 Time zone on a trip? The trip's [11740, 780] (id HS-13)
+event Travel mode ended [11740, 920] (id EV-101)
+actor Athlete [11960, 220] (id actor-athlete-24)
+event Itinerary entered [11960, 360] (id EV-102)
+event Night flagged [11960, 500] (id EV-103)
+event Expedition started [12180, 360] (id EV-104)
+hotspot HS-20 Trip and itinerary? Itinerary wins [12180, 500] (id HS-20)
+event Expedition ended [12180, 640] (id EV-105)
+hotspot HS-21 Cut short? Keep block [12180, 780] (id HS-21)
+actor Athlete [12400, 220] (id actor-athlete-25)
+event Goal result recorded [12400, 360] (id EV-106)
+event Recovery block inserted [12400, 500] (id EV-107)
+event Retrospective created [12620, 360] (id EV-108)
+event Retrospective note added [12620, 500] (id EV-109)
+actor Athlete [12840, 220] (id actor-athlete-26)
+event Ingredient added [12840, 360] (id EV-110)
+event Ingredient updated [12840, 500] (id EV-111)
+event Ingredient archived [12840, 640] (id EV-112)
+actor Athlete [13060, 220] (id actor-athlete-27)
+event Recipe added [13060, 360] (id EV-113)
+event Recipe edited [13060, 500] (id EV-114)
+event Recipe archived [13060, 640] (id EV-115)
+external Catering provider [13280, 220] (id ext-caterer)
+event Catering provider saved [13280, 360] (id EV-116)
+event Catering order saved [13280, 500] (id EV-117)
+event Catering day marked chosen [13280, 640] (id EV-118)
+event Catering choice reminder sent [13280, 780] (id EV-119)
+actor Athlete [13500, 220] (id actor-athlete-28)
+event Meal scheduled [13500, 360] (id EV-120)
+event Leftover portion reserved [13500, 500] (id EV-121)
+actor Athlete [13720, 220] (id actor-athlete-29)
+event Scheduled meal changed [13720, 360] (id EV-122)
+event Meal skipped [13720, 500] (id EV-123)
+event Scheduled meal removed [13720, 640] (id EV-124)
+event Leftover portion released [13720, 780] (id EV-125)
+actor Athlete [13940, 220] (id actor-athlete-30)
+event Shopping list generated [13940, 360] (id EV-126)
+event Shopping list item added [13940, 500] (id EV-127)
+event Shopping list item ticked [13940, 640] (id EV-128)
+actor Athlete [14160, 220] (id actor-athlete-31)
+event Inventory lot added [14160, 360] (id EV-129)
+event Inventory lot adjusted [14160, 500] (id EV-130)
+event Inventory lot discarded [14160, 640] (id EV-131)
+event Shortfall projected [14380, 360] (id EV-132)
+event Shortfall reminder sent [14380, 500] (id EV-133)
+event Expiry reminder sent [14380, 640] (id EV-134)
+actor Athlete [14600, 220] (id actor-athlete-32)
+event Meal cooked [14600, 360] (id EV-135)
+policy When cooked, deduct and store [14600, 500] (id policy-cook)
+event Ingredients deducted [14820, 360] (id EV-136)
+event Stock ran short [14820, 500] (id EV-137)
+event Leftover batch created [14820, 640] (id EV-138)
+actor Athlete [15040, 220] (id actor-athlete-33)
+event Base target set [15040, 360] (id EV-139)
+policy When training changes, adjust target [15260, 360] (id policy-target)
+event Daily target adjusted [15260, 500] (id EV-140)
+hotspot HS-15 Target based on? kcal and carb table [15260, 640] (id HS-15)
+actor Athlete [15480, 220] (id actor-athlete-34)
+event Meal eaten [15480, 360] (id EV-141)
+event Leftover portion consumed [15480, 500] (id EV-142)
+event Meal reverted to planned [15480, 640] (id EV-143)
+event In-race fuelling logged [15480, 780] (id EV-144)
+external Garmin Personal API [15700, 220] (id ext-garmin-4)
+event Weight imported [15700, 360] (id EV-145)
+event Weight entered by hand [15700, 500] (id EV-146)
+event Daily target frozen [15920, 360] (id EV-147)
+external Garmin Personal API [16140, 220] (id ext-garmin-5)
+event Garmin sync failed [16140, 360] (id EV-148)
+event Garmin disconnected [16140, 500] (id EV-149)
+external intervals.icu [16360, 220] (id ext-icu-3)
+event intervals.icu sync failed [16360, 360] (id EV-150)
+event intervals.icu disconnected [16360, 500] (id EV-151)
+external APNs and Web Push [16580, 220] (id ext-push-3)
+event Notification sent [16580, 360] (id EV-152)
+actor Athlete [16800, 220] (id actor-athlete-35)
+event Offline check-in applied [16800, 360] (id EV-153)
+event Offline edit rejected [16800, 500] (id EV-154)
+actor Athlete [17020, 220] (id actor-athlete-36)
+event Tenant deletion requested [17020, 360] (id EV-155)
+policy When deleting, clean up outside too [17020, 500] (id policy-erase)
+external intervals.icu [17240, 220] (id ext-icu-4)
+event Bridge workouts deleted [17240, 360] (id EV-156)
+event Tenant data deleted [17240, 500] (id EV-157)
+
+#ext-entra -> #EV-01
+#actor-athlete -> #EV-03
+#HS-22 -> #EV-03
+#ext-garmin -> #EV-06
+#HS-05 -> #EV-07
+#ext-icu -> #EV-08
+#HS-01 -> #EV-08
+#HS-23 -> #EV-158
+#actor-athlete-2 -> #EV-09
+#actor-athlete-3 -> #EV-159
+#actor-athlete-4 -> #EV-12
+#actor-athlete-5 -> #EV-15
+#ext-coach -> #EV-18
+#HS-11 -> #EV-18
+#actor-athlete-6 -> #EV-19
+#actor-athlete-7 -> #EV-22
+#HS-04 -> #EV-25
+#HS-12 -> #EV-26
+#actor-athlete-8 -> #EV-28
+#ext-coach-2 -> #EV-30
+#actor-athlete-9 -> #EV-31
+#HS-16 -> #EV-35
+#actor-athlete-10 -> #EV-36
+#HS-19 -> #EV-37
+#HS-09 -> #EV-38
+#ext-icu-2 -> #EV-40
+#HS-06 -> #EV-40
+#actor-athlete-11 -> #EV-43
+#HS-18 -> #EV-43
+#ext-garmin-2 -> #EV-44
+#actor-athlete-12 -> #EV-47
+#ext-meteo -> #EV-49
+#HS-17 -> #EV-49
+#actor-athlete-13 -> #EV-51
+#ext-aval -> #EV-53
+#HS-07 -> #EV-53
+#HS-14 -> #EV-55
+#ext-push -> #EV-56
+#HS-03 -> #EV-56
+#ext-garmin-3 -> #EV-57
+#actor-athlete-14 -> #EV-61
+#actor-athlete-15 -> #EV-64
+#actor-athlete-16 -> #EV-66
+#actor-athlete-17 -> #EV-69
+#HS-08 -> #EV-69
+#actor-athlete-18 -> #EV-71
+#actor-athlete-19 -> #EV-73
+#HS-10 -> #EV-75
+#HS-02 -> #EV-76
+#ext-push-2 -> #EV-77
+#actor-athlete-20 -> #EV-78
+#actor-athlete-21 -> #EV-81
+#actor-clinician -> #EV-86
+#actor-athlete-22 -> #EV-93
+#actor-athlete-23 -> #EV-98
+#HS-13 -> #EV-100
+#actor-athlete-24 -> #EV-102
+#HS-20 -> #EV-104
+#HS-21 -> #EV-105
+#actor-athlete-25 -> #EV-106
+#actor-athlete-26 -> #EV-110
+#actor-athlete-27 -> #EV-113
+#ext-caterer -> #EV-116
+#actor-athlete-28 -> #EV-120
+#actor-athlete-29 -> #EV-122
+#actor-athlete-30 -> #EV-126
+#actor-athlete-31 -> #EV-129
+#actor-athlete-32 -> #EV-135
+#actor-athlete-33 -> #EV-139
+#HS-15 -> #EV-140
+#actor-athlete-34 -> #EV-141
+#ext-garmin-4 -> #EV-145
+#ext-garmin-5 -> #EV-148
+#ext-icu-3 -> #EV-150
+#ext-push-3 -> #EV-152
+#actor-athlete-35 -> #EV-153
+#actor-athlete-36 -> #EV-155
+#ext-icu-4 -> #EV-156
+#EV-03 -> #EV-06
+#EV-06 -> #EV-07
+#EV-158 -> #EV-09
+#EV-159 -> #EV-09
+#EV-09 -> #EV-10
+#EV-12 -> #EV-13
+#EV-22 -> #EV-25
+#EV-28 -> #EV-29
+#EV-31 -> #EV-32
+#EV-36 -> #EV-37
+#EV-44 -> #EV-45
+#EV-58 -> #EV-60
+#EV-60 -> #EV-62
+#EV-61 -> #EV-62
+#EV-62 -> #EV-63
+#EV-66 -> #EV-67
+#EV-81 -> #EV-85
+#EV-82 -> #EV-85
+#EV-87 -> #EV-88
+#EV-86 -> #EV-88
+#EV-90 -> #EV-91
+#EV-93 -> #EV-95
+#EV-95 -> #EV-96
+#EV-102 -> #EV-103
+#EV-106 -> #EV-107
+#EV-105 -> #EV-107
+#EV-106 -> #EV-108
+#EV-120 -> #EV-121
+#EV-124 -> #EV-125
+#EV-132 -> #EV-133
+#EV-136 -> #EV-137
+#EV-141 -> #EV-142
+#EV-156 -> #EV-157
+#EV-07 -> #EV-158
+#EV-160 -> #EV-158
+#EV-60 -> #EV-161
+#EV-59 -> #EV-161
+#EV-74 -> #policy-replan
+#policy-replan -> #EV-75
+#EV-45 -> #policy-readiness
+#policy-readiness -> #EV-46
+#EV-49 -> #policy-swap
+#policy-swap -> #EV-50
+#EV-54 -> #policy-avalanche
+#EV-53 -> #policy-avalanche
+#policy-avalanche -> #EV-55
+#EV-57 -> #policy-match
+#policy-match -> #EV-58
+#policy-match -> #EV-59
+#EV-81 -> #policy-injury
+#EV-82 -> #policy-injury
+#EV-83 -> #policy-injury
+#EV-88 -> #policy-injury
+#EV-89 -> #policy-injury
+#policy-injury -> #EV-84
+#EV-36 -> #policy-push
+#policy-push -> #EV-40
+#policy-push -> #EV-41
+#EV-135 -> #policy-cook
+#policy-cook -> #EV-136
+#policy-cook -> #EV-138
+#EV-139 -> #policy-target
+#policy-target -> #EV-140
+#EV-155 -> #policy-erase
+#policy-erase -> #EV-156
+#policy-erase -> #EV-157
