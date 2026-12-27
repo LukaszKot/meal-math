@@ -209,7 +209,8 @@ Each feature has acceptance criteria that can be verified.
   - **Garmin**: every profile value the Personal API provides is applied automatically on import. Which ones it provides (max HR, resting HR, VO2max, LTHR, threshold pace) is settled by HS-05.
   - **Manual**: the athlete can enter or correct any value, including one copied from Garmin Connect that the API doesn't provide.
   - **Lab test**: the athlete records a professional test with its date and any of VO2max, max HR, LTHR, AeT and threshold pace.
-- A newer value replaces an older one, with one exception: Garmin never overwrites a lab value. It is shown as a suggestion instead, until the athlete accepts it or removes the lab value *(default)*.
+- A newer value replaces an older one, with one exception: Garmin doesn't overwrite a lab value that is still valid. It is shown as a suggestion instead, until the athlete accepts it or removes the lab value.
+- A lab value is valid for 12 months from the test date *(default)*. When it expires, the latest Garmin value is applied automatically. If Garmin provides none, the lab value stays in use and is marked as expired.
 - Each automatic change is shown with its old and new value, and the athlete can revert it.
 - Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated: when a profile value changes, planned sessions from tomorrow use the new zones, and past sessions keep theirs.
 - An **AeT drift test** can be logged: a steady 40–60 min effort. The app compares the HR drift between the two halves and proposes:
@@ -755,7 +756,7 @@ Resolved by the owner:
 | HS-20 | An itinerary and a travel period overlap? | The itinerary wins | F39 |
 | HS-21 | An expedition is cut short? | It ends on the recorded date; the return block starts at 2 weeks | F31 |
 | HS-22 | Is explicit health-data consent recorded? | Yes, once at setup | QA6 |
-| HS-23 | Are Garmin profile values suggested or applied? | Applied automatically; manual entry and lab tests fill the gaps | F17 |
+| HS-23 | Are Garmin profile values suggested or applied? | Applied automatically, except over a lab value less than 12 months old; the athlete enters the rest | F17 |
 
 Decisions without a date were made on 2026-12-27.
 

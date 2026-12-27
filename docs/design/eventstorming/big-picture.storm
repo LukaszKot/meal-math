@@ -51,6 +51,7 @@ event Athlete profile updated [1180, 360] (id EV-09)
 event Zones recalculated [1180, 500] (id EV-10)
 actor Athlete [1400, 220] (id actor-athlete-3)
 event Lab test recorded [1400, 360] (id EV-159)
+event Lab value expired [1400, 500] (id EV-160)
 event Profile value suggested [1620, 360] (id EV-11)
 actor Athlete [1840, 220] (id actor-athlete-4)
 event AeT drift test logged [1840, 360] (id EV-12)
@@ -390,6 +391,7 @@ event Tenant data deleted [17020, 500] (id EV-157)
 #EV-141 -> #EV-142
 #EV-156 -> #EV-157
 #EV-07 -> #EV-158
+#EV-160 -> #EV-158
 #EV-74 -> #policy-replan
 #policy-replan -> #EV-75
 #EV-45 -> #policy-readiness

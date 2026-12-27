@@ -72,11 +72,12 @@ Mostly once, then whenever something changes. Ordered by what has to exist first
 | `EV-06` | Garmin connected | Athlete, after `EV-03` Health-data consent given | One connection for training and weight. |
 | `EV-07` | Garmin history backfilled | `EV-06` Garmin connected | 90 days: enough for the HRV baseline and the pre-injury volume. |
 | `EV-08` | intervals.icu connected | Athlete | The bridge that puts workouts on the watch (ADR-0007). |
-| `EV-158` | Garmin profile value applied | `EV-07` Garmin history backfilled, or a later import | Automatic, for every value the API provides. Can be reverted. |
+| `EV-158` | Garmin profile value applied | `EV-07` Garmin history backfilled, a later import, or `EV-160` Lab value expired | Automatic, for every value the API provides. Can be reverted. |
 | `EV-09` | Athlete profile updated | Athlete, `EV-158` Garmin profile value applied or `EV-159` Lab test recorded | Thresholds, paces, VO2max, climbing grades and start date, hang tests. Each value keeps its source and date. |
 | `EV-10` | Zones recalculated | `EV-09` Athlete profile updated | Effective-dated. Planned sessions use them from tomorrow. |
 | `EV-159` | Lab test recorded | Athlete | A professional test: VO2max, max HR, thresholds. |
-| `EV-11` | Profile value suggested | `EV-07` Garmin history backfilled or a later import, when a lab value exists | Garmin never overwrites a lab value. |
+| `EV-160` | Lab value expired | Clock: 12 months after the test | Garmin's latest value takes over. Without one, the lab value stays, marked as expired. |
+| `EV-11` | Profile value suggested | `EV-07` Garmin history backfilled or a later import, while a lab value is valid | Garmin doesn't overwrite a valid lab value. |
 | `EV-12` | AeT drift test logged | Athlete |  |
 | `EV-13` | AeT change proposed | `EV-12` AeT drift test logged | +3 or −3 bpm, or keep. |
 | `EV-14` | AeT/LT gap test passed | `EV-09` Athlete profile updated: AeT is at least 90% of LTHR | Unlocks weighted carries. |
@@ -365,7 +366,7 @@ Only the ones that shape the big picture. Stage 3 assigns `POL-` IDs.
 | `HS-20` | Which controls the plan when a travel period and an itinerary overlap? | The itinerary. Travel only supplies the time zone and location (2026-12-27). |
 | `HS-21` | What happens when an expedition is cut short? | It ends on the recorded date, and the return block starts the next day at 2 weeks. Cancelling before departure deletes the goal (2026-12-27). |
 | `HS-22` | Is an explicit health-data consent recorded? | Yes, once at setup, with its date. Deleting the tenant withdraws it (2026-12-27). |
-| `HS-23` | Are Garmin's profile values suggested or applied? | Applied automatically where the API provides them. The athlete enters the rest, and can record a professional lab test (2026-12-27). |
+| `HS-23` | Are Garmin's profile values suggested or applied? | Applied automatically where the API provides them, except over a lab value less than 12 months old. The athlete enters the rest, and can record a professional lab test (2026-12-27). |
 
 ## Candidate subdomains
 
@@ -408,7 +409,7 @@ Candidates only. Stage 4 decides the bounded contexts and modules. The pattern n
 | F14 Missing-ingredient reminder | `EV-02`, `EV-04`, `EV-05`, `EV-132`, `EV-133` |
 | F15 Expiry reminder | `EV-02`, `EV-04`, `EV-05`, `EV-134` |
 | F16 Body weight | `EV-03`, `EV-06`, `EV-145`, `EV-146`, `EV-148`, `EV-149` |
-| F17 Athlete profile and zones | `EV-09`, `EV-10`, `EV-11`, `EV-12`, `EV-13`, `EV-14`, `EV-77`, `EV-145`, `EV-146`, `EV-158`, `EV-159` |
+| F17 Athlete profile and zones | `EV-09`, `EV-10`, `EV-11`, `EV-12`, `EV-13`, `EV-14`, `EV-77`, `EV-145`, `EV-146`, `EV-158`, `EV-159`, `EV-160` |
 | F18 Goals and events | `EV-22`, `EV-23`, `EV-24`, `EV-25`, `EV-27`, `EV-29`, `EV-75`, `EV-91`, `EV-102`, `EV-106`, `EV-107` |
 | F19 Plan generation | `EV-14`, `EV-25`, `EV-26`, `EV-27`, `EV-29`, `EV-30`, `EV-68` |
 | F20 Weekly session budget | `EV-31`, `EV-32`, `EV-33`, `EV-38`, `EV-74`, `EV-75` |
@@ -600,6 +601,7 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `EV-157` | Tenant data deleted | QA6 |
 | `EV-158` | Garmin profile value applied | F17, F32 |
 | `EV-159` | Lab test recorded | F17 |
+| `EV-160` | Lab value expired | F17 |
 | `HS-01` | May intervals.icu hold planned workouts and a Garmin link? (resolved) | F32 |
 | `HS-02` | Is the optional LLM layer in, given Garmin's reported licence clause on AI? (deferred) | F33 |
 | `HS-03` | Which suggested additions are in? (resolved) | F37, F38, F39, F40, F41, F42 |
