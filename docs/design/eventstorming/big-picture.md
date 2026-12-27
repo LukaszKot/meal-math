@@ -72,9 +72,11 @@ Mostly once, then whenever something changes. Ordered by what has to exist first
 | `EV-06` | Garmin connected | Athlete, after `EV-03` Health-data consent given | One connection for training and weight. |
 | `EV-07` | Garmin history backfilled | `EV-06` Garmin connected | 90 days: enough for the HRV baseline and the pre-injury volume. |
 | `EV-08` | intervals.icu connected | Athlete | The bridge that puts workouts on the watch (ADR-0007). |
-| `EV-09` | Athlete profile updated | Athlete | Thresholds, paces, climbing grades and start date, hang tests. |
-| `EV-10` | Zones recalculated | `EV-09` Athlete profile updated | Effective-dated. |
-| `EV-11` | Profile value suggested | `EV-07` Garmin history backfilled, or a later import | Max HR, resting HR, VO2max. Never applied silently. |
+| `EV-158` | Garmin profile value applied | `EV-07` Garmin history backfilled, or a later import | Automatic, for every value the API provides. Can be reverted. |
+| `EV-09` | Athlete profile updated | Athlete, `EV-158` Garmin profile value applied or `EV-159` Lab test recorded | Thresholds, paces, VO2max, climbing grades and start date, hang tests. Each value keeps its source and date. |
+| `EV-10` | Zones recalculated | `EV-09` Athlete profile updated | Effective-dated. Planned sessions use them from tomorrow. |
+| `EV-159` | Lab test recorded | Athlete | A professional test: VO2max, max HR, thresholds. |
+| `EV-11` | Profile value suggested | `EV-07` Garmin history backfilled or a later import, when a lab value exists | Garmin never overwrites a lab value. |
 | `EV-12` | AeT drift test logged | Athlete |  |
 | `EV-13` | AeT change proposed | `EV-12` AeT drift test logged | +3 or −3 bpm, or keep. |
 | `EV-14` | AeT/LT gap test passed | `EV-09` Athlete profile updated: AeT is at least 90% of LTHR | Unlocks weighted carries. |
@@ -312,7 +314,7 @@ Only the ones that shape the big picture. Stage 3 assigns `POL-` IDs.
 | Whenever a forecast breaks a session's condition rules, propose a swap and leave the choice to the athlete | `EV-49` Conditions refreshed | `EV-50` Swap proposed |
 | Whenever the danger is over the limit, or no current bulletin covers the session day, mark the session not planned (fails closed) | `EV-54` Session awaiting bulletin, `EV-53` Avalanche bulletin received | `EV-55` Session ruled out for avalanche |
 | Whenever an activity is imported, match it to the closest planned session of a compatible sport on that date, or record it as unplanned | `EV-57` Activity imported | `EV-58` Activity matched, `EV-59` Unplanned activity recorded |
-| Whenever a goal, budget, appointment, availability, setting, travel period or the Garmin Coach pattern changes, or a session is missed, re-plan over the F35 horizon | `EV-02` Settings changed, `EV-15` Availability set, `EV-16` Fixed appointment added, `EV-17` Fixed appointment changed, `EV-18` Garmin Coach pattern entered, `EV-23` Goal changed, `EV-24` Goal deleted, `EV-29` Goal pack weight updated, `EV-30` Garmin Coach pattern ended, `EV-31` Session budget set, `EV-74` Session missed, `EV-98` Travel period added, `EV-99` Travel period changed or deleted | `EV-75` Plan re-planned, `EV-76` Session cancelled by re-plan |
+| Whenever a goal, budget, appointment, availability, setting, zone, travel period or the Garmin Coach pattern changes, or a session is missed, re-plan over the F35 horizon | `EV-02` Settings changed, `EV-10` Zones recalculated, `EV-15` Availability set, `EV-16` Fixed appointment added, `EV-17` Fixed appointment changed, `EV-18` Garmin Coach pattern entered, `EV-23` Goal changed, `EV-24` Goal deleted, `EV-29` Goal pack weight updated, `EV-30` Garmin Coach pattern ended, `EV-31` Session budget set, `EV-74` Session missed, `EV-98` Travel period added, `EV-99` Travel period changed or deleted | `EV-75` Plan re-planned, `EV-76` Session cancelled by re-plan |
 | Whenever an injury, illness or red flag is recorded, pause the affected sports and re-plan with substitutes from today. Re-plan again whenever a return stage changes | `EV-81` Injury reported, `EV-82` Illness reported, `EV-83` Red flag raised, `EV-88` Return stage advanced, `EV-89` Return stage regressed, `EV-92` Injury or illness resolved | `EV-84` Sport paused, `EV-75` Plan re-planned |
 | Whenever a meal is cooked, deduct its ingredients (earliest expiry first) and create a batch for the servings left over | `EV-135` Meal cooked | `EV-136` Ingredients deducted, `EV-138` Leftover batch created |
 | Whenever the day's sessions change, an activity is imported or the base target changes, recalculate that day's nutrition target until it is frozen | `EV-25` Plan generated, `EV-36` Session edited by hand, `EV-46` Session downgraded, `EV-51` Swap accepted, `EV-55` Session ruled out for avalanche, `EV-57` Activity imported, `EV-75` Plan re-planned, `EV-139` Base target set | `EV-140` Daily target adjusted |
@@ -337,7 +339,7 @@ Only the ones that shape the big picture. Stage 3 assigns `POL-` IDs.
 
 ## Hotspots
 
-`HS-01` to `HS-18` come from the spec. `HS-19` to `HS-22` were raised here. None is waiting for a decision: 17 are resolved, 4 are ticketed as spikes and 1 is deferred.
+`HS-01` to `HS-18` come from the spec. `HS-19` to `HS-23` were raised here. None is waiting for a decision: 18 are resolved, 4 are ticketed as spikes and 1 is deferred.
 
 | ID | Question | Resolution (owner) |
 |---|---|---|
@@ -345,7 +347,7 @@ Only the ones that shape the big picture. Stage 3 assigns `POL-` IDs.
 | `HS-02` | Is the optional LLM layer in, given Garmin's reported licence clause on AI? | Deferred by the owner (2026-12-24). F33 has no events. Revisit before phase 7. |
 | `HS-03` | Which suggested additions are in? | All six (2026-12-27): F37 season planner, F38 gear and pack weight, F39 travel mode, F40 morning brief, F41 fitness-loss estimate, F42 retrospective. |
 | `HS-04` | Are the numbers in QA1, QA2 and QA7 right? | Confirmed (2026-12-27): under 2 s to plan, under 60 s from cold, at most €5/month. |
-| `HS-05` | What does the Garmin Personal API expose: FIT files, HRV as RMSSD, sleep, Body Battery, VO2max, deletions, rate limits? | Spike PA-541, at the start of delivery phase 2. |
+| `HS-05` | What does the Garmin Personal API expose: FIT files, HRV as RMSSD, sleep, Body Battery, VO2max, max HR, LTHR, threshold pace, deletions, rate limits? | Spike PA-541, at the start of delivery phase 2. |
 | `HS-06` | Does a workout created through intervals.icu reach the watch as structured steps? | Spike PA-542, at the start of delivery phase 5. |
 | `HS-07` | Which ranges do GOPR's three bulletins cover, and what are the EAWS region IDs? | Spike PA-543, at the start of the avalanche work in delivery phase 6. |
 | `HS-08` | What are the default thresholds for finger-intensive sessions and mountain days? | Within 2 French half-grades of max; at least 1000 m of ascent or 4 h (2026-12-27). |
@@ -363,6 +365,7 @@ Only the ones that shape the big picture. Stage 3 assigns `POL-` IDs.
 | `HS-20` | Which controls the plan when a travel period and an itinerary overlap? | The itinerary. Travel only supplies the time zone and location (2026-12-27). |
 | `HS-21` | What happens when an expedition is cut short? | It ends on the recorded date, and the return block starts the next day at 2 weeks. Cancelling before departure deletes the goal (2026-12-27). |
 | `HS-22` | Is an explicit health-data consent recorded? | Yes, once at setup, with its date. Deleting the tenant withdraws it (2026-12-27). |
+| `HS-23` | Are Garmin's profile values suggested or applied? | Applied automatically where the API provides them. The athlete enters the rest, and can record a professional lab test (2026-12-27). |
 
 ## Candidate subdomains
 
@@ -405,7 +408,7 @@ Candidates only. Stage 4 decides the bounded contexts and modules. The pattern n
 | F14 Missing-ingredient reminder | `EV-02`, `EV-04`, `EV-05`, `EV-132`, `EV-133` |
 | F15 Expiry reminder | `EV-02`, `EV-04`, `EV-05`, `EV-134` |
 | F16 Body weight | `EV-03`, `EV-06`, `EV-145`, `EV-146`, `EV-148`, `EV-149` |
-| F17 Athlete profile and zones | `EV-09`, `EV-10`, `EV-11`, `EV-12`, `EV-13`, `EV-14`, `EV-77`, `EV-145`, `EV-146` |
+| F17 Athlete profile and zones | `EV-09`, `EV-10`, `EV-11`, `EV-12`, `EV-13`, `EV-14`, `EV-77`, `EV-145`, `EV-146`, `EV-158`, `EV-159` |
 | F18 Goals and events | `EV-22`, `EV-23`, `EV-24`, `EV-25`, `EV-27`, `EV-29`, `EV-75`, `EV-91`, `EV-102`, `EV-106`, `EV-107` |
 | F19 Plan generation | `EV-14`, `EV-25`, `EV-26`, `EV-27`, `EV-29`, `EV-30`, `EV-68` |
 | F20 Weekly session budget | `EV-31`, `EV-32`, `EV-33`, `EV-38`, `EV-74`, `EV-75` |
@@ -420,10 +423,10 @@ Candidates only. Stage 4 decides the bounded contexts and modules. The pattern n
 | F29 Mobility | `EV-25`, `EV-35`, `EV-71`, `EV-72` |
 | F30 Race strategy | `EV-93`, `EV-94`, `EV-95`, `EV-96`, `EV-97`, `EV-144` |
 | F31 Altitude and expedition planning | `EV-24`, `EV-102`, `EV-103`, `EV-104`, `EV-105`, `EV-107` |
-| F32 Garmin sync and workouts on the watch | `EV-03`, `EV-06`, `EV-07`, `EV-08`, `EV-40`, `EV-41`, `EV-42`, `EV-43`, `EV-44`, `EV-57`, `EV-58`, `EV-59`, `EV-64`, `EV-65`, `EV-70`, `EV-145`, `EV-148`, `EV-149`, `EV-150`, `EV-151`, `EV-156` |
+| F32 Garmin sync and workouts on the watch | `EV-03`, `EV-06`, `EV-07`, `EV-08`, `EV-40`, `EV-41`, `EV-42`, `EV-43`, `EV-44`, `EV-57`, `EV-58`, `EV-59`, `EV-64`, `EV-65`, `EV-70`, `EV-145`, `EV-148`, `EV-149`, `EV-150`, `EV-151`, `EV-156`, `EV-158` |
 | F33 Plan explanations | None: deferred by the owner (`HS-02`) |
 | F34 Training-aware daily targets | `EV-139`, `EV-140`, `EV-144`, `EV-147` |
-| F35 Plan lifecycle, re-planning and manual edits | `EV-02`, `EV-17`, `EV-23`, `EV-24`, `EV-31`, `EV-36`, `EV-37`, `EV-38`, `EV-39`, `EV-42`, `EV-46`, `EV-50`, `EV-51`, `EV-52`, `EV-54`, `EV-55`, `EV-60`, `EV-73`, `EV-74`, `EV-75`, `EV-76`, `EV-99`, `EV-154` |
+| F35 Plan lifecycle, re-planning and manual edits | `EV-02`, `EV-10`, `EV-17`, `EV-23`, `EV-24`, `EV-31`, `EV-36`, `EV-37`, `EV-38`, `EV-39`, `EV-42`, `EV-46`, `EV-50`, `EV-51`, `EV-52`, `EV-54`, `EV-55`, `EV-60`, `EV-73`, `EV-74`, `EV-75`, `EV-76`, `EV-99`, `EV-154` |
 | F36 Training notifications | `EV-04`, `EV-05`, `EV-42`, `EV-46`, `EV-50`, `EV-55`, `EV-56`, `EV-74`, `EV-77`, `EV-83`, `EV-87`, `EV-148`, `EV-150`, `EV-152` |
 | F37 Season planner view | View, fed by `EV-22`, `EV-23`, `EV-24`, `EV-25`, `EV-26`, `EV-98`, `EV-99`, `EV-107` |
 | F38 Gear and pack weight | `EV-21`, `EV-28`, `EV-29`, `EV-68` |
@@ -447,7 +450,7 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `EV-07` | Garmin history backfilled | F24, F26, F32 |
 | `EV-08` | intervals.icu connected | F32 |
 | `EV-09` | Athlete profile updated | F17, F22 |
-| `EV-10` | Zones recalculated | F17 |
+| `EV-10` | Zones recalculated | F17, F35 |
 | `EV-11` | Profile value suggested | F17 |
 | `EV-12` | AeT drift test logged | F17 |
 | `EV-13` | AeT change proposed | F17 |
@@ -595,11 +598,13 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `EV-155` | Tenant deletion requested | QA6 |
 | `EV-156` | Bridge workouts deleted | F32, QA6 |
 | `EV-157` | Tenant data deleted | QA6 |
+| `EV-158` | Garmin profile value applied | F17, F32 |
+| `EV-159` | Lab test recorded | F17 |
 | `HS-01` | May intervals.icu hold planned workouts and a Garmin link? (resolved) | F32 |
 | `HS-02` | Is the optional LLM layer in, given Garmin's reported licence clause on AI? (deferred) | F33 |
 | `HS-03` | Which suggested additions are in? (resolved) | F37, F38, F39, F40, F41, F42 |
 | `HS-04` | Are the numbers in QA1, QA2 and QA7 right? (resolved) | QA1, QA2, QA7 |
-| `HS-05` | What does the Garmin Personal API expose: FIT files, HRV as RMSSD, sleep, Body Battery, VO2max, deletions, rate limits? (ticketed: PA-541) | F24, F26, F32 |
+| `HS-05` | What does the Garmin Personal API expose: FIT files, HRV as RMSSD, sleep, Body Battery, VO2max, max HR, LTHR, threshold pace, deletions, rate limits? (ticketed: PA-541) | F17, F24, F26, F32 |
 | `HS-06` | Does a workout created through intervals.icu reach the watch as structured steps? (ticketed: PA-542) | F32 |
 | `HS-07` | Which ranges do GOPR's three bulletins cover, and what are the EAWS region IDs? (ticketed: PA-543) | F23 |
 | `HS-08` | What are the default thresholds for finger-intensive sessions and mountain days? (resolved) | F22, F28 |
@@ -617,6 +622,7 @@ Events outside the numbered features come from the spec's *Users* section (tenan
 | `HS-20` | Which controls the plan when a travel period and an itinerary overlap? (resolved) | F31, F39 |
 | `HS-21` | What happens when an expedition is cut short? (resolved) | F18, F31 |
 | `HS-22` | Is an explicit health-data consent recorded? (resolved) | F32, QA6 |
+| `HS-23` | Are Garmin's profile values suggested or applied? (resolved) | F17 |
 
 ## Next stage
 

@@ -1,7 +1,7 @@
 # CrossPeak: Design spec
 
 **Date**: 2026-12-24
-**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-22 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped.
+**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped.
 **Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
 **Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
@@ -202,11 +202,16 @@ Each feature has acceptance criteria that can be verified.
 
 - The profile stores:
   - max HR, resting HR, LTHR and aerobic threshold HR (AeT);
-  - threshold pace and VDOT;
+  - threshold pace, VDOT and VO2max;
   - body weight (from F16);
   - climbing grades (boulder, lead), climbing start date, and a hang-test log (edge size, seconds).
-- The athlete enters profile values. Values Garmin provides (max HR, resting HR, VO2max) are offered as suggestions, never applied silently.
-- Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated.
+- Profile values come from three sources, and each value keeps its source and date:
+  - **Garmin**: every profile value the Personal API provides is applied automatically on import. Which ones it provides (max HR, resting HR, VO2max, LTHR, threshold pace) is settled by HS-05.
+  - **Manual**: the athlete can enter or correct any value, including one copied from Garmin Connect that the API doesn't provide.
+  - **Lab test**: the athlete records a professional test with its date and any of VO2max, max HR, LTHR, AeT and threshold pace.
+- A newer value replaces an older one, with one exception: Garmin never overwrites a lab value. It is shown as a suggestion instead, until the athlete accepts it or removes the lab value *(default)*.
+- Each automatic change is shown with its old and new value, and the athlete can revert it.
+- Zones are derived from the profile (HR as a % of LTHR, and Daniels E/M/T/I/R paces). Like nutrition targets, they are effective-dated: when a profile value changes, planned sessions from tomorrow use the new zones, and past sessions keep theirs.
 - An **AeT drift test** can be logged: a steady 40–60 min effort. The app compares the HR drift between the two halves and proposes:
   - drift < 3.5%: AeT +3 bpm;
   - drift > 5%: AeT −3 bpm;
@@ -507,7 +512,7 @@ Each feature has acceptance criteria that can be verified.
   | Readiness (F24) | auto | today |
   | Weather, smog, heat (F23) | proposal | that session |
   | Missed session (F20) | auto | the rest of the week |
-  | Goal change (F18), budget override (F20), fixed-appointment or settings change | auto | from tomorrow |
+  | Goal change (F18), budget override (F20), fixed-appointment, settings or zone change (F17) | auto | from tomorrow |
 
   The owner confirmed these defaults on 2026-12-27 (HS-10).
 
@@ -717,6 +722,7 @@ Ticketed as spikes:
   - activities with FIT files;
   - nightly HRV with RMSSD values, not just a status;
   - sleep, Body Battery and VO2max;
+  - max HR, LTHR and threshold pace, for the F17 profile;
   - deleted-activity signals.
   
   It also asks what the rate limits are and whether FIT downloads lose Garmin-proprietary fields. The spike runs at the start of phase 2. Fallback for missing HRV: manual entry.
@@ -749,6 +755,7 @@ Resolved by the owner:
 | HS-20 | An itinerary and a travel period overlap? | The itinerary wins | F39 |
 | HS-21 | An expedition is cut short? | It ends on the recorded date; the return block starts at 2 weeks | F31 |
 | HS-22 | Is explicit health-data consent recorded? | Yes, once at setup | QA6 |
+| HS-23 | Are Garmin profile values suggested or applied? | Applied automatically; manual entry and lab tests fill the gaps | F17 |
 
 Decisions without a date were made on 2026-12-27.
 
