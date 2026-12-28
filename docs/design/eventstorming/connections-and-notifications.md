@@ -28,7 +28,7 @@ This generic process holds what the others rely on: the tenant and its settings,
 | `CMD-156` | Remove device | Athlete, or `POL-72` | `AGG-Device` | F36. | `EV-05` Device removed |
 | `CMD-157` | Connect intervals.icu | Athlete | `AGG-BridgeConnection` | F32. The key works in a test call. | `EV-08` intervals.icu connected |
 | `CMD-158` | Disconnect intervals.icu | Athlete | `AGG-BridgeConnection` | F32. The stored key is deleted. | `EV-151` intervals.icu disconnected |
-| `CMD-159` | Close push run | `POL-74` | `AGG-BridgeConnection` | F32, QA4. Fails at the second failed run in a row. The next successful run restores it. | `EV-150` intervals.icu sync failed, `EV-195` intervals.icu sync restored |
+| `CMD-159` | Record workout sync result | `POL-74` | `AGG-BridgeConnection` | F32, QA4. Fails at the second failed run in a row. The next successful run restores it. | `EV-150` intervals.icu sync failed, `EV-195` intervals.icu sync restored |
 | `CMD-160` | Push workout | `POL-73` | `AGG-WatchWorkout` | F32. A run, bike or strength session with structure, in the next 7 days or so. Not for coach or Coach sessions. | `EV-40` Workout pushed |
 | `CMD-161` | Update or delete pushed workout | `POL-73` | `AGG-WatchWorkout` | F32. A cancelled, skipped, ruled-out or restricted session is deleted. | `EV-41` Pushed workout changed or deleted |
 | `CMD-162` | Mark session not on watch | `POL-75` | `AGG-TrainingPlan` | F32, F35. Its push failed 2 runs in a row. A later successful push clears the flag. | `EV-42` Session marked not on watch |
@@ -97,7 +97,7 @@ stateDiagram-v2
 | `POL-71` | When a user signs in for the first time, provision a tenant | `EV-193` First sign-in | `CMD-153` Provision tenant |
 | `POL-72` | When the push service rejects a token, remove the device | `EV-194` Push token rejected | `CMD-156` Remove device |
 | `POL-73` | When a session in the push window changes, update the watch | `EV-25` Plan generated, `EV-36` Session edited by hand, `EV-46` Session downgraded, `EV-51` Swap accepted, `EV-55` Session ruled out for avalanche, `EV-73` Session skipped, `EV-75` Plan re-planned, `EV-34` Strength workout generated, `EV-84` Sport paused, `EV-165` Downgraded session restored, `EV-171` Session reinstated, `EV-169` Replacement session planned, `EV-196` Workout push due | `CMD-160` Push workout, `CMD-161` Update or delete pushed workout |
-| `POL-74` | When a workout sync finishes, record its result | `EV-197` Workout sync finished | `CMD-159` Close push run |
+| `POL-74` | When a workout sync finishes, record its result | `EV-197` Workout sync finished | `CMD-159` Record workout sync result |
 | `POL-75` | When a workout sync finishes, mark sessions that failed twice | `EV-197` Workout sync finished | `CMD-162` Mark session not on watch |
 | `POL-76` | When the brief is due, send it | `EV-198` Morning brief due | `CMD-164` Send morning brief |
 | `POL-77` | When something urgent happens, notify at once | `EV-42` Session marked not on watch, `EV-83` Red flag raised, `EV-148` Garmin sync failed, `EV-150` intervals.icu sync failed | `CMD-165` Send notification |
@@ -150,7 +150,7 @@ One case is left for stage 5 (PA-533): if the intervals.icu key was revoked, no 
 | `CMD-156` | Remove device | F36, `EV-05` |
 | `CMD-157` | Connect intervals.icu | F32, `EV-08` |
 | `CMD-158` | Disconnect intervals.icu | F32, `EV-151` |
-| `CMD-159` | Close push run | F32, QA4, `EV-150`, `EV-195` |
+| `CMD-159` | Record workout sync result | F32, QA4, `EV-150`, `EV-195` |
 | `CMD-160` | Push workout | F32, `EV-40` |
 | `CMD-161` | Update or delete pushed workout | F32, `EV-41` |
 | `CMD-162` | Mark session not on watch | F32, F35, `EV-42` |

@@ -29,7 +29,7 @@ This process turns what the watch recorded into completed sessions, load and fat
 | `CMD-38` | Backfill Garmin history | `POL-17` | `AGG-GarminConnection` | F32. 90 days *(default)*, once per tenant. A backfilled activity is never matched and asks for no RPE. | `EV-07` Garmin history backfilled |
 | `CMD-39` | Import overnight data | `POL-18` | `AGG-OvernightData` | F24, F32. Belongs to the date the sleep ended. Upserted by date. | `EV-44` Overnight data imported |
 | `CMD-40` | Import activities | `POL-18` | `AGG-Activity` | F32. Pulls a 7-day overlap and upserts by Garmin ID. An activity missing from a later pull is marked removed. | `EV-57` Activity imported, `EV-65` Activity removed |
-| `CMD-41` | Close import run | `POL-19` | `AGG-GarminConnection` | F32, QA4. A rejected key fails at once. Other errors fail at the second run in a row. A successful run resets the count. | `EV-148` Garmin sync failed, `EV-176` Garmin sync restored |
+| `CMD-41` | Record Garmin import result | `POL-19` | `AGG-GarminConnection` | F32, QA4. A rejected key fails at once. Other errors fail at the second run in a row. A successful run resets the count. | `EV-148` Garmin sync failed, `EV-176` Garmin sync restored |
 | `CMD-42` | Log activity by hand | Athlete, or `POL-57` | `AGG-Activity` | F32, `HS-27`. Sport, start, duration, RPE and pain. Can name the planned session it completes. If that session already has an activity, no second one is made. | `EV-177` Activity logged by hand |
 | `CMD-43` | Merge manual activity | `POL-20`, `POL-58` | `AGG-Activity` | F28, F32, `HS-27`. Same date, compatible sport and overlapping time, or attached by the athlete. Garmin's measurements win; the RPE and match stay. | `EV-178` Manual activity merged |
 | `CMD-44` | Match activity | `POL-21` | `AGG-Activity` | F32. Same local date, compatible sport (table below), closest planned start. One activity per session. | `EV-58` Activity matched, `EV-59` Unplanned activity recorded |
@@ -58,9 +58,9 @@ Defined in another file: `AGG-TrainingPlan` ([plan-generation](plan-generation.m
 ```mermaid
 stateDiagram-v2
   [*] --> Connected: CMD-36 Connect Garmin / EV-06
-  Connected --> Failed: CMD-41 Close import run / EV-148
+  Connected --> Failed: CMD-41 Record Garmin import result / EV-148
   Failed --> Failed: CMD-36 Connect Garmin with a new key / EV-06
-  Failed --> Connected: CMD-41 Close import run / EV-176
+  Failed --> Connected: CMD-41 Record Garmin import result / EV-176
   Connected --> Disconnected: CMD-37 Disconnect Garmin / EV-149
   Failed --> Disconnected: CMD-37 Disconnect Garmin / EV-149
   Disconnected --> Connected: CMD-36 Connect Garmin / EV-06
@@ -96,7 +96,7 @@ Used by `CMD-44`. The planned sport is the session's current one, so a swapped o
 |---|---|---|---|
 | `POL-17` | When Garmin is connected, backfill 90 days | `EV-06` Garmin connected | `CMD-38` Backfill Garmin history |
 | `POL-18` | When an import is due or the key is new, import from Garmin | `EV-180` Garmin import due, `EV-06` Garmin connected | `CMD-39` Import overnight data, `CMD-40` Import activities |
-| `POL-19` | When a Garmin import finishes, record its result | `EV-181` Garmin import finished | `CMD-41` Close import run |
+| `POL-19` | When a Garmin import finishes, record its result | `EV-181` Garmin import finished | `CMD-41` Record Garmin import result |
 | `POL-20` | When an activity is imported, merge the manual one it duplicates | `EV-57` Activity imported | `CMD-43` Merge manual activity |
 | `POL-21` | When an activity is new and has no match, match it | `EV-57` Activity imported, `EV-177` Activity logged by hand | `CMD-44` Match activity |
 | `POL-22` | When an activity is matched, complete the session | `EV-58` Activity matched, `EV-64` Match changed by hand | `CMD-46` Complete session |
@@ -151,7 +151,7 @@ The fatigue coefficients per sport and region (F25) have no evidence base in the
 | `CMD-38` | Backfill Garmin history | F32, `EV-07` |
 | `CMD-39` | Import overnight data | F24, F32, `EV-44` |
 | `CMD-40` | Import activities | F32, `EV-57`, `EV-65` |
-| `CMD-41` | Close import run | F32, QA4, `EV-148`, `EV-176` |
+| `CMD-41` | Record Garmin import result | F32, QA4, `EV-148`, `EV-176` |
 | `CMD-42` | Log activity by hand | F32, `EV-177` |
 | `CMD-43` | Merge manual activity | F28, F32, `EV-178` |
 | `CMD-44` | Match activity | F32, `EV-58`, `EV-59` |
