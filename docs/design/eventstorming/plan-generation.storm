@@ -124,7 +124,7 @@ event Session missed [80, 6800] (id EV-74)
 command Re-plan [520, 6800] (id CMD-12-2)
 policy When the match deadline has passed, mark the session missed [300, 6940] (id POL-04)
 event Match deadline passed [80, 6940] (id EV-163)
-event Garmin sync restored [80, 7080] (id EV-174)
+event Garmin sync restored [80, 7080] (id EV-176)
 command Mark session missed [520, 6940] (id CMD-20)
 aggregate Training plan [740, 6940] (id AGG-TrainingPlan-9)
 event Session missed [960, 6940] (id EV-74-2)
@@ -233,7 +233,7 @@ event Recovery block inserted [960, 7220] (id EV-107-2)
 #EV-74 -> #POL-03
 #POL-03 -> #CMD-12-2
 #EV-163 -> #POL-04
-#EV-174 -> #POL-04
+#EV-176 -> #POL-04
 #POL-04 -> #CMD-20
 #CMD-20 -> #AGG-TrainingPlan-9
 #AGG-TrainingPlan-9 -> #EV-74-2

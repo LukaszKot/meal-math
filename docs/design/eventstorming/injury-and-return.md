@@ -14,36 +14,36 @@ CrossPeak doesn't diagnose. The athlete enters the injury type, and a clinician'
 
 ## Flow
 
-1. The athlete checks in each day (`CMD-50`). Repeated pain with no injury reported makes the app suggest a report (`POL-24`).
-2. The athlete reports an injury (`CMD-53`) or an illness (`CMD-55`). `POL-26` limits the affected sports, and `POL-27` re-plans with substitutes from today.
-3. A red flag (`POL-25`) pauses the sport until a clinician's clearance is recorded (`CMD-59`).
-4. `POL-28` starts the return protocol. After each check-in and session, `POL-30` checks the current stage: it reaches its gate, or it regresses.
-5. `POL-31` moves to the next stage. A high-risk injury also needs a clearance (`CMD-65`). The last stage resolves the injury.
+1. The athlete checks in each day (`CMD-51`). Repeated pain with no injury reported makes the app suggest a report (`POL-26`).
+2. The athlete reports an injury (`CMD-54`) or an illness (`CMD-56`). `POL-28` limits the affected sports, and `POL-29` re-plans with substitutes from today.
+3. A red flag (`POL-27`) pauses the sport until a clinician's clearance is recorded (`CMD-60`).
+4. `POL-30` starts the return protocol. After each check-in and session, `POL-32` checks the current stage: it reaches its gate, or it regresses.
+5. `POL-33` moves to the next stage. A high-risk injury also needs a clearance (`CMD-66`). The last stage resolves the injury.
 
 ## Commands
 
 | ID | Command | Actor / trigger | Aggregate | Preconditions and invariants | Events |
 |---|---|---|---|---|---|
-| `CMD-50` | Record check-in | Athlete | `AGG-CheckIn` | F24, F26, QA6. Consent was given. Soreness, mood, pain from 0 to 10 per region, and red-flag symptoms. | `EV-48` Check-in recorded |
-| `CMD-51` | Apply offline check-in | iOS app, back online | `AGG-CheckIn` | F24, QA8. Keeps its local timestamp and date. The latest entry for a date wins. | `EV-153` Offline check-in applied, `EV-48` Check-in recorded |
-| `CMD-52` | Suggest injury report | `POL-24` | `AGG-CheckIn` | F26. Pain ≥ 4/10 in one region on 2 days, and no open injury there. Once per region until the pain is gone. | `EV-80` Injury report suggested |
-| `CMD-53` | Report injury | Athlete | `AGG-Injury` | F26, QA6. Region, type, date, severity, and whether a clinician diagnosed it. "Other" needs the affected sports. A pulley grade must come from a clinician. | `EV-81` Injury reported |
-| `CMD-54` | Correct or delete injury | Athlete | `AGG-Injury` | F26. A changed type restarts its protocol. A recorded clearance is kept only if the type and site are unchanged. | `EV-78` Injury corrected or deleted |
-| `CMD-55` | Report illness | Athlete | `AGG-Illness` | F26, QA6. Date, fever, and symptoms above or below the neck. | `EV-82` Illness reported |
-| `CMD-56` | Report symptoms gone | Athlete | `AGG-Illness` | F26. No fever and no below-neck symptoms any more. An illness that never had them is resolved at once. | `EV-180` Symptoms gone, `EV-92` Injury or illness resolved |
-| `CMD-57` | Report symptoms returned | Athlete | `AGG-Illness` | F26. During a graded return. One stage back, then 24 h symptom-free. | `EV-79` Symptoms returned, `EV-89` Return stage regressed |
-| `CMD-58` | Raise red flag | `POL-25` | `AGG-TrainingRestriction` | F26 *(fixed)*, `HS-33`. Any symptom in the red-flag table below. | `EV-83` Red flag raised |
-| `CMD-59` | Clear red flag | Athlete, after seeing a clinician | `AGG-TrainingRestriction` | F26 *(fixed)*. Needs the clearance date. The only way to end the pause. | `EV-86` Clinician clearance recorded |
-| `CMD-60` | Update sport restrictions | `POL-26` | `AGG-TrainingRestriction` | F21, F26. The strictest restriction per sport wins. Coach runs it forbids are marked "do not run"; the re-plan cancels them and plans a substitute (`HS-30`). | `EV-84` Sport paused, `EV-181` Sport restriction eased |
-| `CMD-61` | Start graded return | `POL-28` | `AGG-Injury` | F26. Stages come from the protocol table. The pre-injury volume is the 4-week average before the injury date. | `EV-85` Graded return started |
-| `CMD-62` | Start illness return | `POL-29` | `AGG-Illness` | F26 *(fixed)*. Only when there was fever or below-neck symptoms, and they are gone. | `EV-85` Graded return started |
-| `CMD-63` | Record gate test | Athlete | `AGG-Injury` | F26. Pain-free walk minutes, single-leg calf raises, hop contacts, each with pain. | `EV-182` Gate test recorded |
-| `CMD-64` | Evaluate injury stage | `POL-30` | `AGG-Injury` | F26. Pain rule and gate of the current stage. Each cause regresses once: a session once, a weekly peak once a week. Stage 1 can't regress any further. | `EV-87` Stage gate reached, `EV-89` Return stage regressed |
-| `CMD-65` | Record clinician clearance | Athlete, after seeing a clinician | `AGG-Injury` | F26. For one stage of one injury, with its date. | `EV-86` Clinician clearance recorded |
-| `CMD-66` | Advance injury stage | `POL-31` | `AGG-Injury` | F26. The gate is reached. A high-risk injury also needs a clearance for the next stage *(fixed)*. | `EV-88` Return stage advanced, `EV-92` Injury or illness resolved |
-| `CMD-67` | Advance illness stage | `POL-32` | `AGG-Illness` | F26 *(fixed)*. The stage's session was done, at least 1 day passed, and there are no symptoms. | `EV-87` Stage gate reached, `EV-88` Return stage advanced, `EV-92` Injury or illness resolved |
-| `CMD-68` | Estimate fitness loss | `POL-33` | `AGG-FitnessEstimate` | F41. A range, labelled as an estimate. No planning rule uses it. | `EV-90` Fitness loss estimated |
-| `CMD-69` | Propose goal change | `POL-34` | `AGG-FitnessEstimate` | F41. Only for an A goal. The athlete decides, with `CMD-02`. | `EV-91` Goal change proposed |
+| `CMD-51` | Record check-in | Athlete | `AGG-CheckIn` | F24, F26, QA6. Consent was given. Soreness, mood, pain from 0 to 10 per region, and red-flag symptoms. | `EV-48` Check-in recorded |
+| `CMD-52` | Apply offline check-in | iOS app, back online | `AGG-CheckIn` | F24, QA8. Keeps its local timestamp and date. The latest entry for a date wins. | `EV-153` Offline check-in applied, `EV-48` Check-in recorded |
+| `CMD-53` | Suggest injury report | `POL-26` | `AGG-CheckIn` | F26. Pain ≥ 4/10 in one region on 2 days, and no open injury there. Once per region until the pain is gone. | `EV-80` Injury report suggested |
+| `CMD-54` | Report injury | Athlete | `AGG-Injury` | F26, QA6. Region, type, date, severity, and whether a clinician diagnosed it. "Other" needs the affected sports. A pulley grade must come from a clinician. | `EV-81` Injury reported |
+| `CMD-55` | Correct or delete injury | Athlete | `AGG-Injury` | F26. A changed type restarts its protocol. A recorded clearance is kept only if the type and site are unchanged. | `EV-78` Injury corrected or deleted |
+| `CMD-56` | Report illness | Athlete | `AGG-Illness` | F26, QA6. Date, fever, and symptoms above or below the neck. | `EV-82` Illness reported |
+| `CMD-57` | Report symptoms gone | Athlete | `AGG-Illness` | F26. No fever and no below-neck symptoms any more. An illness that never had them is resolved at once. | `EV-182` Symptoms gone, `EV-92` Injury or illness resolved |
+| `CMD-58` | Report symptoms returned | Athlete | `AGG-Illness` | F26. During a graded return. One stage back, then 24 h symptom-free. | `EV-79` Symptoms returned, `EV-89` Return stage regressed |
+| `CMD-59` | Raise red flag | `POL-27` | `AGG-TrainingRestriction` | F26 *(fixed)*, `HS-33`. Any symptom in the red-flag table below. | `EV-83` Red flag raised |
+| `CMD-60` | Clear red flag | Athlete, after seeing a clinician | `AGG-TrainingRestriction` | F26 *(fixed)*. Needs the clearance date. The only way to end the pause. | `EV-86` Clinician clearance recorded |
+| `CMD-61` | Update sport restrictions | `POL-28` | `AGG-TrainingRestriction` | F21, F26. The strictest restriction per sport wins. Coach runs it forbids are marked "do not run"; the re-plan cancels them and plans a substitute (`HS-30`). | `EV-84` Sport paused, `EV-183` Sport restriction eased |
+| `CMD-62` | Start graded return | `POL-30` | `AGG-Injury` | F26. Stages come from the protocol table. The pre-injury volume is the 4-week average before the injury date. | `EV-85` Graded return started |
+| `CMD-63` | Start illness return | `POL-31` | `AGG-Illness` | F26 *(fixed)*. Only when there was fever or below-neck symptoms, and they are gone. | `EV-85` Graded return started |
+| `CMD-64` | Record gate test | Athlete | `AGG-Injury` | F26. Pain-free walk minutes, single-leg calf raises, hop contacts, each with pain. | `EV-184` Gate test recorded |
+| `CMD-65` | Evaluate injury stage | `POL-32` | `AGG-Injury` | F26. Pain rule and gate of the current stage. Each cause regresses once: a session once, a weekly peak once a week. Stage 1 can't regress any further. | `EV-87` Stage gate reached, `EV-89` Return stage regressed |
+| `CMD-66` | Record clinician clearance | Athlete, after seeing a clinician | `AGG-Injury` | F26. For one stage of one injury, with its date. | `EV-86` Clinician clearance recorded |
+| `CMD-67` | Advance injury stage | `POL-33` | `AGG-Injury` | F26. The gate is reached. A high-risk injury also needs a clearance for the next stage *(fixed)*. | `EV-88` Return stage advanced, `EV-92` Injury or illness resolved |
+| `CMD-68` | Advance illness stage | `POL-34` | `AGG-Illness` | F26 *(fixed)*. The stage's session was done, at least 1 day passed, and there are no symptoms. | `EV-87` Stage gate reached, `EV-88` Return stage advanced, `EV-92` Injury or illness resolved |
+| `CMD-69` | Estimate fitness loss | `POL-35` | `AGG-FitnessEstimate` | F41. A range, labelled as an estimate. No planning rule uses it. | `EV-90` Fitness loss estimated |
+| `CMD-70` | Propose goal change | `POL-36` | `AGG-FitnessEstimate` | F41. Only for an A goal. The athlete decides, with `CMD-02`. | `EV-91` Goal change proposed |
 
 ## Aggregates
 
@@ -61,10 +61,10 @@ CrossPeak doesn't diagnose. The athlete enters the injury type, and a clinician'
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Active: CMD-53 Report injury / EV-81
-  Active --> InReturn: CMD-61 Start graded return / EV-85
-  InReturn --> InReturn: CMD-66 Advance injury stage / EV-88 or CMD-64 Evaluate injury stage / EV-89
-  InReturn --> Resolved: CMD-66 Advance injury stage on the last stage / EV-92
+  [*] --> Active: CMD-54 Report injury / EV-81
+  Active --> InReturn: CMD-62 Start graded return / EV-85
+  InReturn --> InReturn: CMD-67 Advance injury stage / EV-88 or CMD-65 Evaluate injury stage / EV-89
+  InReturn --> Resolved: CMD-67 Advance injury stage on the last stage / EV-92
   Resolved --> [*]
 ```
 
@@ -72,11 +72,11 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Sick: CMD-55 Report illness / EV-82
-  Sick --> InReturn: CMD-62 Start illness return / EV-85
-  Sick --> Resolved: CMD-56 Report symptoms gone without fever or below-neck symptoms / EV-92
-  InReturn --> InReturn: CMD-67 Advance illness stage / EV-88 or CMD-57 Report symptoms returned / EV-89
-  InReturn --> Resolved: CMD-67 Advance illness stage on the last stage / EV-92
+  [*] --> Sick: CMD-56 Report illness / EV-82
+  Sick --> InReturn: CMD-63 Start illness return / EV-85
+  Sick --> Resolved: CMD-57 Report symptoms gone without fever or below-neck symptoms / EV-92
+  InReturn --> InReturn: CMD-68 Advance illness stage / EV-88 or CMD-58 Report symptoms returned / EV-89
+  InReturn --> Resolved: CMD-68 Advance illness stage on the last stage / EV-92
   Resolved --> [*]
 ```
 
@@ -144,12 +144,12 @@ A clean run follows the pain rule. Regressing in R2 goes back one ladder step, a
 | New bladder or bowel problems, or numbness in the saddle area | Emergency care | Every sport |
 | Chest pain after illness, palpitations or fainting | Urgent care | Every sport |
 
-The pause ends only with a recorded clearance (`CMD-59`).
+The pause ends only with a recorded clearance (`CMD-60`).
 
 ### Pain rule (F26)
 
 - A session is clean when pain stayed ≤ 3/10 and had settled by the next morning's check-in. 5/10 is selectable for tendon injuries only: Achilles and elbow.
-- Pain during a session is recorded with its RPE (`CMD-47`) or with a hand-logged activity (`CMD-41`). A session with no pain recorded isn't counted as clean.
+- Pain during a session is recorded with its RPE (`CMD-48`) or with a hand-logged activity (`CMD-42`). A session with no pain recorded isn't counted as clean.
 - Pain over the limit, or a weekly peak higher than the week before, regresses the athlete (`EV-89`), once for each session and once for each week.
 - With no check-in the next morning, the session isn't counted as clean, and it doesn't regress anything either.
 
@@ -166,26 +166,26 @@ The pause ends only with a recorded clearance (`CMD-59`).
 
 | ID | Policy | Trigger event | Command it issues |
 |---|---|---|---|
-| `POL-24` | When a check-in shows pain again, suggest a report | `EV-48` Check-in recorded | `CMD-52` Suggest injury report |
-| `POL-25` | When a red-flag symptom is reported, raise a red flag | `EV-48` Check-in recorded, `EV-81` Injury reported | `CMD-58` Raise red flag |
-| `POL-26` | When health status changes, update sport restrictions | `EV-78` Injury corrected or deleted, `EV-81` Injury reported, `EV-82` Illness reported, `EV-83` Red flag raised, `EV-85` Graded return started, `EV-86` Clinician clearance recorded, `EV-88` Return stage advanced, `EV-89` Return stage regressed, `EV-92` Injury or illness resolved | `CMD-60` Update sport restrictions |
-| `POL-27` | When restrictions change, re-plan from today | `EV-84` Sport paused, `EV-181` Sport restriction eased | `CMD-12` Re-plan |
-| `POL-28` | When an injury is reported, start its protocol | `EV-81` Injury reported, `EV-78` Injury corrected or deleted | `CMD-61` Start graded return |
-| `POL-29` | When symptoms are gone, start the illness return | `EV-180` Symptoms gone | `CMD-62` Start illness return |
-| `POL-30` | When there is new evidence, evaluate the stage | `EV-48` Check-in recorded, `EV-60` Session completed, `EV-61` Session RPE recorded, `EV-175` Activity logged by hand, `EV-182` Gate test recorded | `CMD-64` Evaluate injury stage |
-| `POL-31` | When the gate is reached and cleared, advance the stage | `EV-87` Stage gate reached, `EV-86` Clinician clearance recorded | `CMD-66` Advance injury stage |
-| `POL-32` | When a return session went well, advance the illness stage | `EV-60` Session completed, `EV-48` Check-in recorded | `CMD-67` Advance illness stage |
-| `POL-33` | When training is limited, estimate fitness loss daily | `EV-81` Injury reported, `EV-82` Illness reported, `EV-183` Local day started | `CMD-68` Estimate fitness loss |
-| `POL-34` | When an A goal looks unrealistic, propose a change | `EV-90` Fitness loss estimated | `CMD-69` Propose goal change |
+| `POL-26` | When a check-in shows pain again, suggest a report | `EV-48` Check-in recorded | `CMD-53` Suggest injury report |
+| `POL-27` | When a red-flag symptom is reported, raise a red flag | `EV-48` Check-in recorded, `EV-81` Injury reported | `CMD-59` Raise red flag |
+| `POL-28` | When health status changes, update sport restrictions | `EV-78` Injury corrected or deleted, `EV-81` Injury reported, `EV-82` Illness reported, `EV-83` Red flag raised, `EV-85` Graded return started, `EV-86` Clinician clearance recorded, `EV-88` Return stage advanced, `EV-89` Return stage regressed, `EV-92` Injury or illness resolved | `CMD-61` Update sport restrictions |
+| `POL-29` | When restrictions change, re-plan from today | `EV-84` Sport paused, `EV-183` Sport restriction eased | `CMD-12` Re-plan |
+| `POL-30` | When an injury is reported, start its protocol | `EV-81` Injury reported, `EV-78` Injury corrected or deleted | `CMD-62` Start graded return |
+| `POL-31` | When symptoms are gone, start the illness return | `EV-182` Symptoms gone | `CMD-63` Start illness return |
+| `POL-32` | When there is new evidence, evaluate the stage | `EV-48` Check-in recorded, `EV-60` Session completed, `EV-61` Session RPE recorded, `EV-177` Activity logged by hand, `EV-184` Gate test recorded | `CMD-65` Evaluate injury stage |
+| `POL-33` | When the gate is reached and cleared, advance the stage | `EV-87` Stage gate reached, `EV-86` Clinician clearance recorded | `CMD-67` Advance injury stage |
+| `POL-34` | When a return session went well, advance the illness stage | `EV-60` Session completed, `EV-48` Check-in recorded | `CMD-68` Advance illness stage |
+| `POL-35` | When training is limited, estimate fitness loss daily | `EV-81` Injury reported, `EV-82` Illness reported, `EV-185` Local day started | `CMD-69` Estimate fitness loss |
+| `POL-36` | When an A goal looks unrealistic, propose a change | `EV-90` Fitness loss estimated | `CMD-70` Propose goal change |
 
 ## Read models
 
 | ID | Read model | Built from | Used by |
 |---|---|---|---|
-| `RM-15` | Pain history: per region, day and session, weekly peaks | `EV-48`, `EV-61`, `EV-175`, `EV-182` | `POL-24`, `POL-30` |
-| `RM-16` | Health status: open injuries and illnesses, stage, next gate, what is allowed and blocked | `EV-81`, `EV-82`, `EV-83`, `EV-84`, `EV-85`, `EV-87`, `EV-88`, `EV-89`, `EV-92` | Athlete, before `CMD-63` Record gate test |
-| `RM-17` | Pre-injury volume: the 4-week average before the injury date | `EV-07`, `EV-62` | `POL-28`, `POL-30` |
-| `RM-18` | Fitness-loss estimate: the range, with the goal it puts at risk | `EV-90`, `EV-91` | Athlete, before `CMD-02` Change goal; `POL-34` |
+| `RM-16` | Pain history: per region, day and session, weekly peaks | `EV-48`, `EV-61`, `EV-177`, `EV-184` | `POL-26`, `POL-32` |
+| `RM-17` | Health status: open injuries and illnesses, stage, next gate, what is allowed and blocked | `EV-81`, `EV-82`, `EV-83`, `EV-84`, `EV-85`, `EV-87`, `EV-88`, `EV-89`, `EV-92` | Athlete, before `CMD-64` Record gate test |
+| `RM-18` | Pre-injury volume: the 4-week average before the injury date | `EV-07`, `EV-62` | `POL-30`, `POL-32` |
+| `RM-19` | Fitness-loss estimate: the range, with the goal it puts at risk | `EV-90`, `EV-91` | Athlete, before `CMD-02` Change goal; `POL-36` |
 
 ## External systems
 
@@ -212,58 +212,58 @@ The fitness-loss model (F41) is chosen at stage 5 (PA-533).
 
 | ID | Event | Triggered by | Upstream IDs |
 |---|---|---|---|
-| `EV-180` | Symptoms gone | Athlete | F26 |
-| `EV-181` | Sport restriction eased | `POL-26` | F26 |
-| `EV-182` | Gate test recorded | Athlete | F26 |
-| `EV-183` | Local day started | Clock: 00:00 local | F29, F39, F41 |
+| `EV-182` | Symptoms gone | Athlete | F26 |
+| `EV-183` | Sport restriction eased | `POL-28` | F26 |
+| `EV-184` | Gate test recorded | Athlete | F26 |
+| `EV-185` | Local day started | Clock: 00:00 local | F29, F39, F41 |
 
 ## ID table
 
 | ID | Name | Upstream IDs |
 |---|---|---|
-| `CMD-50` | Record check-in | F24, F26, QA6, `EV-48` |
-| `CMD-51` | Apply offline check-in | F24, QA8, `EV-153`, `EV-48` |
-| `CMD-52` | Suggest injury report | F26, `EV-80` |
-| `CMD-53` | Report injury | F26, QA6, `EV-81` |
-| `CMD-54` | Correct or delete injury | F26, `EV-78` |
-| `CMD-55` | Report illness | F26, QA6, `EV-82` |
-| `CMD-56` | Report symptoms gone | F26, `EV-180`, `EV-92` |
-| `CMD-57` | Report symptoms returned | F26, `EV-79`, `EV-89` |
-| `CMD-58` | Raise red flag | F26, `EV-83` |
-| `CMD-59` | Clear red flag | F26, `EV-86` |
-| `CMD-60` | Update sport restrictions | F21, F26, `EV-84`, `EV-181` |
-| `CMD-61` | Start graded return | F26, `EV-85` |
-| `CMD-62` | Start illness return | F26, `EV-85` |
-| `CMD-63` | Record gate test | F26, `EV-182` |
-| `CMD-64` | Evaluate injury stage | F26, `EV-87`, `EV-89` |
-| `CMD-65` | Record clinician clearance | F26, `EV-86` |
-| `CMD-66` | Advance injury stage | F26, `EV-88`, `EV-92` |
-| `CMD-67` | Advance illness stage | F26, `EV-87`, `EV-88`, `EV-92` |
-| `CMD-68` | Estimate fitness loss | F41, `EV-90` |
-| `CMD-69` | Propose goal change | F41, `EV-91` |
-| `POL-24` | When a check-in shows pain again, suggest a report | `EV-48` → `CMD-52` |
-| `POL-25` | When a red-flag symptom is reported, raise a red flag | `EV-48`, `EV-81` → `CMD-58` |
-| `POL-26` | When health status changes, update sport restrictions | `EV-78`, `EV-81`, `EV-82`, `EV-83`, `EV-85`, `EV-86`, `EV-88`, `EV-89`, `EV-92` → `CMD-60` |
-| `POL-27` | When restrictions change, re-plan from today | `EV-84`, `EV-181` → `CMD-12` |
-| `POL-28` | When an injury is reported, start its protocol | `EV-81`, `EV-78` → `CMD-61` |
-| `POL-29` | When symptoms are gone, start the illness return | `EV-180` → `CMD-62` |
-| `POL-30` | When there is new evidence, evaluate the stage | `EV-48`, `EV-60`, `EV-61`, `EV-175`, `EV-182` → `CMD-64` |
-| `POL-31` | When the gate is reached and cleared, advance the stage | `EV-87`, `EV-86` → `CMD-66` |
-| `POL-32` | When a return session went well, advance the illness stage | `EV-60`, `EV-48` → `CMD-67` |
-| `POL-33` | When training is limited, estimate fitness loss daily | `EV-81`, `EV-82`, `EV-183` → `CMD-68` |
-| `POL-34` | When an A goal looks unrealistic, propose a change | `EV-90` → `CMD-69` |
-| `RM-15` | Pain history | `EV-48`, `EV-61`, `EV-175`, `EV-182` |
-| `RM-16` | Health status | `EV-81`, `EV-82`, `EV-83`, `EV-84`, `EV-85`, `EV-87`, `EV-88`, `EV-89`, `EV-92` |
-| `RM-17` | Pre-injury volume | `EV-07`, `EV-62` |
-| `RM-18` | Fitness-loss estimate | `EV-90`, `EV-91` |
-| `AGG-CheckIn` | Check in | `CMD-50`, `CMD-51`, `CMD-52` |
-| `AGG-Injury` | Injury | `CMD-53`, `CMD-54`, `CMD-61`, `CMD-63`, `CMD-64`, `CMD-65`, `CMD-66` |
-| `AGG-Illness` | Illness | `CMD-55`, `CMD-56`, `CMD-57`, `CMD-62`, `CMD-67` |
-| `AGG-TrainingRestriction` | Training restriction | `CMD-58`, `CMD-59`, `CMD-60` |
-| `AGG-FitnessEstimate` | Fitness estimate | `CMD-68`, `CMD-69` |
-| `EV-180` | Symptoms gone | F26 |
-| `EV-181` | Sport restriction eased | F26 |
-| `EV-182` | Gate test recorded | F26 |
-| `EV-183` | Local day started | F29, F39, F41 |
+| `CMD-51` | Record check-in | F24, F26, QA6, `EV-48` |
+| `CMD-52` | Apply offline check-in | F24, QA8, `EV-153`, `EV-48` |
+| `CMD-53` | Suggest injury report | F26, `EV-80` |
+| `CMD-54` | Report injury | F26, QA6, `EV-81` |
+| `CMD-55` | Correct or delete injury | F26, `EV-78` |
+| `CMD-56` | Report illness | F26, QA6, `EV-82` |
+| `CMD-57` | Report symptoms gone | F26, `EV-182`, `EV-92` |
+| `CMD-58` | Report symptoms returned | F26, `EV-79`, `EV-89` |
+| `CMD-59` | Raise red flag | F26, `EV-83` |
+| `CMD-60` | Clear red flag | F26, `EV-86` |
+| `CMD-61` | Update sport restrictions | F21, F26, `EV-84`, `EV-183` |
+| `CMD-62` | Start graded return | F26, `EV-85` |
+| `CMD-63` | Start illness return | F26, `EV-85` |
+| `CMD-64` | Record gate test | F26, `EV-184` |
+| `CMD-65` | Evaluate injury stage | F26, `EV-87`, `EV-89` |
+| `CMD-66` | Record clinician clearance | F26, `EV-86` |
+| `CMD-67` | Advance injury stage | F26, `EV-88`, `EV-92` |
+| `CMD-68` | Advance illness stage | F26, `EV-87`, `EV-88`, `EV-92` |
+| `CMD-69` | Estimate fitness loss | F41, `EV-90` |
+| `CMD-70` | Propose goal change | F41, `EV-91` |
+| `POL-26` | When a check-in shows pain again, suggest a report | `EV-48` → `CMD-53` |
+| `POL-27` | When a red-flag symptom is reported, raise a red flag | `EV-48`, `EV-81` → `CMD-59` |
+| `POL-28` | When health status changes, update sport restrictions | `EV-78`, `EV-81`, `EV-82`, `EV-83`, `EV-85`, `EV-86`, `EV-88`, `EV-89`, `EV-92` → `CMD-61` |
+| `POL-29` | When restrictions change, re-plan from today | `EV-84`, `EV-183` → `CMD-12` |
+| `POL-30` | When an injury is reported, start its protocol | `EV-81`, `EV-78` → `CMD-62` |
+| `POL-31` | When symptoms are gone, start the illness return | `EV-182` → `CMD-63` |
+| `POL-32` | When there is new evidence, evaluate the stage | `EV-48`, `EV-60`, `EV-61`, `EV-177`, `EV-184` → `CMD-65` |
+| `POL-33` | When the gate is reached and cleared, advance the stage | `EV-87`, `EV-86` → `CMD-67` |
+| `POL-34` | When a return session went well, advance the illness stage | `EV-60`, `EV-48` → `CMD-68` |
+| `POL-35` | When training is limited, estimate fitness loss daily | `EV-81`, `EV-82`, `EV-185` → `CMD-69` |
+| `POL-36` | When an A goal looks unrealistic, propose a change | `EV-90` → `CMD-70` |
+| `RM-16` | Pain history | `EV-48`, `EV-61`, `EV-177`, `EV-184` |
+| `RM-17` | Health status | `EV-81`, `EV-82`, `EV-83`, `EV-84`, `EV-85`, `EV-87`, `EV-88`, `EV-89`, `EV-92` |
+| `RM-18` | Pre-injury volume | `EV-07`, `EV-62` |
+| `RM-19` | Fitness-loss estimate | `EV-90`, `EV-91` |
+| `AGG-CheckIn` | Check in | `CMD-51`, `CMD-52`, `CMD-53` |
+| `AGG-Injury` | Injury | `CMD-54`, `CMD-55`, `CMD-62`, `CMD-64`, `CMD-65`, `CMD-66`, `CMD-67` |
+| `AGG-Illness` | Illness | `CMD-56`, `CMD-57`, `CMD-58`, `CMD-63`, `CMD-68` |
+| `AGG-TrainingRestriction` | Training restriction | `CMD-59`, `CMD-60`, `CMD-61` |
+| `AGG-FitnessEstimate` | Fitness estimate | `CMD-69`, `CMD-70` |
+| `EV-182` | Symptoms gone | F26 |
+| `EV-183` | Sport restriction eased | F26 |
+| `EV-184` | Gate test recorded | F26 |
+| `EV-185` | Local day started | F29, F39, F41 |
 | `HS-28` | Does a walk/run step take 6 clean runs, or 6 clean repetitions as in the source? (resolved) | F26 |
 | `HS-33` | Are the fixed red flags and high-risk bone sites complete? (resolved) | F26 |

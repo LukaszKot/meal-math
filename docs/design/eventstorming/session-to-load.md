@@ -14,38 +14,38 @@ This process turns what the watch recorded into completed sessions, load and fat
 
 ## Flow
 
-1. The athlete connects Garmin (`CMD-35`). `POL-15` imports the last 90 days.
-2. Every 3 hours, and at 07:00, `POL-16` imports overnight data and activities.
-3. `POL-19` matches each new activity to a planned session (`CMD-43`). A match completes the session (`POL-20`). Without a match, the activity is recorded as unplanned.
-4. The athlete adds the RPE, and the pain while an injury is open (`CMD-47`). `POL-22` calculates the load, and `POL-23` updates the fatigue map.
-5. Without a Garmin activity, the athlete logs the session by hand (`CMD-41`). From there it follows the same path.
+1. The athlete connects Garmin (`CMD-36`). `POL-17` imports the last 90 days.
+2. Every 3 hours, and at 07:00, `POL-18` imports overnight data and activities.
+3. `POL-21` matches each new activity to a planned session (`CMD-44`). A match completes the session (`POL-22`). Without a match, the activity is recorded as unplanned.
+4. The athlete adds the RPE, and the pain while an injury is open (`CMD-48`). `POL-24` calculates the load, and `POL-25` updates the fatigue map.
+5. Without a Garmin activity, the athlete logs the session by hand (`CMD-42`). From there it follows the same path.
 
 ## Commands
 
 | ID | Command | Actor / trigger | Aggregate | Preconditions and invariants | Events |
 |---|---|---|---|---|---|
-| `CMD-35` | Connect Garmin | Athlete | `AGG-GarminConnection` | F16, F32, QA6. Health-data consent was given. The key works in a test call. Also used to replace a rejected key: the connection then stays `Failed` until an import run succeeds. | `EV-06` Garmin connected |
-| `CMD-36` | Disconnect Garmin | Athlete | `AGG-GarminConnection` | F32. The stored key is deleted. Imported data stays. | `EV-149` Garmin disconnected |
-| `CMD-37` | Backfill Garmin history | `POL-15` | `AGG-GarminConnection` | F32. 90 days *(default)*, once per tenant. A backfilled activity is never matched and asks for no RPE. | `EV-07` Garmin history backfilled |
-| `CMD-38` | Import overnight data | `POL-16` | `AGG-OvernightData` | F24, F32. Belongs to the date the sleep ended. Upserted by date. | `EV-44` Overnight data imported |
-| `CMD-39` | Import activities | `POL-16` | `AGG-Activity` | F32. Pulls a 7-day overlap and upserts by Garmin ID. An activity missing from a later pull is marked removed. | `EV-57` Activity imported, `EV-65` Activity removed |
-| `CMD-40` | Close import run | `POL-17` | `AGG-GarminConnection` | F32, QA4. A rejected key fails at once. Other errors fail at the second run in a row. A successful run resets the count. | `EV-148` Garmin sync failed, `EV-174` Garmin sync restored |
-| `CMD-41` | Log activity by hand | Athlete, or `POL-55` | `AGG-Activity` | F32, `HS-27`. Sport, start, duration, RPE and pain. Can name the planned session it completes. If that session already has an activity, no second one is made. | `EV-175` Activity logged by hand |
-| `CMD-42` | Merge manual activity | `POL-18`, `POL-56` | `AGG-Activity` | F28, F32, `HS-27`. Same date, compatible sport and overlapping time, or attached by the athlete. Garmin's measurements win; the RPE and match stay. | `EV-176` Manual activity merged |
-| `CMD-43` | Match activity | `POL-19` | `AGG-Activity` | F32. Same local date, compatible sport (table below), closest planned start. One activity per session. | `EV-58` Activity matched, `EV-59` Unplanned activity recorded |
-| `CMD-44` | Change match by hand | Athlete | `AGG-Activity` | F32. Re-match to any session on the same date, or un-match. The table doesn't limit the athlete. | `EV-64` Match changed by hand |
-| `CMD-45` | Complete session | `POL-20` | `AGG-TrainingPlan` | F35. From `Planned`, `Missed` or `Skipped`. | `EV-60` Session completed |
-| `CMD-46` | Undo session completion | `POL-21` | `AGG-TrainingPlan` | F32, F35. The session goes back to `Planned`, or to `Missed` when its match deadline has passed. | `EV-177` Session completion undone |
-| `CMD-47` | Record session RPE | Athlete | `AGG-Activity` | F25, F26, QA6. CR-10, 0 to 10. While an injury is open, also the highest pain during the session per injured region. Can be corrected. | `EV-61` Session RPE recorded |
-| `CMD-48` | Record session load | `POL-22` | `AGG-Activity` | F25. RPE × minutes, plus the HR load when Garmin has one. Without RPE, the HR load only, flagged "no RPE". | `EV-62` Session load recorded |
-| `CMD-49` | Update fatigue map | `POL-23` | `AGG-FatigueMap` | F25. Recalculated from the activities, never edited. | `EV-63` Fatigue map updated |
+| `CMD-36` | Connect Garmin | Athlete | `AGG-GarminConnection` | F16, F32, QA6. Health-data consent was given. The key works in a test call. Also used to replace a rejected key: the connection then stays `Failed` until an import run succeeds. | `EV-06` Garmin connected |
+| `CMD-37` | Disconnect Garmin | Athlete | `AGG-GarminConnection` | F32. The stored key is deleted. Imported data stays. | `EV-149` Garmin disconnected |
+| `CMD-38` | Backfill Garmin history | `POL-17` | `AGG-GarminConnection` | F32. 90 days *(default)*, once per tenant. A backfilled activity is never matched and asks for no RPE. | `EV-07` Garmin history backfilled |
+| `CMD-39` | Import overnight data | `POL-18` | `AGG-OvernightData` | F24, F32. Belongs to the date the sleep ended. Upserted by date. | `EV-44` Overnight data imported |
+| `CMD-40` | Import activities | `POL-18` | `AGG-Activity` | F32. Pulls a 7-day overlap and upserts by Garmin ID. An activity missing from a later pull is marked removed. | `EV-57` Activity imported, `EV-65` Activity removed |
+| `CMD-41` | Close import run | `POL-19` | `AGG-GarminConnection` | F32, QA4. A rejected key fails at once. Other errors fail at the second run in a row. A successful run resets the count. | `EV-148` Garmin sync failed, `EV-176` Garmin sync restored |
+| `CMD-42` | Log activity by hand | Athlete, or `POL-57` | `AGG-Activity` | F32, `HS-27`. Sport, start, duration, RPE and pain. Can name the planned session it completes. If that session already has an activity, no second one is made. | `EV-177` Activity logged by hand |
+| `CMD-43` | Merge manual activity | `POL-20`, `POL-58` | `AGG-Activity` | F28, F32, `HS-27`. Same date, compatible sport and overlapping time, or attached by the athlete. Garmin's measurements win; the RPE and match stay. | `EV-178` Manual activity merged |
+| `CMD-44` | Match activity | `POL-21` | `AGG-Activity` | F32. Same local date, compatible sport (table below), closest planned start. One activity per session. | `EV-58` Activity matched, `EV-59` Unplanned activity recorded |
+| `CMD-45` | Change match by hand | Athlete | `AGG-Activity` | F32. Re-match to any session on the same date, or un-match. The table doesn't limit the athlete. | `EV-64` Match changed by hand |
+| `CMD-46` | Complete session | `POL-22` | `AGG-TrainingPlan` | F35. From `Planned`, `Missed` or `Skipped`. | `EV-60` Session completed |
+| `CMD-47` | Undo session completion | `POL-23` | `AGG-TrainingPlan` | F32, F35. The session goes back to `Planned`, or to `Missed` when its match deadline has passed. | `EV-179` Session completion undone |
+| `CMD-48` | Record session RPE | Athlete | `AGG-Activity` | F25, F26, QA6. CR-10, 0 to 10. While an injury is open, also the highest pain during the session per injured region. Can be corrected. | `EV-61` Session RPE recorded |
+| `CMD-49` | Record session load | `POL-24` | `AGG-Activity` | F25. RPE × minutes, plus the HR load when Garmin has one. Without RPE, the HR load only, flagged "no RPE". | `EV-62` Session load recorded |
+| `CMD-50` | Update fatigue map | `POL-25` | `AGG-FatigueMap` | F25. Recalculated from the activities, never edited. | `EV-63` Fatigue map updated |
 
 ## Aggregates
 
 | Aggregate | Holds | Invariants |
 |---|---|---|
 | `AGG-GarminConnection` | Status, reference to the stored key, last run, failed runs in a row | One per tenant. No connection without consent. The key itself is never stored in the aggregate or logged. |
-| `AGG-OvernightData` | One per local date: HRV, resting HR, sleep, Body Battery, stress | One record per date. Past dates are never re-dated by travel. |
+| `AGG-OvernightData` | One per local date: HRV, resting HR, sleep (duration, score, stages, time asleep and awake), Body Battery, stress | One record per date. Past dates are never re-dated by travel. |
 | `AGG-Activity` | Source (Garmin or manual), Garmin ID, sport, start, duration, distance, ascent, descent, HR, FIT file, match, RPE, pain, load | One activity per Garmin ID. At most one matched session, and at most one activity per session. A removed activity has no match and no load. |
 | `AGG-FatigueMap` | One per athlete: a score from 0 to 100 per region (legs, posterior chain, fingers and forearms, upper body) | Scores decay with a 48 h half-life *(default)* and count as fatigued at ≥ 60 *(default)*. The same activities always give the same map. |
 
@@ -57,20 +57,20 @@ Defined in another file: `AGG-TrainingPlan` ([plan-generation](plan-generation.m
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Connected: CMD-35 Connect Garmin / EV-06
-  Connected --> Failed: CMD-40 Close import run / EV-148
-  Failed --> Failed: CMD-35 Connect Garmin with a new key / EV-06
-  Failed --> Connected: CMD-40 Close import run / EV-174
-  Connected --> Disconnected: CMD-36 Disconnect Garmin / EV-149
-  Failed --> Disconnected: CMD-36 Disconnect Garmin / EV-149
-  Disconnected --> Connected: CMD-35 Connect Garmin / EV-06
+  [*] --> Connected: CMD-36 Connect Garmin / EV-06
+  Connected --> Failed: CMD-41 Close import run / EV-148
+  Failed --> Failed: CMD-36 Connect Garmin with a new key / EV-06
+  Failed --> Connected: CMD-41 Close import run / EV-176
+  Connected --> Disconnected: CMD-37 Disconnect Garmin / EV-149
+  Failed --> Disconnected: CMD-37 Disconnect Garmin / EV-149
+  Disconnected --> Connected: CMD-36 Connect Garmin / EV-06
 ```
 
 While the connection is `Failed`, no session turns `Missed` (`HS-27`). A new key starts an import at once. Only when that run succeeds is the connection restored, so `POL-04` catches up after the overlap was imported.
 
 ## Sport compatibility table (F32)
 
-Used by `CMD-43`. The planned sport is the session's current one, so a swapped or substituted session matches its new sport.
+Used by `CMD-44`. The planned sport is the session's current one, so a swapped or substituted session matches its new sport.
 
 | Planned session | Accepted activity |
 |---|---|
@@ -94,34 +94,34 @@ Used by `CMD-43`. The planned sport is the session's current one, so a swapped o
 
 | ID | Policy | Trigger event | Command it issues |
 |---|---|---|---|
-| `POL-15` | When Garmin is connected, backfill 90 days | `EV-06` Garmin connected | `CMD-37` Backfill Garmin history |
-| `POL-16` | When an import is due or the key is new, import from Garmin | `EV-178` Garmin import due, `EV-06` Garmin connected | `CMD-38` Import overnight data, `CMD-39` Import activities |
-| `POL-17` | When an import run ends, record its result | `EV-179` Garmin import run ended | `CMD-40` Close import run |
-| `POL-18` | When an activity is imported, merge the manual one it duplicates | `EV-57` Activity imported | `CMD-42` Merge manual activity |
-| `POL-19` | When an activity is new and has no match, match it | `EV-57` Activity imported, `EV-175` Activity logged by hand | `CMD-43` Match activity |
-| `POL-20` | When an activity is matched, complete the session | `EV-58` Activity matched, `EV-64` Match changed by hand | `CMD-45` Complete session |
-| `POL-21` | When a match is gone, undo the completion | `EV-64` Match changed by hand, `EV-65` Activity removed | `CMD-46` Undo session completion |
-| `POL-22` | When an activity or its RPE changes, record the load | `EV-59` Unplanned activity recorded, `EV-60` Session completed, `EV-61` Session RPE recorded, `EV-176` Manual activity merged | `CMD-48` Record session load |
-| `POL-23` | When load changes, update the fatigue map | `EV-62` Session load recorded, `EV-65` Activity removed | `CMD-49` Update fatigue map |
+| `POL-17` | When Garmin is connected, backfill 90 days | `EV-06` Garmin connected | `CMD-38` Backfill Garmin history |
+| `POL-18` | When an import is due or the key is new, import from Garmin | `EV-180` Garmin import due, `EV-06` Garmin connected | `CMD-39` Import overnight data, `CMD-40` Import activities |
+| `POL-19` | When an import run ends, record its result | `EV-181` Garmin import run ended | `CMD-41` Close import run |
+| `POL-20` | When an activity is imported, merge the manual one it duplicates | `EV-57` Activity imported | `CMD-43` Merge manual activity |
+| `POL-21` | When an activity is new and has no match, match it | `EV-57` Activity imported, `EV-177` Activity logged by hand | `CMD-44` Match activity |
+| `POL-22` | When an activity is matched, complete the session | `EV-58` Activity matched, `EV-64` Match changed by hand | `CMD-46` Complete session |
+| `POL-23` | When a match is gone, undo the completion | `EV-64` Match changed by hand, `EV-65` Activity removed | `CMD-47` Undo session completion |
+| `POL-24` | When an activity or its RPE changes, record the load | `EV-59` Unplanned activity recorded, `EV-60` Session completed, `EV-61` Session RPE recorded, `EV-178` Manual activity merged | `CMD-49` Record session load |
+| `POL-25` | When load changes, update the fatigue map | `EV-62` Session load recorded, `EV-65` Activity removed | `CMD-50` Update fatigue map |
 
-On a first connection, the backfill runs before the import. `POL-18` runs before `POL-19`. A merged activity keeps the match of the manual entry.
+On a first connection, the backfill runs before the import. `POL-20` runs before `POL-21`. A merged activity keeps the match of the manual entry.
 
 ## Read models
 
 | ID | Read model | Built from | Used by |
 |---|---|---|---|
-| `RM-11` | Open sessions: the day's sport, planned start and state | `EV-25`, `EV-36`, `EV-51`, `EV-60`, `EV-74`, `EV-75` | `POL-19`, Athlete before `CMD-44` Change match by hand |
-| `RM-12` | RPE queue: activities waiting for an RPE | `EV-57`, `EV-61` | Athlete, before `CMD-47` Record session RPE |
-| `RM-13` | Load and fatigue: weekly load and change, monotony, strain, load per sport, easy/hard split, region scores | `EV-62`, `EV-63` | Athlete, after `CMD-47` Record session RPE |
-| `RM-14` | Connection status: last run and what is missing | `EV-06`, `EV-148`, `EV-149`, `EV-174` | Athlete, before `CMD-35` Connect Garmin |
+| `RM-12` | Open sessions: the day's sport, planned start and state | `EV-25`, `EV-36`, `EV-51`, `EV-60`, `EV-74`, `EV-75` | `POL-21`, Athlete before `CMD-45` Change match by hand |
+| `RM-13` | RPE queue: activities waiting for an RPE | `EV-57`, `EV-61` | Athlete, before `CMD-48` Record session RPE |
+| `RM-14` | Load and fatigue: weekly load and change, monotony, strain, load per sport, easy/hard split, region scores | `EV-62`, `EV-63` | Athlete, after `CMD-48` Record session RPE |
+| `RM-15` | Connection status: last run and what is missing | `EV-06`, `EV-148`, `EV-149`, `EV-176` | Athlete, before `CMD-36` Connect Garmin |
 
-`RM-13` shows no acute:chronic ratio as an injury signal (F25).
+`RM-14` shows no acute:chronic ratio as an injury signal (F25).
 
 ## External systems
 
 | System | Called by | For |
 |---|---|---|
-| Garmin Personal API | `CMD-35` Connect Garmin, `CMD-38` Import overnight data, `CMD-39` Import activities | Read-only import, including profile values. If a call fails, the run is retried at the next slot. What the API exposes is `HS-05` (PA-541). |
+| Garmin Personal API | `CMD-36` Connect Garmin, `CMD-39` Import overnight data, `CMD-40` Import activities | Read-only import, including profile values. If a call fails, the run is retried at the next slot. What the API exposes is `HS-05` (PA-541). |
 
 ## Hotspots
 
@@ -135,53 +135,53 @@ The fatigue coefficients per sport and region (F25) have no evidence base in the
 
 | ID | Event | Triggered by | Upstream IDs |
 |---|---|---|---|
-| `EV-174` | Garmin sync restored | `POL-17` | F32, QA4 |
-| `EV-175` | Activity logged by hand | Athlete | F32 |
-| `EV-176` | Manual activity merged | `POL-18` | F28, F32 |
-| `EV-177` | Session completion undone | `POL-21` | F32, F35 |
-| `EV-178` | Garmin import due | Clock: every 3 hours, and at 07:00 | F32, QA3 |
-| `EV-179` | Garmin import run ended | External: the import job, with success or an error | F32, QA4 |
+| `EV-176` | Garmin sync restored | `POL-19` | F32, QA4 |
+| `EV-177` | Activity logged by hand | Athlete | F32 |
+| `EV-178` | Manual activity merged | `POL-20` | F28, F32 |
+| `EV-179` | Session completion undone | `POL-23` | F32, F35 |
+| `EV-180` | Garmin import due | Clock: every 3 hours, and at 07:00 | F32, QA3 |
+| `EV-181` | Garmin import run ended | External: the import job, with success or an error | F32, QA4 |
 
 ## ID table
 
 | ID | Name | Upstream IDs |
 |---|---|---|
-| `CMD-35` | Connect Garmin | F16, F32, QA6, `EV-06` |
-| `CMD-36` | Disconnect Garmin | F32, `EV-149` |
-| `CMD-37` | Backfill Garmin history | F32, `EV-07` |
-| `CMD-38` | Import overnight data | F24, F32, `EV-44` |
-| `CMD-39` | Import activities | F32, `EV-57`, `EV-65` |
-| `CMD-40` | Close import run | F32, QA4, `EV-148`, `EV-174` |
-| `CMD-41` | Log activity by hand | F32, `EV-175` |
-| `CMD-42` | Merge manual activity | F28, F32, `EV-176` |
-| `CMD-43` | Match activity | F32, `EV-58`, `EV-59` |
-| `CMD-44` | Change match by hand | F32, `EV-64` |
-| `CMD-45` | Complete session | F35, `EV-60` |
-| `CMD-46` | Undo session completion | F32, F35, `EV-177` |
-| `CMD-47` | Record session RPE | F25, F26, QA6, `EV-61` |
-| `CMD-48` | Record session load | F25, `EV-62` |
-| `CMD-49` | Update fatigue map | F25, `EV-63` |
-| `POL-15` | When Garmin is connected, backfill 90 days | `EV-06` → `CMD-37` |
-| `POL-16` | When an import is due or the key is new, import from Garmin | `EV-178`, `EV-06` → `CMD-38`, `CMD-39` |
-| `POL-17` | When an import run ends, record its result | `EV-179` → `CMD-40` |
-| `POL-18` | When an activity is imported, merge the manual one it duplicates | `EV-57` → `CMD-42` |
-| `POL-19` | When an activity is new and has no match, match it | `EV-57`, `EV-175` → `CMD-43` |
-| `POL-20` | When an activity is matched, complete the session | `EV-58`, `EV-64` → `CMD-45` |
-| `POL-21` | When a match is gone, undo the completion | `EV-64`, `EV-65` → `CMD-46` |
-| `POL-22` | When an activity or its RPE changes, record the load | `EV-59`, `EV-60`, `EV-61`, `EV-176` → `CMD-48` |
-| `POL-23` | When load changes, update the fatigue map | `EV-62`, `EV-65` → `CMD-49` |
-| `RM-11` | Open sessions | `EV-25`, `EV-36`, `EV-51`, `EV-60`, `EV-74`, `EV-75` |
-| `RM-12` | RPE queue | `EV-57`, `EV-61` |
-| `RM-13` | Load and fatigue | `EV-62`, `EV-63` |
-| `RM-14` | Connection status | `EV-06`, `EV-148`, `EV-149`, `EV-174` |
-| `AGG-GarminConnection` | Garmin connection | `CMD-35`, `CMD-36`, `CMD-37`, `CMD-40` |
-| `AGG-OvernightData` | Overnight data | `CMD-38` |
-| `AGG-Activity` | Activity | `CMD-39`, `CMD-41`, `CMD-42`, `CMD-43`, `CMD-44`, `CMD-47`, `CMD-48` |
-| `AGG-FatigueMap` | Fatigue map | `CMD-49` |
-| `EV-174` | Garmin sync restored | F32, QA4 |
-| `EV-175` | Activity logged by hand | F32 |
-| `EV-176` | Manual activity merged | F28, F32 |
-| `EV-177` | Session completion undone | F32, F35 |
-| `EV-178` | Garmin import due | F32, QA3 |
-| `EV-179` | Garmin import run ended | F32, QA4 |
+| `CMD-36` | Connect Garmin | F16, F32, QA6, `EV-06` |
+| `CMD-37` | Disconnect Garmin | F32, `EV-149` |
+| `CMD-38` | Backfill Garmin history | F32, `EV-07` |
+| `CMD-39` | Import overnight data | F24, F32, `EV-44` |
+| `CMD-40` | Import activities | F32, `EV-57`, `EV-65` |
+| `CMD-41` | Close import run | F32, QA4, `EV-148`, `EV-176` |
+| `CMD-42` | Log activity by hand | F32, `EV-177` |
+| `CMD-43` | Merge manual activity | F28, F32, `EV-178` |
+| `CMD-44` | Match activity | F32, `EV-58`, `EV-59` |
+| `CMD-45` | Change match by hand | F32, `EV-64` |
+| `CMD-46` | Complete session | F35, `EV-60` |
+| `CMD-47` | Undo session completion | F32, F35, `EV-179` |
+| `CMD-48` | Record session RPE | F25, F26, QA6, `EV-61` |
+| `CMD-49` | Record session load | F25, `EV-62` |
+| `CMD-50` | Update fatigue map | F25, `EV-63` |
+| `POL-17` | When Garmin is connected, backfill 90 days | `EV-06` → `CMD-38` |
+| `POL-18` | When an import is due or the key is new, import from Garmin | `EV-180`, `EV-06` → `CMD-39`, `CMD-40` |
+| `POL-19` | When an import run ends, record its result | `EV-181` → `CMD-41` |
+| `POL-20` | When an activity is imported, merge the manual one it duplicates | `EV-57` → `CMD-43` |
+| `POL-21` | When an activity is new and has no match, match it | `EV-57`, `EV-177` → `CMD-44` |
+| `POL-22` | When an activity is matched, complete the session | `EV-58`, `EV-64` → `CMD-46` |
+| `POL-23` | When a match is gone, undo the completion | `EV-64`, `EV-65` → `CMD-47` |
+| `POL-24` | When an activity or its RPE changes, record the load | `EV-59`, `EV-60`, `EV-61`, `EV-178` → `CMD-49` |
+| `POL-25` | When load changes, update the fatigue map | `EV-62`, `EV-65` → `CMD-50` |
+| `RM-12` | Open sessions | `EV-25`, `EV-36`, `EV-51`, `EV-60`, `EV-74`, `EV-75` |
+| `RM-13` | RPE queue | `EV-57`, `EV-61` |
+| `RM-14` | Load and fatigue | `EV-62`, `EV-63` |
+| `RM-15` | Connection status | `EV-06`, `EV-148`, `EV-149`, `EV-176` |
+| `AGG-GarminConnection` | Garmin connection | `CMD-36`, `CMD-37`, `CMD-38`, `CMD-41` |
+| `AGG-OvernightData` | Overnight data | `CMD-39` |
+| `AGG-Activity` | Activity | `CMD-40`, `CMD-42`, `CMD-43`, `CMD-44`, `CMD-45`, `CMD-48`, `CMD-49` |
+| `AGG-FatigueMap` | Fatigue map | `CMD-50` |
+| `EV-176` | Garmin sync restored | F32, QA4 |
+| `EV-177` | Activity logged by hand | F32 |
+| `EV-178` | Manual activity merged | F28, F32 |
+| `EV-179` | Session completion undone | F32, F35 |
+| `EV-180` | Garmin import due | F32, QA3 |
+| `EV-181` | Garmin import run ended | F32, QA4 |
 | `HS-27` | Without a Garmin activity, does a completed session turn into a missed one? (resolved) | F32, F35 |

@@ -7,249 +7,249 @@ level design
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
 actor Athlete [300, 220] (id actor-athlete)
-command Add ingredient [520, 220] (id CMD-70)
+command Add ingredient [520, 220] (id CMD-71)
 aggregate Ingredient [740, 220] (id AGG-Ingredient)
 event Ingredient added [960, 220] (id EV-110)
 actor Athlete [300, 360] (id actor-athlete-2)
-command Update ingredient [520, 360] (id CMD-71)
+command Update ingredient [520, 360] (id CMD-72)
 aggregate Ingredient [740, 360] (id AGG-Ingredient-2)
 event Ingredient updated [960, 360] (id EV-111)
 actor Athlete [300, 500] (id actor-athlete-3)
-command Archive ingredient [520, 500] (id CMD-72)
+command Archive ingredient [520, 500] (id CMD-73)
 aggregate Ingredient [740, 500] (id AGG-Ingredient-3)
 event Ingredient archived [960, 500] (id EV-112)
 actor Athlete [300, 640] (id actor-athlete-4)
-command Add recipe [520, 640] (id CMD-73)
+command Add recipe [520, 640] (id CMD-74)
 aggregate Recipe [740, 640] (id AGG-Recipe)
 event Recipe added [960, 640] (id EV-113)
 actor Athlete [300, 780] (id actor-athlete-5)
-command Edit recipe [520, 780] (id CMD-74)
+command Edit recipe [520, 780] (id CMD-75)
 aggregate Recipe [740, 780] (id AGG-Recipe-2)
 event Recipe edited [960, 780] (id EV-114)
-readmodel Recipe use [300, 920] (id RM-20)
+readmodel Recipe use [300, 920] (id RM-21)
 actor Athlete [300, 1060] (id actor-athlete-6)
-command Archive recipe [520, 1060] (id CMD-75)
+command Archive recipe [520, 1060] (id CMD-76)
 aggregate Recipe [740, 1060] (id AGG-Recipe-3)
 event Recipe archived [960, 1060] (id EV-115)
-readmodel Recipes [300, 1200] (id RM-19)
+readmodel Recipes [300, 1200] (id RM-20)
 actor Athlete [300, 1340] (id actor-athlete-7)
-command Schedule meal [520, 1340] (id CMD-76)
+command Schedule meal [520, 1340] (id CMD-77)
 aggregate Scheduled meal [740, 1340] (id AGG-ScheduledMeal)
 event Meal scheduled [960, 1340] (id EV-120)
 actor Athlete [300, 1480] (id actor-athlete-8)
-command Change scheduled meal [520, 1480] (id CMD-77)
+command Change scheduled meal [520, 1480] (id CMD-78)
 aggregate Scheduled meal [740, 1480] (id AGG-ScheduledMeal-2)
 event Scheduled meal changed [960, 1480] (id EV-122)
 actor Athlete [300, 1620] (id actor-athlete-9)
-command Skip meal [520, 1620] (id CMD-78)
+command Skip meal [520, 1620] (id CMD-79)
 aggregate Scheduled meal [740, 1620] (id AGG-ScheduledMeal-3)
 event Meal skipped [960, 1620] (id EV-123)
 actor Athlete [300, 1760] (id actor-athlete-10)
-command Remove scheduled meal [520, 1760] (id CMD-79)
+command Remove scheduled meal [520, 1760] (id CMD-80)
 aggregate Scheduled meal [740, 1760] (id AGG-ScheduledMeal-4)
 event Scheduled meal removed [960, 1760] (id EV-124)
-readmodel Fridge [300, 1900] (id RM-21)
+readmodel Fridge [300, 1900] (id RM-22)
 actor Athlete [300, 2040] (id actor-athlete-11)
-command Cook meal [520, 2040] (id CMD-80)
+command Cook meal [520, 2040] (id CMD-81)
 aggregate Scheduled meal [740, 2040] (id AGG-ScheduledMeal-5)
 event Meal cooked [960, 2040] (id EV-135)
-readmodel Day and week nutrition [300, 2180] (id RM-22)
+readmodel Day and week nutrition [300, 2180] (id RM-23)
 actor Athlete [300, 2320] (id actor-athlete-12)
-command Mark meal eaten [520, 2320] (id CMD-81)
+command Mark meal eaten [520, 2320] (id CMD-82)
 aggregate Scheduled meal [740, 2320] (id AGG-ScheduledMeal-6)
 event Meal eaten [960, 2320] (id EV-141)
 actor Athlete [300, 2460] (id actor-athlete-13)
-command Revert meal to planned [520, 2460] (id CMD-82)
+command Revert meal to planned [520, 2460] (id CMD-83)
 aggregate Scheduled meal [740, 2460] (id AGG-ScheduledMeal-7)
 event Meal reverted to planned [960, 2460] (id EV-143)
 actor Athlete [300, 2600] (id actor-athlete-14)
-command Change batch expiry [520, 2600] (id CMD-87)
+command Change batch expiry [520, 2600] (id CMD-88)
 aggregate Cooked batch [740, 2600] (id AGG-CookedBatch)
-event Batch expiry changed [960, 2600] (id EV-184)
+event Batch expiry changed [960, 2600] (id EV-186)
 actor Athlete [300, 2740] (id actor-athlete-15)
-command Discard leftover batch [520, 2740] (id CMD-88)
+command Discard leftover batch [520, 2740] (id CMD-89)
 aggregate Cooked batch [740, 2740] (id AGG-CookedBatch-2)
-event Leftover batch discarded [960, 2740] (id EV-185)
+event Leftover batch discarded [960, 2740] (id EV-187)
 actor Athlete [300, 2880] (id actor-athlete-16)
-command Add inventory lot [520, 2880] (id CMD-90)
+command Add inventory lot [520, 2880] (id CMD-91)
 aggregate Ingredient stock [740, 2880] (id AGG-IngredientStock)
 event Inventory lot added [960, 2880] (id EV-129)
 actor Athlete [300, 3020] (id actor-athlete-17)
-command Adjust inventory lot [520, 3020] (id CMD-91)
+command Adjust inventory lot [520, 3020] (id CMD-92)
 aggregate Ingredient stock [740, 3020] (id AGG-IngredientStock-2)
 event Inventory lot adjusted [960, 3020] (id EV-130)
 actor Athlete [300, 3160] (id actor-athlete-18)
-command Discard inventory lot [520, 3160] (id CMD-92)
+command Discard inventory lot [520, 3160] (id CMD-93)
 aggregate Ingredient stock [740, 3160] (id AGG-IngredientStock-3)
 event Inventory lot discarded [960, 3160] (id EV-131)
 actor Athlete [300, 3300] (id actor-athlete-19)
-command Generate shopping list [520, 3300] (id CMD-93)
+command Generate shopping list [520, 3300] (id CMD-94)
 aggregate Shopping list [740, 3300] (id AGG-ShoppingList)
 event Shopping list generated [960, 3300] (id EV-126)
 actor Athlete [300, 3440] (id actor-athlete-20)
-command Add shopping list item [520, 3440] (id CMD-94)
+command Add shopping list item [520, 3440] (id CMD-95)
 aggregate Shopping list [740, 3440] (id AGG-ShoppingList-2)
 event Shopping list item added [960, 3440] (id EV-127)
 actor Athlete [300, 3580] (id actor-athlete-21)
-command Tick shopping list item [520, 3580] (id CMD-95)
+command Tick shopping list item [520, 3580] (id CMD-96)
 aggregate Shopping list [740, 3580] (id AGG-ShoppingList-3)
 event Shopping list item ticked [960, 3580] (id EV-128)
-policy When a recipe is archived or a batch discarded, remove its planned meals [300, 3720] (id POL-35)
+policy When a recipe is archived or a batch discarded, remove its planned meals [300, 3720] (id POL-37)
 event Recipe archived [80, 3720] (id EV-115-2)
-event Leftover batch discarded [80, 3860] (id EV-185-2)
-command Remove scheduled meal [520, 3720] (id CMD-79-2)
-policy When a meal uses a leftover, reserve its portion [300, 4140] (id POL-36)
+event Leftover batch discarded [80, 3860] (id EV-187-2)
+command Remove scheduled meal [520, 3720] (id CMD-80-2)
+policy When a meal uses a leftover, reserve its portion [300, 4140] (id POL-38)
 event Meal scheduled [80, 4000] (id EV-120-2)
 event Scheduled meal changed [80, 4140] (id EV-122-2)
 event Meal reverted to planned [80, 4280] (id EV-143-2)
-command Reserve leftover portion [520, 4140] (id CMD-83)
+command Reserve leftover portion [520, 4140] (id CMD-84)
 aggregate Cooked batch [740, 4140] (id AGG-CookedBatch-3)
 event Leftover portion reserved [960, 4140] (id EV-121)
-policy When a leftover meal is dropped or changed, release its portion [300, 4560] (id POL-37)
+policy When a leftover meal is dropped or changed, release its portion [300, 4560] (id POL-39)
 event Scheduled meal changed [80, 4420] (id EV-122-3)
 event Meal skipped [80, 4560] (id EV-123-2)
 event Scheduled meal removed [80, 4700] (id EV-124-2)
-command Release leftover portion [520, 4560] (id CMD-84)
+command Release leftover portion [520, 4560] (id CMD-85)
 aggregate Cooked batch [740, 4560] (id AGG-CookedBatch-4)
 event Leftover portion released [960, 4560] (id EV-125)
-policy When a leftover meal is eaten, consume its portion [300, 4840] (id POL-38)
+policy When a leftover meal is eaten, consume its portion [300, 4840] (id POL-40)
 event Meal eaten [80, 4840] (id EV-141-2)
-command Consume leftover portion [520, 4840] (id CMD-85)
+command Consume leftover portion [520, 4840] (id CMD-86)
 aggregate Cooked batch [740, 4840] (id AGG-CookedBatch-5)
 event Leftover portion consumed [960, 4840] (id EV-142)
-policy When a meal is cooked, deduct its ingredients [300, 4980] (id POL-39)
+policy When a meal is cooked, deduct its ingredients [300, 4980] (id POL-41)
 event Meal cooked [80, 4980] (id EV-135-2)
-command Deduct ingredients [520, 4980] (id CMD-89)
+command Deduct ingredients [520, 4980] (id CMD-90)
 aggregate Ingredient stock [740, 4980] (id AGG-IngredientStock-4)
 event Ingredients deducted [960, 4980] (id EV-136)
 event Stock ran short [960, 5120] (id EV-137)
-policy When a meal is cooked, keep the spare servings [300, 5260] (id POL-40)
+policy When a meal is cooked, keep the spare servings [300, 5260] (id POL-42)
 event Meal cooked [80, 5260] (id EV-135-3)
-command Create leftover batch [520, 5260] (id CMD-86)
+command Create leftover batch [520, 5260] (id CMD-87)
 aggregate Cooked batch [740, 5260] (id AGG-CookedBatch-6)
 event Leftover batch created [960, 5260] (id EV-138)
-readmodel Ingredient demand [300, 5400] (id RM-23)
-policy When the daily kitchen check is due, project shortfalls [300, 5540] (id POL-41)
-event Daily kitchen check due [80, 5540] (id EV-186)
-command Project shortfall [520, 5540] (id CMD-96)
+readmodel Ingredient demand [300, 5400] (id RM-24)
+policy When the daily kitchen check is due, project shortfalls [300, 5540] (id POL-43)
+event Daily kitchen check due [80, 5540] (id EV-188)
+command Project shortfall [520, 5540] (id CMD-97)
 aggregate Kitchen reminder [740, 5540] (id AGG-KitchenReminder)
 event Shortfall projected [960, 5540] (id EV-132)
-policy When a shortfall is new or changed, remind [300, 5680] (id POL-42)
+policy When a shortfall is new or changed, remind [300, 5680] (id POL-44)
 event Shortfall projected [80, 5680] (id EV-132-2)
-command Send shortfall reminder [520, 5680] (id CMD-97)
+command Send shortfall reminder [520, 5680] (id CMD-98)
 aggregate Kitchen reminder [740, 5680] (id AGG-KitchenReminder-2)
 event Shortfall reminder sent [960, 5680] (id EV-133)
-policy When the daily kitchen check is due, remind about expiring food [300, 5820] (id POL-43)
-event Daily kitchen check due [80, 5820] (id EV-186-2)
-command Send expiry reminder [520, 5820] (id CMD-98)
+policy When the daily kitchen check is due, remind about expiring food [300, 5820] (id POL-45)
+event Daily kitchen check due [80, 5820] (id EV-188-2)
+command Send expiry reminder [520, 5820] (id CMD-99)
 aggregate Kitchen reminder [740, 5820] (id AGG-KitchenReminder-3)
 event Expiry reminder sent [960, 5820] (id EV-134)
 
-#actor-athlete -> #CMD-70
-#CMD-70 -> #AGG-Ingredient
+#actor-athlete -> #CMD-71
+#CMD-71 -> #AGG-Ingredient
 #AGG-Ingredient -> #EV-110
-#actor-athlete-2 -> #CMD-71
-#CMD-71 -> #AGG-Ingredient-2
+#actor-athlete-2 -> #CMD-72
+#CMD-72 -> #AGG-Ingredient-2
 #AGG-Ingredient-2 -> #EV-111
-#actor-athlete-3 -> #CMD-72
-#CMD-72 -> #AGG-Ingredient-3
+#actor-athlete-3 -> #CMD-73
+#CMD-73 -> #AGG-Ingredient-3
 #AGG-Ingredient-3 -> #EV-112
-#actor-athlete-4 -> #CMD-73
-#CMD-73 -> #AGG-Recipe
+#actor-athlete-4 -> #CMD-74
+#CMD-74 -> #AGG-Recipe
 #AGG-Recipe -> #EV-113
-#actor-athlete-5 -> #CMD-74
-#CMD-74 -> #AGG-Recipe-2
+#actor-athlete-5 -> #CMD-75
+#CMD-75 -> #AGG-Recipe-2
 #AGG-Recipe-2 -> #EV-114
-#RM-20 -> #actor-athlete-6
-#actor-athlete-6 -> #CMD-75
-#CMD-75 -> #AGG-Recipe-3
+#RM-21 -> #actor-athlete-6
+#actor-athlete-6 -> #CMD-76
+#CMD-76 -> #AGG-Recipe-3
 #AGG-Recipe-3 -> #EV-115
-#RM-19 -> #actor-athlete-7
-#actor-athlete-7 -> #CMD-76
-#CMD-76 -> #AGG-ScheduledMeal
+#RM-20 -> #actor-athlete-7
+#actor-athlete-7 -> #CMD-77
+#CMD-77 -> #AGG-ScheduledMeal
 #AGG-ScheduledMeal -> #EV-120
-#actor-athlete-8 -> #CMD-77
-#CMD-77 -> #AGG-ScheduledMeal-2
+#actor-athlete-8 -> #CMD-78
+#CMD-78 -> #AGG-ScheduledMeal-2
 #AGG-ScheduledMeal-2 -> #EV-122
-#actor-athlete-9 -> #CMD-78
-#CMD-78 -> #AGG-ScheduledMeal-3
+#actor-athlete-9 -> #CMD-79
+#CMD-79 -> #AGG-ScheduledMeal-3
 #AGG-ScheduledMeal-3 -> #EV-123
-#actor-athlete-10 -> #CMD-79
-#CMD-79 -> #AGG-ScheduledMeal-4
+#actor-athlete-10 -> #CMD-80
+#CMD-80 -> #AGG-ScheduledMeal-4
 #AGG-ScheduledMeal-4 -> #EV-124
-#RM-21 -> #actor-athlete-11
-#actor-athlete-11 -> #CMD-80
-#CMD-80 -> #AGG-ScheduledMeal-5
+#RM-22 -> #actor-athlete-11
+#actor-athlete-11 -> #CMD-81
+#CMD-81 -> #AGG-ScheduledMeal-5
 #AGG-ScheduledMeal-5 -> #EV-135
-#RM-22 -> #actor-athlete-12
-#actor-athlete-12 -> #CMD-81
-#CMD-81 -> #AGG-ScheduledMeal-6
+#RM-23 -> #actor-athlete-12
+#actor-athlete-12 -> #CMD-82
+#CMD-82 -> #AGG-ScheduledMeal-6
 #AGG-ScheduledMeal-6 -> #EV-141
-#actor-athlete-13 -> #CMD-82
-#CMD-82 -> #AGG-ScheduledMeal-7
+#actor-athlete-13 -> #CMD-83
+#CMD-83 -> #AGG-ScheduledMeal-7
 #AGG-ScheduledMeal-7 -> #EV-143
-#actor-athlete-14 -> #CMD-87
-#CMD-87 -> #AGG-CookedBatch
-#AGG-CookedBatch -> #EV-184
-#actor-athlete-15 -> #CMD-88
-#CMD-88 -> #AGG-CookedBatch-2
-#AGG-CookedBatch-2 -> #EV-185
-#actor-athlete-16 -> #CMD-90
-#CMD-90 -> #AGG-IngredientStock
+#actor-athlete-14 -> #CMD-88
+#CMD-88 -> #AGG-CookedBatch
+#AGG-CookedBatch -> #EV-186
+#actor-athlete-15 -> #CMD-89
+#CMD-89 -> #AGG-CookedBatch-2
+#AGG-CookedBatch-2 -> #EV-187
+#actor-athlete-16 -> #CMD-91
+#CMD-91 -> #AGG-IngredientStock
 #AGG-IngredientStock -> #EV-129
-#actor-athlete-17 -> #CMD-91
-#CMD-91 -> #AGG-IngredientStock-2
+#actor-athlete-17 -> #CMD-92
+#CMD-92 -> #AGG-IngredientStock-2
 #AGG-IngredientStock-2 -> #EV-130
-#actor-athlete-18 -> #CMD-92
-#CMD-92 -> #AGG-IngredientStock-3
+#actor-athlete-18 -> #CMD-93
+#CMD-93 -> #AGG-IngredientStock-3
 #AGG-IngredientStock-3 -> #EV-131
-#actor-athlete-19 -> #CMD-93
-#CMD-93 -> #AGG-ShoppingList
+#actor-athlete-19 -> #CMD-94
+#CMD-94 -> #AGG-ShoppingList
 #AGG-ShoppingList -> #EV-126
-#actor-athlete-20 -> #CMD-94
-#CMD-94 -> #AGG-ShoppingList-2
+#actor-athlete-20 -> #CMD-95
+#CMD-95 -> #AGG-ShoppingList-2
 #AGG-ShoppingList-2 -> #EV-127
-#actor-athlete-21 -> #CMD-95
-#CMD-95 -> #AGG-ShoppingList-3
+#actor-athlete-21 -> #CMD-96
+#CMD-96 -> #AGG-ShoppingList-3
 #AGG-ShoppingList-3 -> #EV-128
-#EV-115-2 -> #POL-35
-#EV-185-2 -> #POL-35
-#POL-35 -> #CMD-79-2
-#EV-120-2 -> #POL-36
-#EV-122-2 -> #POL-36
-#EV-143-2 -> #POL-36
-#POL-36 -> #CMD-83
-#CMD-83 -> #AGG-CookedBatch-3
+#EV-115-2 -> #POL-37
+#EV-187-2 -> #POL-37
+#POL-37 -> #CMD-80-2
+#EV-120-2 -> #POL-38
+#EV-122-2 -> #POL-38
+#EV-143-2 -> #POL-38
+#POL-38 -> #CMD-84
+#CMD-84 -> #AGG-CookedBatch-3
 #AGG-CookedBatch-3 -> #EV-121
-#EV-122-3 -> #POL-37
-#EV-123-2 -> #POL-37
-#EV-124-2 -> #POL-37
-#POL-37 -> #CMD-84
-#CMD-84 -> #AGG-CookedBatch-4
+#EV-122-3 -> #POL-39
+#EV-123-2 -> #POL-39
+#EV-124-2 -> #POL-39
+#POL-39 -> #CMD-85
+#CMD-85 -> #AGG-CookedBatch-4
 #AGG-CookedBatch-4 -> #EV-125
-#EV-141-2 -> #POL-38
-#POL-38 -> #CMD-85
-#CMD-85 -> #AGG-CookedBatch-5
+#EV-141-2 -> #POL-40
+#POL-40 -> #CMD-86
+#CMD-86 -> #AGG-CookedBatch-5
 #AGG-CookedBatch-5 -> #EV-142
-#EV-135-2 -> #POL-39
-#POL-39 -> #CMD-89
-#CMD-89 -> #AGG-IngredientStock-4
+#EV-135-2 -> #POL-41
+#POL-41 -> #CMD-90
+#CMD-90 -> #AGG-IngredientStock-4
 #AGG-IngredientStock-4 -> #EV-136
 #AGG-IngredientStock-4 -> #EV-137
-#EV-135-3 -> #POL-40
-#POL-40 -> #CMD-86
-#CMD-86 -> #AGG-CookedBatch-6
+#EV-135-3 -> #POL-42
+#POL-42 -> #CMD-87
+#CMD-87 -> #AGG-CookedBatch-6
 #AGG-CookedBatch-6 -> #EV-138
-#RM-23 -> #POL-41
-#EV-186 -> #POL-41
-#POL-41 -> #CMD-96
-#CMD-96 -> #AGG-KitchenReminder
+#RM-24 -> #POL-43
+#EV-188 -> #POL-43
+#POL-43 -> #CMD-97
+#CMD-97 -> #AGG-KitchenReminder
 #AGG-KitchenReminder -> #EV-132
-#EV-132-2 -> #POL-42
-#POL-42 -> #CMD-97
-#CMD-97 -> #AGG-KitchenReminder-2
+#EV-132-2 -> #POL-44
+#POL-44 -> #CMD-98
+#CMD-98 -> #AGG-KitchenReminder-2
 #AGG-KitchenReminder-2 -> #EV-133
-#EV-186-2 -> #POL-43
-#POL-43 -> #CMD-98
-#CMD-98 -> #AGG-KitchenReminder-3
+#EV-188-2 -> #POL-45
+#POL-45 -> #CMD-99
+#CMD-99 -> #AGG-KitchenReminder-3
 #AGG-KitchenReminder-3 -> #EV-134

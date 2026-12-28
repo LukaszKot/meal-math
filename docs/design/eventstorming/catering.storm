@@ -7,35 +7,35 @@ level design
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
 actor Athlete [300, 220] (id actor-athlete)
-command Save catering provider [520, 220] (id CMD-148)
+command Save catering provider [520, 220] (id CMD-149)
 aggregate Catering provider [740, 220] (id AGG-CateringProvider)
 event Catering provider saved [960, 220] (id EV-116)
 actor Athlete [300, 360] (id actor-athlete-2)
-command Save catering order [520, 360] (id CMD-149)
+command Save catering order [520, 360] (id CMD-150)
 aggregate Catering order [740, 360] (id AGG-CateringOrder)
 event Catering order saved [960, 360] (id EV-117)
 actor Athlete [300, 500] (id actor-athlete-3)
-command Mark catering day chosen [520, 500] (id CMD-150)
+command Mark catering day chosen [520, 500] (id CMD-151)
 aggregate Catering order [740, 500] (id AGG-CateringOrder-2)
 event Catering day marked chosen [960, 500] (id EV-118)
-readmodel Covered days [300, 640] (id RM-37)
-policy When a choice deadline is due, remind the athlete [300, 780] (id POL-68)
-event Catering choice deadline due [80, 780] (id EV-190)
-command Send catering choice reminder [520, 780] (id CMD-151)
+readmodel Covered days [300, 640] (id RM-38)
+policy When a choice deadline is due, remind the athlete [300, 780] (id POL-70)
+event Catering choice deadline due [80, 780] (id EV-192)
+command Send catering choice reminder [520, 780] (id CMD-152)
 aggregate Catering order [740, 780] (id AGG-CateringOrder-3)
 event Catering choice reminder sent [960, 780] (id EV-119)
 
-#actor-athlete -> #CMD-148
-#CMD-148 -> #AGG-CateringProvider
+#actor-athlete -> #CMD-149
+#CMD-149 -> #AGG-CateringProvider
 #AGG-CateringProvider -> #EV-116
-#actor-athlete-2 -> #CMD-149
-#CMD-149 -> #AGG-CateringOrder
+#actor-athlete-2 -> #CMD-150
+#CMD-150 -> #AGG-CateringOrder
 #AGG-CateringOrder -> #EV-117
-#actor-athlete-3 -> #CMD-150
-#CMD-150 -> #AGG-CateringOrder-2
+#actor-athlete-3 -> #CMD-151
+#CMD-151 -> #AGG-CateringOrder-2
 #AGG-CateringOrder-2 -> #EV-118
-#RM-37 -> #POL-68
-#EV-190 -> #POL-68
-#POL-68 -> #CMD-151
-#CMD-151 -> #AGG-CateringOrder-3
+#RM-38 -> #POL-70
+#EV-192 -> #POL-70
+#POL-70 -> #CMD-152
+#CMD-152 -> #AGG-CateringOrder-3
 #AGG-CateringOrder-3 -> #EV-119

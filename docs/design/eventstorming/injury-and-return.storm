@@ -7,63 +7,63 @@ level design
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
 actor Athlete [300, 220] (id actor-athlete)
-command Record check-in [520, 220] (id CMD-50)
+command Record check-in [520, 220] (id CMD-51)
 aggregate Check in [740, 220] (id AGG-CheckIn)
 event Check-in recorded [960, 220] (id EV-48)
 actor iOS app [300, 360] (id actor-ios-app)
-command Apply offline check-in [520, 360] (id CMD-51)
+command Apply offline check-in [520, 360] (id CMD-52)
 aggregate Check in [740, 360] (id AGG-CheckIn-2)
 event Offline check-in applied [960, 360] (id EV-153)
 event Check-in recorded [960, 500] (id EV-48-2)
 actor Athlete [300, 640] (id actor-athlete-2)
-command Report injury [520, 640] (id CMD-53)
+command Report injury [520, 640] (id CMD-54)
 aggregate Injury [740, 640] (id AGG-Injury)
 event Injury reported [960, 640] (id EV-81)
 actor Athlete [300, 780] (id actor-athlete-3)
-command Correct or delete injury [520, 780] (id CMD-54)
+command Correct or delete injury [520, 780] (id CMD-55)
 aggregate Injury [740, 780] (id AGG-Injury-2)
 event Injury corrected or deleted [960, 780] (id EV-78)
 actor Athlete [300, 920] (id actor-athlete-4)
-command Report illness [520, 920] (id CMD-55)
+command Report illness [520, 920] (id CMD-56)
 aggregate Illness [740, 920] (id AGG-Illness)
 event Illness reported [960, 920] (id EV-82)
 actor Athlete [300, 1060] (id actor-athlete-5)
-command Report symptoms gone [520, 1060] (id CMD-56)
+command Report symptoms gone [520, 1060] (id CMD-57)
 aggregate Illness [740, 1060] (id AGG-Illness-2)
-event Symptoms gone [960, 1060] (id EV-180)
+event Symptoms gone [960, 1060] (id EV-182)
 event Injury or illness resolved [960, 1200] (id EV-92)
 actor Athlete [300, 1340] (id actor-athlete-6)
-command Report symptoms returned [520, 1340] (id CMD-57)
+command Report symptoms returned [520, 1340] (id CMD-58)
 aggregate Illness [740, 1340] (id AGG-Illness-3)
 event Symptoms returned [960, 1340] (id EV-79)
 event Return stage regressed [960, 1480] (id EV-89)
 actor Athlete [300, 1620] (id actor-athlete-7)
-command Clear red flag [520, 1620] (id CMD-59)
+command Clear red flag [520, 1620] (id CMD-60)
 aggregate Training restriction [740, 1620] (id AGG-TrainingRestriction)
 event Clinician clearance recorded [960, 1620] (id EV-86)
-readmodel Health status [300, 1760] (id RM-16)
+readmodel Health status [300, 1760] (id RM-17)
 actor Athlete [300, 1900] (id actor-athlete-8)
-command Record gate test [520, 1900] (id CMD-63)
+command Record gate test [520, 1900] (id CMD-64)
 aggregate Injury [740, 1900] (id AGG-Injury-3)
-event Gate test recorded [960, 1900] (id EV-182)
+event Gate test recorded [960, 1900] (id EV-184)
 actor Athlete [300, 2040] (id actor-athlete-9)
-command Record clinician clearance [520, 2040] (id CMD-65)
+command Record clinician clearance [520, 2040] (id CMD-66)
 aggregate Injury [740, 2040] (id AGG-Injury-4)
 event Clinician clearance recorded [960, 2040] (id EV-86-2)
-readmodel Pain history [300, 2180] (id RM-15)
-policy When a check-in shows pain again, suggest a report [300, 2320] (id POL-24)
+readmodel Pain history [300, 2180] (id RM-16)
+policy When a check-in shows pain again, suggest a report [300, 2320] (id POL-26)
 event Check-in recorded [80, 2320] (id EV-48-3)
-command Suggest injury report [520, 2320] (id CMD-52)
+command Suggest injury report [520, 2320] (id CMD-53)
 aggregate Check in [740, 2320] (id AGG-CheckIn-3)
 event Injury report suggested [960, 2320] (id EV-80)
-policy When a red-flag symptom is reported, raise a red flag [300, 2460] (id POL-25)
+policy When a red-flag symptom is reported, raise a red flag [300, 2460] (id POL-27)
 event Check-in recorded [80, 2460] (id EV-48-4)
 event Injury reported [80, 2600] (id EV-81-2)
-command Raise red flag [520, 2460] (id CMD-58)
+command Raise red flag [520, 2460] (id CMD-59)
 aggregate Training restriction [740, 2460] (id AGG-TrainingRestriction-2)
 event Red flag raised [960, 2460] (id EV-83)
 hotspot HS-33 Safety list? Extended [520, 2600] (id HS-33)
-policy When health status changes, update sport restrictions [300, 3300] (id POL-26)
+policy When health status changes, update sport restrictions [300, 3300] (id POL-28)
 event Injury corrected or deleted [80, 2740] (id EV-78-2)
 event Injury reported [80, 2880] (id EV-81-3)
 event Illness reported [80, 3020] (id EV-82-2)
@@ -73,168 +73,168 @@ event Clinician clearance recorded [80, 3440] (id EV-86-3)
 event Return stage advanced [80, 3580] (id EV-88)
 event Return stage regressed [80, 3720] (id EV-89-2)
 event Injury or illness resolved [80, 3860] (id EV-92-2)
-command Update sport restrictions [520, 3300] (id CMD-60)
+command Update sport restrictions [520, 3300] (id CMD-61)
 aggregate Training restriction [740, 3300] (id AGG-TrainingRestriction-3)
 event Sport paused [960, 3300] (id EV-84)
-event Sport restriction eased [960, 3440] (id EV-181)
-policy When restrictions change, re-plan from today [300, 4000] (id POL-27)
+event Sport restriction eased [960, 3440] (id EV-183)
+policy When restrictions change, re-plan from today [300, 4000] (id POL-29)
 event Sport paused [80, 4000] (id EV-84-2)
-event Sport restriction eased [80, 4140] (id EV-181-2)
+event Sport restriction eased [80, 4140] (id EV-183-2)
 command Re-plan [520, 4000] (id CMD-12)
-readmodel Pre-injury volume [300, 4280] (id RM-17)
-policy When an injury is reported, start its protocol [300, 4420] (id POL-28)
+readmodel Pre-injury volume [300, 4280] (id RM-18)
+policy When an injury is reported, start its protocol [300, 4420] (id POL-30)
 event Injury reported [80, 4420] (id EV-81-4)
 event Injury corrected or deleted [80, 4560] (id EV-78-3)
-command Start graded return [520, 4420] (id CMD-61)
+command Start graded return [520, 4420] (id CMD-62)
 aggregate Injury [740, 4420] (id AGG-Injury-5)
 event Graded return started [960, 4420] (id EV-85-2)
-policy When symptoms are gone, start the illness return [300, 4700] (id POL-29)
-event Symptoms gone [80, 4700] (id EV-180-2)
-command Start illness return [520, 4700] (id CMD-62)
+policy When symptoms are gone, start the illness return [300, 4700] (id POL-31)
+event Symptoms gone [80, 4700] (id EV-182-2)
+command Start illness return [520, 4700] (id CMD-63)
 aggregate Illness [740, 4700] (id AGG-Illness-4)
 event Graded return started [960, 4700] (id EV-85-3)
-policy When there is new evidence, evaluate the stage [300, 5120] (id POL-30)
+policy When there is new evidence, evaluate the stage [300, 5120] (id POL-32)
 event Check-in recorded [80, 4840] (id EV-48-5)
 event Session completed [80, 4980] (id EV-60)
 event Session RPE recorded [80, 5120] (id EV-61)
-event Activity logged by hand [80, 5260] (id EV-175)
-event Gate test recorded [80, 5400] (id EV-182-2)
-command Evaluate injury stage [520, 5120] (id CMD-64)
+event Activity logged by hand [80, 5260] (id EV-177)
+event Gate test recorded [80, 5400] (id EV-184-2)
+command Evaluate injury stage [520, 5120] (id CMD-65)
 aggregate Injury [740, 5120] (id AGG-Injury-6)
 event Stage gate reached [960, 5120] (id EV-87)
 event Return stage regressed [960, 5260] (id EV-89-3)
 hotspot HS-28 Ladder step? 6 reps, 2 runs [520, 5260] (id HS-28)
-policy When the gate is reached and cleared, advance the stage [300, 5540] (id POL-31)
+policy When the gate is reached and cleared, advance the stage [300, 5540] (id POL-33)
 event Stage gate reached [80, 5540] (id EV-87-2)
 event Clinician clearance recorded [80, 5680] (id EV-86-4)
-command Advance injury stage [520, 5540] (id CMD-66)
+command Advance injury stage [520, 5540] (id CMD-67)
 aggregate Injury [740, 5540] (id AGG-Injury-7)
 event Return stage advanced [960, 5540] (id EV-88-2)
 event Injury or illness resolved [960, 5680] (id EV-92-3)
-policy When a return session went well, advance the illness stage [300, 5820] (id POL-32)
+policy When a return session went well, advance the illness stage [300, 5820] (id POL-34)
 event Session completed [80, 5820] (id EV-60-2)
 event Check-in recorded [80, 5960] (id EV-48-6)
-command Advance illness stage [520, 5820] (id CMD-67)
+command Advance illness stage [520, 5820] (id CMD-68)
 aggregate Illness [740, 5820] (id AGG-Illness-5)
 event Stage gate reached [960, 5820] (id EV-87-3)
 event Return stage advanced [960, 5960] (id EV-88-3)
 event Injury or illness resolved [960, 6100] (id EV-92-4)
-policy When training is limited, estimate fitness loss daily [300, 6380] (id POL-33)
+policy When training is limited, estimate fitness loss daily [300, 6380] (id POL-35)
 event Injury reported [80, 6240] (id EV-81-5)
 event Illness reported [80, 6380] (id EV-82-3)
-event Local day started [80, 6520] (id EV-183)
-command Estimate fitness loss [520, 6380] (id CMD-68)
+event Local day started [80, 6520] (id EV-185)
+command Estimate fitness loss [520, 6380] (id CMD-69)
 aggregate Fitness estimate [740, 6380] (id AGG-FitnessEstimate)
 event Fitness loss estimated [960, 6380] (id EV-90)
-readmodel Fitness-loss estimate [300, 6660] (id RM-18)
-policy When an A goal looks unrealistic, propose a change [300, 6800] (id POL-34)
+readmodel Fitness-loss estimate [300, 6660] (id RM-19)
+policy When an A goal looks unrealistic, propose a change [300, 6800] (id POL-36)
 event Fitness loss estimated [80, 6800] (id EV-90-2)
-command Propose goal change [520, 6800] (id CMD-69)
+command Propose goal change [520, 6800] (id CMD-70)
 aggregate Fitness estimate [740, 6800] (id AGG-FitnessEstimate-2)
 event Goal change proposed [960, 6800] (id EV-91)
 
-#actor-athlete -> #CMD-50
-#CMD-50 -> #AGG-CheckIn
+#actor-athlete -> #CMD-51
+#CMD-51 -> #AGG-CheckIn
 #AGG-CheckIn -> #EV-48
-#actor-ios-app -> #CMD-51
-#CMD-51 -> #AGG-CheckIn-2
+#actor-ios-app -> #CMD-52
+#CMD-52 -> #AGG-CheckIn-2
 #AGG-CheckIn-2 -> #EV-153
 #AGG-CheckIn-2 -> #EV-48-2
-#actor-athlete-2 -> #CMD-53
-#CMD-53 -> #AGG-Injury
+#actor-athlete-2 -> #CMD-54
+#CMD-54 -> #AGG-Injury
 #AGG-Injury -> #EV-81
-#actor-athlete-3 -> #CMD-54
-#CMD-54 -> #AGG-Injury-2
+#actor-athlete-3 -> #CMD-55
+#CMD-55 -> #AGG-Injury-2
 #AGG-Injury-2 -> #EV-78
-#actor-athlete-4 -> #CMD-55
-#CMD-55 -> #AGG-Illness
+#actor-athlete-4 -> #CMD-56
+#CMD-56 -> #AGG-Illness
 #AGG-Illness -> #EV-82
-#actor-athlete-5 -> #CMD-56
-#CMD-56 -> #AGG-Illness-2
-#AGG-Illness-2 -> #EV-180
+#actor-athlete-5 -> #CMD-57
+#CMD-57 -> #AGG-Illness-2
+#AGG-Illness-2 -> #EV-182
 #AGG-Illness-2 -> #EV-92
-#actor-athlete-6 -> #CMD-57
-#CMD-57 -> #AGG-Illness-3
+#actor-athlete-6 -> #CMD-58
+#CMD-58 -> #AGG-Illness-3
 #AGG-Illness-3 -> #EV-79
 #AGG-Illness-3 -> #EV-89
-#actor-athlete-7 -> #CMD-59
-#CMD-59 -> #AGG-TrainingRestriction
+#actor-athlete-7 -> #CMD-60
+#CMD-60 -> #AGG-TrainingRestriction
 #AGG-TrainingRestriction -> #EV-86
-#RM-16 -> #actor-athlete-8
-#actor-athlete-8 -> #CMD-63
-#CMD-63 -> #AGG-Injury-3
-#AGG-Injury-3 -> #EV-182
-#actor-athlete-9 -> #CMD-65
-#CMD-65 -> #AGG-Injury-4
+#RM-17 -> #actor-athlete-8
+#actor-athlete-8 -> #CMD-64
+#CMD-64 -> #AGG-Injury-3
+#AGG-Injury-3 -> #EV-184
+#actor-athlete-9 -> #CMD-66
+#CMD-66 -> #AGG-Injury-4
 #AGG-Injury-4 -> #EV-86-2
-#RM-15 -> #POL-24
-#EV-48-3 -> #POL-24
-#POL-24 -> #CMD-52
-#CMD-52 -> #AGG-CheckIn-3
+#RM-16 -> #POL-26
+#EV-48-3 -> #POL-26
+#POL-26 -> #CMD-53
+#CMD-53 -> #AGG-CheckIn-3
 #AGG-CheckIn-3 -> #EV-80
-#EV-48-4 -> #POL-25
-#EV-81-2 -> #POL-25
-#POL-25 -> #CMD-58
-#CMD-58 -> #AGG-TrainingRestriction-2
+#EV-48-4 -> #POL-27
+#EV-81-2 -> #POL-27
+#POL-27 -> #CMD-59
+#CMD-59 -> #AGG-TrainingRestriction-2
 #AGG-TrainingRestriction-2 -> #EV-83
-#HS-33 -> #CMD-58
-#EV-78-2 -> #POL-26
-#EV-81-3 -> #POL-26
-#EV-82-2 -> #POL-26
-#EV-83-2 -> #POL-26
-#EV-85 -> #POL-26
-#EV-86-3 -> #POL-26
-#EV-88 -> #POL-26
-#EV-89-2 -> #POL-26
-#EV-92-2 -> #POL-26
-#POL-26 -> #CMD-60
-#CMD-60 -> #AGG-TrainingRestriction-3
-#AGG-TrainingRestriction-3 -> #EV-84
-#AGG-TrainingRestriction-3 -> #EV-181
-#EV-84-2 -> #POL-27
-#EV-181-2 -> #POL-27
-#POL-27 -> #CMD-12
-#RM-17 -> #POL-28
-#EV-81-4 -> #POL-28
-#EV-78-3 -> #POL-28
+#HS-33 -> #CMD-59
+#EV-78-2 -> #POL-28
+#EV-81-3 -> #POL-28
+#EV-82-2 -> #POL-28
+#EV-83-2 -> #POL-28
+#EV-85 -> #POL-28
+#EV-86-3 -> #POL-28
+#EV-88 -> #POL-28
+#EV-89-2 -> #POL-28
+#EV-92-2 -> #POL-28
 #POL-28 -> #CMD-61
-#CMD-61 -> #AGG-Injury-5
+#CMD-61 -> #AGG-TrainingRestriction-3
+#AGG-TrainingRestriction-3 -> #EV-84
+#AGG-TrainingRestriction-3 -> #EV-183
+#EV-84-2 -> #POL-29
+#EV-183-2 -> #POL-29
+#POL-29 -> #CMD-12
+#RM-18 -> #POL-30
+#EV-81-4 -> #POL-30
+#EV-78-3 -> #POL-30
+#POL-30 -> #CMD-62
+#CMD-62 -> #AGG-Injury-5
 #AGG-Injury-5 -> #EV-85-2
-#EV-180-2 -> #POL-29
-#POL-29 -> #CMD-62
-#CMD-62 -> #AGG-Illness-4
+#EV-182-2 -> #POL-31
+#POL-31 -> #CMD-63
+#CMD-63 -> #AGG-Illness-4
 #AGG-Illness-4 -> #EV-85-3
-#EV-48-5 -> #POL-30
-#EV-60 -> #POL-30
-#EV-61 -> #POL-30
-#EV-175 -> #POL-30
-#EV-182-2 -> #POL-30
-#POL-30 -> #CMD-64
-#CMD-64 -> #AGG-Injury-6
+#EV-48-5 -> #POL-32
+#EV-60 -> #POL-32
+#EV-61 -> #POL-32
+#EV-177 -> #POL-32
+#EV-184-2 -> #POL-32
+#POL-32 -> #CMD-65
+#CMD-65 -> #AGG-Injury-6
 #AGG-Injury-6 -> #EV-87
 #AGG-Injury-6 -> #EV-89-3
-#HS-28 -> #CMD-64
-#EV-87-2 -> #POL-31
-#EV-86-4 -> #POL-31
-#POL-31 -> #CMD-66
-#CMD-66 -> #AGG-Injury-7
+#HS-28 -> #CMD-65
+#EV-87-2 -> #POL-33
+#EV-86-4 -> #POL-33
+#POL-33 -> #CMD-67
+#CMD-67 -> #AGG-Injury-7
 #AGG-Injury-7 -> #EV-88-2
 #AGG-Injury-7 -> #EV-92-3
-#EV-60-2 -> #POL-32
-#EV-48-6 -> #POL-32
-#POL-32 -> #CMD-67
-#CMD-67 -> #AGG-Illness-5
+#EV-60-2 -> #POL-34
+#EV-48-6 -> #POL-34
+#POL-34 -> #CMD-68
+#CMD-68 -> #AGG-Illness-5
 #AGG-Illness-5 -> #EV-87-3
 #AGG-Illness-5 -> #EV-88-3
 #AGG-Illness-5 -> #EV-92-4
-#EV-81-5 -> #POL-33
-#EV-82-3 -> #POL-33
-#EV-183 -> #POL-33
-#POL-33 -> #CMD-68
-#CMD-68 -> #AGG-FitnessEstimate
+#EV-81-5 -> #POL-35
+#EV-82-3 -> #POL-35
+#EV-185 -> #POL-35
+#POL-35 -> #CMD-69
+#CMD-69 -> #AGG-FitnessEstimate
 #AGG-FitnessEstimate -> #EV-90
-#RM-18 -> #POL-34
-#EV-90-2 -> #POL-34
-#POL-34 -> #CMD-69
-#CMD-69 -> #AGG-FitnessEstimate-2
+#RM-19 -> #POL-36
+#EV-90-2 -> #POL-36
+#POL-36 -> #CMD-70
+#CMD-70 -> #AGG-FitnessEstimate-2
 #AGG-FitnessEstimate-2 -> #EV-91

@@ -12,20 +12,20 @@ This is the one place where training changes nutrition. The process starts with 
 
 ## Flow
 
-1. The athlete sets a base target from a chosen date (`CMD-99`).
-2. Whenever that day's training, the base target or the body weight changes, `POL-44` recalculates the target (`CMD-100` → `EV-140`).
+1. The athlete sets a base target from a chosen date (`CMD-100`).
+2. Whenever that day's training, the base target or the body weight changes, `POL-46` recalculates the target (`CMD-101` → `EV-140`).
 3. Before a session is done, its planned load counts. Once its activity is imported, the actual values count.
-4. At 23:59, `POL-45` freezes the target (`CMD-101`). Later imports don't change it.
-5. On a race day, the athlete logs in-race fuelling (`CMD-102`).
+4. At 23:59, `POL-47` freezes the target (`CMD-102`). Later imports don't change it.
+5. On a race day, the athlete logs in-race fuelling (`CMD-103`).
 
 ## Commands
 
 | ID | Command | Actor / trigger | Aggregate | Preconditions and invariants | Events |
 |---|---|---|---|---|---|
-| `CMD-99` | Set base target | Athlete | `AGG-BaseTarget` | F10. Kcal, and optionally protein, carbohydrate and fat, from a chosen date. Not from a past date. | `EV-139` Base target set |
-| `CMD-100` | Adjust daily target | `POL-44` | `AGG-DailyTarget` | F34. Today or later, and not frozen. Needs a base target. | `EV-140` Daily target adjusted |
-| `CMD-101` | Freeze daily target | `POL-45` | `AGG-DailyTarget` | F34. Once per day. | `EV-147` Daily target frozen |
-| `CMD-102` | Log in-race fuelling | Athlete | `AGG-ScheduledMeal` | F30, F34. On a race day. Stored as an eaten catering-type meal with its entered values. | `EV-144` In-race fuelling logged |
+| `CMD-100` | Set base target | Athlete | `AGG-BaseTarget` | F10. Kcal, and optionally protein, carbohydrate and fat, from a chosen date. Not from a past date. | `EV-139` Base target set |
+| `CMD-101` | Adjust daily target | `POL-46` | `AGG-DailyTarget` | F34. Today or later, and not frozen. Needs a base target. | `EV-140` Daily target adjusted |
+| `CMD-102` | Freeze daily target | `POL-47` | `AGG-DailyTarget` | F34. Once per day. | `EV-147` Daily target frozen |
+| `CMD-103` | Log in-race fuelling | Athlete | `AGG-ScheduledMeal` | F30, F34. On a race day. Stored as an eaten catering-type meal with its entered values. | `EV-144` In-race fuelling logged |
 
 ## Aggregates
 
@@ -42,9 +42,9 @@ Defined in another file: `AGG-ScheduledMeal` ([meal-to-table](meal-to-table.md))
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Open: CMD-100 Adjust daily target / EV-140
-  Open --> Open: CMD-100 Adjust daily target / EV-140
-  Open --> Frozen: CMD-101 Freeze daily target / EV-147
+  [*] --> Open: CMD-101 Adjust daily target / EV-140
+  Open --> Open: CMD-101 Adjust daily target / EV-140
+  Open --> Frozen: CMD-102 Freeze daily target / EV-147
   Frozen --> [*]
 ```
 
@@ -81,15 +81,15 @@ The kcal target isn't recalculated from the macros. When the table raises carboh
 
 | ID | Policy | Trigger event | Command it issues |
 |---|---|---|---|
-| `POL-44` | When a day's training, base or weight changes, recalculate | `EV-25` Plan generated, `EV-36` Session edited by hand, `EV-46` Session downgraded, `EV-51` Swap accepted, `EV-55` Session ruled out for avalanche, `EV-57` Activity imported, `EV-59` Unplanned activity recorded, `EV-60` Session completed, `EV-64` Match changed by hand, `EV-65` Activity removed, `EV-73` Session skipped, `EV-74` Session missed, `EV-75` Plan re-planned, `EV-139` Base target set, `EV-145` Weight imported, `EV-146` Weight entered by hand, `EV-165` Downgraded session restored, `EV-169` Session reinstated, `EV-167` Replacement session planned, `EV-175` Activity logged by hand, `EV-177` Session completion undone | `CMD-100` Adjust daily target |
-| `POL-45` | When the local day ends, freeze its target | `EV-187` Local day ending | `CMD-101` Freeze daily target |
+| `POL-46` | When a day's training, base or weight changes, recalculate | `EV-25` Plan generated, `EV-36` Session edited by hand, `EV-46` Session downgraded, `EV-51` Swap accepted, `EV-55` Session ruled out for avalanche, `EV-57` Activity imported, `EV-59` Unplanned activity recorded, `EV-60` Session completed, `EV-64` Match changed by hand, `EV-65` Activity removed, `EV-73` Session skipped, `EV-74` Session missed, `EV-75` Plan re-planned, `EV-139` Base target set, `EV-145` Weight imported, `EV-146` Weight entered by hand, `EV-165` Downgraded session restored, `EV-171` Session reinstated, `EV-169` Replacement session planned, `EV-177` Activity logged by hand, `EV-179` Session completion undone | `CMD-101` Adjust daily target |
+| `POL-47` | When the local day ends, freeze its target | `EV-189` Local day ending | `CMD-102` Freeze daily target |
 
 ## Read models
 
 | ID | Read model | Built from | Used by |
 |---|---|---|---|
-| `RM-24` | Day's training: sessions with class, minutes, and planned or actual kcal | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-75`, `EV-167`, `EV-177` | `POL-44` |
-| `RM-25` | Day's target: the values, with the reason for its adjustment | `EV-139`, `EV-140`, `EV-147` | Athlete, before `CMD-99` Set base target |
+| `RM-25` | Day's training: sessions with class, minutes, and planned or actual kcal | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-75`, `EV-169`, `EV-179` | `POL-46` |
+| `RM-26` | Day's target: the values, with the reason for its adjustment | `EV-139`, `EV-140`, `EV-147` | Athlete, before `CMD-100` Set base target |
 
 ## External systems
 
@@ -103,20 +103,20 @@ None. The carbohydrate rule and table answer what `HS-15` left to this stage.
 
 | ID | Event | Triggered by | Upstream IDs |
 |---|---|---|---|
-| `EV-187` | Local day ending | Clock: 23:59 local | F34 |
+| `EV-189` | Local day ending | Clock: 23:59 local | F34 |
 
 ## ID table
 
 | ID | Name | Upstream IDs |
 |---|---|---|
-| `CMD-99` | Set base target | F10, `EV-139` |
-| `CMD-100` | Adjust daily target | F34, `EV-140` |
-| `CMD-101` | Freeze daily target | F34, `EV-147` |
-| `CMD-102` | Log in-race fuelling | F30, F34, `EV-144` |
-| `POL-44` | When a day's training, base or weight changes, recalculate | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-64`, `EV-65`, `EV-73`, `EV-74`, `EV-75`, `EV-139`, `EV-145`, `EV-146`, `EV-165`, `EV-169`, `EV-167`, `EV-175`, `EV-177` → `CMD-100` |
-| `POL-45` | When the local day ends, freeze its target | `EV-187` → `CMD-101` |
-| `RM-24` | Day's training | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-75`, `EV-167`, `EV-177` |
-| `RM-25` | Day's target | `EV-139`, `EV-140`, `EV-147` |
-| `AGG-BaseTarget` | Base target | `CMD-99` |
-| `AGG-DailyTarget` | Daily target | `CMD-100`, `CMD-101` |
-| `EV-187` | Local day ending | F34 |
+| `CMD-100` | Set base target | F10, `EV-139` |
+| `CMD-101` | Adjust daily target | F34, `EV-140` |
+| `CMD-102` | Freeze daily target | F34, `EV-147` |
+| `CMD-103` | Log in-race fuelling | F30, F34, `EV-144` |
+| `POL-46` | When a day's training, base or weight changes, recalculate | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-64`, `EV-65`, `EV-73`, `EV-74`, `EV-75`, `EV-139`, `EV-145`, `EV-146`, `EV-165`, `EV-171`, `EV-169`, `EV-177`, `EV-179` → `CMD-101` |
+| `POL-47` | When the local day ends, freeze its target | `EV-189` → `CMD-102` |
+| `RM-25` | Day's training | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-57`, `EV-59`, `EV-60`, `EV-75`, `EV-169`, `EV-179` |
+| `RM-26` | Day's target | `EV-139`, `EV-140`, `EV-147` |
+| `AGG-BaseTarget` | Base target | `CMD-100` |
+| `AGG-DailyTarget` | Daily target | `CMD-101`, `CMD-102` |
+| `EV-189` | Local day ending | F34 |

@@ -6,164 +6,164 @@ level design
 // Columns: trigger event, actor or policy, command, aggregate, events, external system.
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
-readmodel Connection status [300, 220] (id RM-14)
+readmodel Connection status [300, 220] (id RM-15)
 actor Athlete [300, 360] (id actor-athlete)
-command Connect Garmin [520, 360] (id CMD-35)
+command Connect Garmin [520, 360] (id CMD-36)
 aggregate Garmin connection [740, 360] (id AGG-GarminConnection)
 event Garmin connected [960, 360] (id EV-06)
 external Garmin Personal API [1180, 360] (id ext-garmin-personal-api)
 actor Athlete [300, 500] (id actor-athlete-2)
-command Disconnect Garmin [520, 500] (id CMD-36)
+command Disconnect Garmin [520, 500] (id CMD-37)
 aggregate Garmin connection [740, 500] (id AGG-GarminConnection-2)
 event Garmin disconnected [960, 500] (id EV-149)
 actor Athlete [300, 640] (id actor-athlete-3)
-command Log activity by hand [520, 640] (id CMD-41)
+command Log activity by hand [520, 640] (id CMD-42)
 aggregate Activity [740, 640] (id AGG-Activity)
-event Activity logged by hand [960, 640] (id EV-175)
+event Activity logged by hand [960, 640] (id EV-177)
 hotspot HS-27 No Garmin? Log by hand [520, 780] (id HS-27)
 actor Athlete [300, 920] (id actor-athlete-4)
-command Change match by hand [520, 920] (id CMD-44)
+command Change match by hand [520, 920] (id CMD-45)
 aggregate Activity [740, 920] (id AGG-Activity-2)
 event Match changed by hand [960, 920] (id EV-64)
-readmodel RPE queue [300, 1060] (id RM-12)
-readmodel Load and fatigue [520, 1060] (id RM-13)
+readmodel RPE queue [300, 1060] (id RM-13)
+readmodel Load and fatigue [520, 1060] (id RM-14)
 actor Athlete [300, 1200] (id actor-athlete-5)
-command Record session RPE [520, 1200] (id CMD-47)
+command Record session RPE [520, 1200] (id CMD-48)
 aggregate Activity [740, 1200] (id AGG-Activity-3)
 event Session RPE recorded [960, 1200] (id EV-61)
-policy When Garmin is connected, backfill 90 days [300, 1340] (id POL-15)
+policy When Garmin is connected, backfill 90 days [300, 1340] (id POL-17)
 event Garmin connected [80, 1340] (id EV-06-2)
-command Backfill Garmin history [520, 1340] (id CMD-37)
+command Backfill Garmin history [520, 1340] (id CMD-38)
 aggregate Garmin connection [740, 1340] (id AGG-GarminConnection-3)
 event Garmin history backfilled [960, 1340] (id EV-07)
-policy When an import is due or the key is new, import from Garmin [300, 1480] (id POL-16)
-event Garmin import due [80, 1480] (id EV-178)
+policy When an import is due or the key is new, import from Garmin [300, 1480] (id POL-18)
+event Garmin import due [80, 1480] (id EV-180)
 event Garmin connected [80, 1620] (id EV-06-3)
-command Import overnight data [520, 1480] (id CMD-38)
+command Import overnight data [520, 1480] (id CMD-39)
 aggregate Overnight data [740, 1480] (id AGG-OvernightData)
 event Overnight data imported [960, 1480] (id EV-44)
 external Garmin Personal API [1180, 1480] (id ext-garmin-personal-api-2)
-command Import activities [520, 1620] (id CMD-39)
+command Import activities [520, 1620] (id CMD-40)
 aggregate Activity [740, 1620] (id AGG-Activity-4)
 event Activity imported [960, 1620] (id EV-57)
 event Activity removed [960, 1760] (id EV-65)
 external Garmin Personal API [1180, 1620] (id ext-garmin-personal-api-3)
-policy When an import run ends, record its result [300, 1900] (id POL-17)
-event Garmin import run ended [80, 1900] (id EV-179)
-command Close import run [520, 1900] (id CMD-40)
+policy When an import run ends, record its result [300, 1900] (id POL-19)
+event Garmin import run ended [80, 1900] (id EV-181)
+command Close import run [520, 1900] (id CMD-41)
 aggregate Garmin connection [740, 1900] (id AGG-GarminConnection-4)
 event Garmin sync failed [960, 1900] (id EV-148)
-event Garmin sync restored [960, 2040] (id EV-174)
-policy When an activity is imported, merge the manual one it duplicates [300, 2180] (id POL-18)
+event Garmin sync restored [960, 2040] (id EV-176)
+policy When an activity is imported, merge the manual one it duplicates [300, 2180] (id POL-20)
 event Activity imported [80, 2180] (id EV-57-2)
-command Merge manual activity [520, 2180] (id CMD-42)
+command Merge manual activity [520, 2180] (id CMD-43)
 aggregate Activity [740, 2180] (id AGG-Activity-5)
-event Manual activity merged [960, 2180] (id EV-176)
-readmodel Open sessions [300, 2320] (id RM-11)
-policy When an activity is new and has no match, match it [300, 2460] (id POL-19)
+event Manual activity merged [960, 2180] (id EV-178)
+readmodel Open sessions [300, 2320] (id RM-12)
+policy When an activity is new and has no match, match it [300, 2460] (id POL-21)
 event Activity imported [80, 2460] (id EV-57-3)
-event Activity logged by hand [80, 2600] (id EV-175-2)
-command Match activity [520, 2460] (id CMD-43)
+event Activity logged by hand [80, 2600] (id EV-177-2)
+command Match activity [520, 2460] (id CMD-44)
 aggregate Activity [740, 2460] (id AGG-Activity-6)
 event Activity matched [960, 2460] (id EV-58)
 event Unplanned activity recorded [960, 2600] (id EV-59)
-policy When an activity is matched, complete the session [300, 2740] (id POL-20)
+policy When an activity is matched, complete the session [300, 2740] (id POL-22)
 event Activity matched [80, 2740] (id EV-58-2)
 event Match changed by hand [80, 2880] (id EV-64-2)
-command Complete session [520, 2740] (id CMD-45)
+command Complete session [520, 2740] (id CMD-46)
 aggregate Training plan [740, 2740] (id AGG-TrainingPlan)
 event Session completed [960, 2740] (id EV-60)
-policy When a match is gone, undo the completion [300, 3020] (id POL-21)
+policy When a match is gone, undo the completion [300, 3020] (id POL-23)
 event Match changed by hand [80, 3020] (id EV-64-3)
 event Activity removed [80, 3160] (id EV-65-2)
-command Undo session completion [520, 3020] (id CMD-46)
+command Undo session completion [520, 3020] (id CMD-47)
 aggregate Training plan [740, 3020] (id AGG-TrainingPlan-2)
-event Session completion undone [960, 3020] (id EV-177)
-policy When an activity or its RPE changes, record the load [300, 3440] (id POL-22)
+event Session completion undone [960, 3020] (id EV-179)
+policy When an activity or its RPE changes, record the load [300, 3440] (id POL-24)
 event Unplanned activity recorded [80, 3300] (id EV-59-2)
 event Session completed [80, 3440] (id EV-60-2)
 event Session RPE recorded [80, 3580] (id EV-61-2)
-event Manual activity merged [80, 3720] (id EV-176-2)
-command Record session load [520, 3440] (id CMD-48)
+event Manual activity merged [80, 3720] (id EV-178-2)
+command Record session load [520, 3440] (id CMD-49)
 aggregate Activity [740, 3440] (id AGG-Activity-7)
 event Session load recorded [960, 3440] (id EV-62)
-policy When load changes, update the fatigue map [300, 3860] (id POL-23)
+policy When load changes, update the fatigue map [300, 3860] (id POL-25)
 event Session load recorded [80, 3860] (id EV-62-2)
 event Activity removed [80, 4000] (id EV-65-3)
-command Update fatigue map [520, 3860] (id CMD-49)
+command Update fatigue map [520, 3860] (id CMD-50)
 aggregate Fatigue map [740, 3860] (id AGG-FatigueMap)
 event Fatigue map updated [960, 3860] (id EV-63)
 
-#RM-14 -> #actor-athlete
-#actor-athlete -> #CMD-35
-#CMD-35 -> #AGG-GarminConnection
+#RM-15 -> #actor-athlete
+#actor-athlete -> #CMD-36
+#CMD-36 -> #AGG-GarminConnection
 #AGG-GarminConnection -> #EV-06
 #ext-garmin-personal-api -> #EV-06
-#actor-athlete-2 -> #CMD-36
-#CMD-36 -> #AGG-GarminConnection-2
+#actor-athlete-2 -> #CMD-37
+#CMD-37 -> #AGG-GarminConnection-2
 #AGG-GarminConnection-2 -> #EV-149
-#actor-athlete-3 -> #CMD-41
-#CMD-41 -> #AGG-Activity
-#AGG-Activity -> #EV-175
-#HS-27 -> #CMD-41
-#actor-athlete-4 -> #CMD-44
-#CMD-44 -> #AGG-Activity-2
+#actor-athlete-3 -> #CMD-42
+#CMD-42 -> #AGG-Activity
+#AGG-Activity -> #EV-177
+#HS-27 -> #CMD-42
+#actor-athlete-4 -> #CMD-45
+#CMD-45 -> #AGG-Activity-2
 #AGG-Activity-2 -> #EV-64
-#RM-12 -> #actor-athlete-5
 #RM-13 -> #actor-athlete-5
-#actor-athlete-5 -> #CMD-47
-#CMD-47 -> #AGG-Activity-3
+#RM-14 -> #actor-athlete-5
+#actor-athlete-5 -> #CMD-48
+#CMD-48 -> #AGG-Activity-3
 #AGG-Activity-3 -> #EV-61
-#EV-06-2 -> #POL-15
-#POL-15 -> #CMD-37
-#CMD-37 -> #AGG-GarminConnection-3
+#EV-06-2 -> #POL-17
+#POL-17 -> #CMD-38
+#CMD-38 -> #AGG-GarminConnection-3
 #AGG-GarminConnection-3 -> #EV-07
-#EV-178 -> #POL-16
-#EV-06-3 -> #POL-16
-#POL-16 -> #CMD-38
-#CMD-38 -> #AGG-OvernightData
+#EV-180 -> #POL-18
+#EV-06-3 -> #POL-18
+#POL-18 -> #CMD-39
+#CMD-39 -> #AGG-OvernightData
 #AGG-OvernightData -> #EV-44
 #ext-garmin-personal-api-2 -> #EV-44
-#POL-16 -> #CMD-39
-#CMD-39 -> #AGG-Activity-4
+#POL-18 -> #CMD-40
+#CMD-40 -> #AGG-Activity-4
 #AGG-Activity-4 -> #EV-57
 #AGG-Activity-4 -> #EV-65
 #ext-garmin-personal-api-3 -> #EV-57
-#EV-179 -> #POL-17
-#POL-17 -> #CMD-40
-#CMD-40 -> #AGG-GarminConnection-4
+#EV-181 -> #POL-19
+#POL-19 -> #CMD-41
+#CMD-41 -> #AGG-GarminConnection-4
 #AGG-GarminConnection-4 -> #EV-148
-#AGG-GarminConnection-4 -> #EV-174
-#EV-57-2 -> #POL-18
-#POL-18 -> #CMD-42
-#CMD-42 -> #AGG-Activity-5
-#AGG-Activity-5 -> #EV-176
-#RM-11 -> #POL-19
-#EV-57-3 -> #POL-19
-#EV-175-2 -> #POL-19
-#POL-19 -> #CMD-43
-#CMD-43 -> #AGG-Activity-6
+#AGG-GarminConnection-4 -> #EV-176
+#EV-57-2 -> #POL-20
+#POL-20 -> #CMD-43
+#CMD-43 -> #AGG-Activity-5
+#AGG-Activity-5 -> #EV-178
+#RM-12 -> #POL-21
+#EV-57-3 -> #POL-21
+#EV-177-2 -> #POL-21
+#POL-21 -> #CMD-44
+#CMD-44 -> #AGG-Activity-6
 #AGG-Activity-6 -> #EV-58
 #AGG-Activity-6 -> #EV-59
-#EV-58-2 -> #POL-20
-#EV-64-2 -> #POL-20
-#POL-20 -> #CMD-45
-#CMD-45 -> #AGG-TrainingPlan
+#EV-58-2 -> #POL-22
+#EV-64-2 -> #POL-22
+#POL-22 -> #CMD-46
+#CMD-46 -> #AGG-TrainingPlan
 #AGG-TrainingPlan -> #EV-60
-#EV-64-3 -> #POL-21
-#EV-65-2 -> #POL-21
-#POL-21 -> #CMD-46
-#CMD-46 -> #AGG-TrainingPlan-2
-#AGG-TrainingPlan-2 -> #EV-177
-#EV-59-2 -> #POL-22
-#EV-60-2 -> #POL-22
-#EV-61-2 -> #POL-22
-#EV-176-2 -> #POL-22
-#POL-22 -> #CMD-48
-#CMD-48 -> #AGG-Activity-7
+#EV-64-3 -> #POL-23
+#EV-65-2 -> #POL-23
+#POL-23 -> #CMD-47
+#CMD-47 -> #AGG-TrainingPlan-2
+#AGG-TrainingPlan-2 -> #EV-179
+#EV-59-2 -> #POL-24
+#EV-60-2 -> #POL-24
+#EV-61-2 -> #POL-24
+#EV-178-2 -> #POL-24
+#POL-24 -> #CMD-49
+#CMD-49 -> #AGG-Activity-7
 #AGG-Activity-7 -> #EV-62
-#EV-62-2 -> #POL-23
-#EV-65-3 -> #POL-23
-#POL-23 -> #CMD-49
-#CMD-49 -> #AGG-FatigueMap
+#EV-62-2 -> #POL-25
+#EV-65-3 -> #POL-25
+#POL-25 -> #CMD-50
+#CMD-50 -> #AGG-FatigueMap
 #AGG-FatigueMap -> #EV-63

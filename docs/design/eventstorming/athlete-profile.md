@@ -12,30 +12,30 @@ This supporting process keeps the athlete's thresholds, zones and weight, and de
 
 ## Flow
 
-1. The athlete gives the health-data consent (`CMD-103`).
-2. Garmin values are applied on import (`POL-46`). While a lab value is valid, they are only suggested (`POL-47`).
-3. The athlete enters values (`CMD-104`), records a lab test (`CMD-105`) or logs a drift test (`CMD-111`), and accepts or reverts changes.
-4. Every profile change recalculates the zones (`POL-50`), and an AeT or LTHR change checks the AeT/LT gap (`POL-51`).
-5. Weight comes from Garmin (`POL-53`) or is entered by hand (`CMD-116`).
+1. The athlete gives the health-data consent (`CMD-104`).
+2. Garmin values are applied on import (`POL-48`). While a lab value is valid, they are only suggested (`POL-49`).
+3. The athlete enters values (`CMD-105`), records a lab test (`CMD-106`) or logs a drift test (`CMD-112`), and accepts or reverts changes.
+4. Every profile change recalculates the zones (`POL-52`), and an AeT or LTHR change checks the AeT/LT gap (`POL-53`).
+5. Weight comes from Garmin (`POL-55`) or is entered by hand (`CMD-117`).
 
 ## Commands
 
 | ID | Command | Actor / trigger | Aggregate | Preconditions and invariants | Events |
 |---|---|---|---|---|---|
-| `CMD-103` | Give health-data consent | Athlete | `AGG-HealthConsent` | QA6. Stores the date and the version of the text. Withdrawn only by deleting the tenant. | `EV-03` Health-data consent given |
-| `CMD-104` | Enter profile value | Athlete | `AGG-AthleteProfile` | F17, QA6. Consent was given. Any value, including climbing grades, start date, hang tests and usual weekly running minutes. | `EV-09` Athlete profile updated |
-| `CMD-105` | Record lab test | Athlete | `AGG-AthleteProfile` | F17. Test date, and at least one of VO2max, max HR, LTHR, AeT and threshold pace. | `EV-159` Lab test recorded, `EV-09` Athlete profile updated |
-| `CMD-106` | Apply Garmin profile value | `POL-46`, `POL-49` | `AGG-AthleteProfile` | F17. Newer than the current value, and no valid lab value. | `EV-158` Garmin profile value applied, `EV-09` Athlete profile updated |
-| `CMD-107` | Suggest profile value | `POL-47` | `AGG-AthleteProfile` | F17. A valid lab value exists and Garmin's differs. A newer suggestion replaces the older one. | `EV-11` Profile value suggested |
-| `CMD-108` | Accept suggested value | Athlete | `AGG-AthleteProfile` | F17. From Garmin or from a drift test. | `EV-09` Athlete profile updated |
-| `CMD-109` | Revert profile change | Athlete | `AGG-AthleteProfile` | F17. Automatic changes only. The same Garmin value isn't applied again. | `EV-09` Athlete profile updated |
-| `CMD-110` | Expire lab value | `POL-48` | `AGG-AthleteProfile` | F17. 12 months after the test date *(default)*. | `EV-160` Lab value expired |
-| `CMD-111` | Log AeT drift test | Athlete | `AGG-AthleteProfile` | F17. A steady effort of 40 to 60 min, with the average HR of both halves. | `EV-12` AeT drift test logged, `EV-13` AeT change proposed |
-| `CMD-112` | Check AeT/LT gap | `POL-51` | `AGG-AthleteProfile` | F17. Passed when AeT ≥ 90% of LTHR *(default)*. | `EV-14` AeT/LT gap test passed, `EV-188` AeT/LT gap test failed |
-| `CMD-113` | Recalculate zones | `POL-50` | `AGG-ZoneSet` | F17. Applies from tomorrow. Past sessions keep their zones. | `EV-10` Zones recalculated |
-| `CMD-114` | Send retest reminder | `POL-52` | `AGG-AthleteProfile` | F17. Once per threshold test. | `EV-77` Retest reminder sent |
-| `CMD-115` | Import weight | `POL-53` | `AGG-BodyWeight` | F16, F32. Wins over a manual entry for the same date. | `EV-145` Weight imported |
-| `CMD-116` | Enter weight by hand | Athlete | `AGG-BodyWeight` | F16, QA6. Consent was given. Refused when Garmin has a value for that date. | `EV-146` Weight entered by hand |
+| `CMD-104` | Give health-data consent | Athlete | `AGG-HealthConsent` | QA6. Stores the date and the version of the text. Withdrawn only by deleting the tenant. | `EV-03` Health-data consent given |
+| `CMD-105` | Enter profile value | Athlete | `AGG-AthleteProfile` | F17, QA6. Consent was given. Any value, including climbing grades, start date, hang tests and usual weekly running minutes. | `EV-09` Athlete profile updated |
+| `CMD-106` | Record lab test | Athlete | `AGG-AthleteProfile` | F17. Test date, and at least one of VO2max, max HR, LTHR, AeT and threshold pace. | `EV-159` Lab test recorded, `EV-09` Athlete profile updated |
+| `CMD-107` | Apply Garmin profile value | `POL-48`, `POL-51` | `AGG-AthleteProfile` | F17. Newer than the current value, and no valid lab value. | `EV-158` Garmin profile value applied, `EV-09` Athlete profile updated |
+| `CMD-108` | Suggest profile value | `POL-49` | `AGG-AthleteProfile` | F17. A valid lab value exists and Garmin's differs. A newer suggestion replaces the older one. | `EV-11` Profile value suggested |
+| `CMD-109` | Accept suggested value | Athlete | `AGG-AthleteProfile` | F17. From Garmin or from a drift test. | `EV-09` Athlete profile updated |
+| `CMD-110` | Revert profile change | Athlete | `AGG-AthleteProfile` | F17. Automatic changes only. The same Garmin value isn't applied again. | `EV-09` Athlete profile updated |
+| `CMD-111` | Expire lab value | `POL-50` | `AGG-AthleteProfile` | F17. 12 months after the test date *(default)*. | `EV-160` Lab value expired |
+| `CMD-112` | Log AeT drift test | Athlete | `AGG-AthleteProfile` | F17. A steady effort of 40 to 60 min, with the average HR of both halves. | `EV-12` AeT drift test logged, `EV-13` AeT change proposed |
+| `CMD-113` | Check AeT/LT gap | `POL-53` | `AGG-AthleteProfile` | F17. Passed when AeT ≥ 90% of LTHR *(default)*. | `EV-14` AeT/LT gap test passed, `EV-190` AeT/LT gap test failed |
+| `CMD-114` | Recalculate zones | `POL-52` | `AGG-ZoneSet` | F17. Applies from tomorrow. Past sessions keep their zones. | `EV-10` Zones recalculated |
+| `CMD-115` | Send retest reminder | `POL-54` | `AGG-AthleteProfile` | F17. Once per threshold test. | `EV-77` Retest reminder sent |
+| `CMD-116` | Import weight | `POL-55` | `AGG-BodyWeight` | F16, F32. Wins over a manual entry for the same date. | `EV-145` Weight imported |
+| `CMD-117` | Enter weight by hand | Athlete | `AGG-BodyWeight` | F16, QA6. Consent was given. Refused when Garmin has a value for that date. | `EV-146` Weight entered by hand |
 
 ## Aggregates
 
@@ -64,30 +64,30 @@ A drift test always restarts the 5-month retest reminder. A lab test does so onl
 
 | ID | Policy | Trigger event | Command it issues |
 |---|---|---|---|
-| `POL-46` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07` Garmin history backfilled, `EV-179` Garmin import run ended | `CMD-106` Apply Garmin profile value |
-| `POL-47` | When Garmin differs from a valid lab value, suggest it | `EV-07` Garmin history backfilled, `EV-179` Garmin import run ended | `CMD-107` Suggest profile value |
-| `POL-48` | When a lab value reaches its end date, expire it | `EV-183` Local day started | `CMD-110` Expire lab value |
-| `POL-49` | When a lab value expires, apply Garmin's latest value | `EV-160` Lab value expired | `CMD-106` Apply Garmin profile value |
-| `POL-50` | When a threshold or pace changes, recalculate the zones | `EV-09` Athlete profile updated | `CMD-113` Recalculate zones |
-| `POL-51` | When AeT or LTHR changes, check the gap | `EV-09` Athlete profile updated | `CMD-112` Check AeT/LT gap |
-| `POL-52` | When 5 months have passed since the last threshold test, remind | `EV-183` Local day started | `CMD-114` Send retest reminder |
-| `POL-53` | When an import is due, import the weight | `EV-178` Garmin import due | `CMD-115` Import weight |
+| `POL-48` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07` Garmin history backfilled, `EV-181` Garmin import run ended | `CMD-107` Apply Garmin profile value |
+| `POL-49` | When Garmin differs from a valid lab value, suggest it | `EV-07` Garmin history backfilled, `EV-181` Garmin import run ended | `CMD-108` Suggest profile value |
+| `POL-50` | When a lab value reaches its end date, expire it | `EV-185` Local day started | `CMD-111` Expire lab value |
+| `POL-51` | When a lab value expires, apply Garmin's latest value | `EV-160` Lab value expired | `CMD-107` Apply Garmin profile value |
+| `POL-52` | When a threshold or pace changes, recalculate the zones | `EV-09` Athlete profile updated | `CMD-114` Recalculate zones |
+| `POL-53` | When AeT or LTHR changes, check the gap | `EV-09` Athlete profile updated | `CMD-113` Check AeT/LT gap |
+| `POL-54` | When 5 months have passed since the last threshold test, remind | `EV-185` Local day started | `CMD-115` Send retest reminder |
+| `POL-55` | When an import is due, import the weight | `EV-180` Garmin import due | `CMD-116` Import weight |
 
 ## Read models
 
 | ID | Read model | Built from | Used by |
 |---|---|---|---|
-| `RM-26` | Profile: values with source, date and validity, suggestions and recent changes | `EV-09`, `EV-11`, `EV-13`, `EV-14`, `EV-158`, `EV-159`, `EV-160`, `EV-188` | Athlete, before `CMD-108` Accept suggested value |
-| `RM-27` | Zones: the set in force on a date | `EV-10` | Athlete, after `CMD-104` Enter profile value |
-| `RM-28` | Weight chart: next to kcal adherence, 30 or 90 days | `EV-141`, `EV-145`, `EV-146`, `EV-147` | Athlete, before `CMD-116` Enter weight by hand |
+| `RM-27` | Profile: values with source, date and validity, suggestions and recent changes | `EV-09`, `EV-11`, `EV-13`, `EV-14`, `EV-158`, `EV-159`, `EV-160`, `EV-190` | Athlete, before `CMD-109` Accept suggested value |
+| `RM-28` | Zones: the set in force on a date | `EV-10` | Athlete, after `CMD-105` Enter profile value |
+| `RM-29` | Weight chart: next to kcal adherence, 30 or 90 days | `EV-141`, `EV-145`, `EV-146`, `EV-147` | Athlete, before `CMD-117` Enter weight by hand |
 
 ## External systems
 
 | System | Called by | For |
 |---|---|---|
-| Garmin Personal API | `CMD-115` Import weight | Weight. |
+| Garmin Personal API | `CMD-116` Import weight | Weight. |
 
-Profile values arrive with the import run in [session-to-load](session-to-load.md), and `CMD-106` only uses what is already there. Which profile values Garmin provides is `HS-05` (PA-541). The athlete enters the rest.
+Profile values arrive with the import run in [session-to-load](session-to-load.md), and `CMD-107` only uses what is already there. Which profile values Garmin provides is `HS-05` (PA-541). The athlete enters the rest.
 
 ## Hotspots
 
@@ -97,41 +97,41 @@ None. The owner decided on 2026-12-28 how a drift test relates to a valid lab Ae
 
 | ID | Event | Triggered by | Upstream IDs |
 |---|---|---|---|
-| `EV-188` | AeT/LT gap test failed | `POL-51` | F17, F19 |
+| `EV-190` | AeT/LT gap test failed | `POL-53` | F17, F19 |
 
-After `EV-188`, the planner adds no new weighted carries.
+After `EV-190`, the planner adds no new weighted carries.
 
 ## ID table
 
 | ID | Name | Upstream IDs |
 |---|---|---|
-| `CMD-103` | Give health-data consent | QA6, `EV-03` |
-| `CMD-104` | Enter profile value | F17, QA6, `EV-09` |
-| `CMD-105` | Record lab test | F17, `EV-159`, `EV-09` |
-| `CMD-106` | Apply Garmin profile value | F17, `EV-158`, `EV-09` |
-| `CMD-107` | Suggest profile value | F17, `EV-11` |
-| `CMD-108` | Accept suggested value | F17, `EV-09` |
-| `CMD-109` | Revert profile change | F17, `EV-09` |
-| `CMD-110` | Expire lab value | F17, `EV-160` |
-| `CMD-111` | Log AeT drift test | F17, `EV-12`, `EV-13` |
-| `CMD-112` | Check AeT/LT gap | F17, `EV-14`, `EV-188` |
-| `CMD-113` | Recalculate zones | F17, `EV-10` |
-| `CMD-114` | Send retest reminder | F17, `EV-77` |
-| `CMD-115` | Import weight | F16, F32, `EV-145` |
-| `CMD-116` | Enter weight by hand | F16, QA6, `EV-146` |
-| `POL-46` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07`, `EV-179` → `CMD-106` |
-| `POL-47` | When Garmin differs from a valid lab value, suggest it | `EV-07`, `EV-179` → `CMD-107` |
-| `POL-48` | When a lab value reaches its end date, expire it | `EV-183` → `CMD-110` |
-| `POL-49` | When a lab value expires, apply Garmin's latest value | `EV-160` → `CMD-106` |
-| `POL-50` | When a threshold or pace changes, recalculate the zones | `EV-09` → `CMD-113` |
-| `POL-51` | When AeT or LTHR changes, check the gap | `EV-09` → `CMD-112` |
-| `POL-52` | When 5 months have passed since the last threshold test, remind | `EV-183` → `CMD-114` |
-| `POL-53` | When an import is due, import the weight | `EV-178` → `CMD-115` |
-| `RM-26` | Profile | `EV-09`, `EV-11`, `EV-13`, `EV-14`, `EV-158`, `EV-159`, `EV-160`, `EV-188` |
-| `RM-27` | Zones | `EV-10` |
-| `RM-28` | Weight chart | `EV-141`, `EV-145`, `EV-146`, `EV-147` |
-| `AGG-HealthConsent` | Health consent | `CMD-103` |
-| `AGG-AthleteProfile` | Athlete profile | `CMD-104`, `CMD-105`, `CMD-106`, `CMD-107`, `CMD-108`, `CMD-109`, `CMD-110`, `CMD-111`, `CMD-112`, `CMD-114` |
-| `AGG-ZoneSet` | Zone set | `CMD-113` |
-| `AGG-BodyWeight` | Body weight | `CMD-115`, `CMD-116` |
-| `EV-188` | AeT/LT gap test failed | F17, F19 |
+| `CMD-104` | Give health-data consent | QA6, `EV-03` |
+| `CMD-105` | Enter profile value | F17, QA6, `EV-09` |
+| `CMD-106` | Record lab test | F17, `EV-159`, `EV-09` |
+| `CMD-107` | Apply Garmin profile value | F17, `EV-158`, `EV-09` |
+| `CMD-108` | Suggest profile value | F17, `EV-11` |
+| `CMD-109` | Accept suggested value | F17, `EV-09` |
+| `CMD-110` | Revert profile change | F17, `EV-09` |
+| `CMD-111` | Expire lab value | F17, `EV-160` |
+| `CMD-112` | Log AeT drift test | F17, `EV-12`, `EV-13` |
+| `CMD-113` | Check AeT/LT gap | F17, `EV-14`, `EV-190` |
+| `CMD-114` | Recalculate zones | F17, `EV-10` |
+| `CMD-115` | Send retest reminder | F17, `EV-77` |
+| `CMD-116` | Import weight | F16, F32, `EV-145` |
+| `CMD-117` | Enter weight by hand | F16, QA6, `EV-146` |
+| `POL-48` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07`, `EV-181` → `CMD-107` |
+| `POL-49` | When Garmin differs from a valid lab value, suggest it | `EV-07`, `EV-181` → `CMD-108` |
+| `POL-50` | When a lab value reaches its end date, expire it | `EV-185` → `CMD-111` |
+| `POL-51` | When a lab value expires, apply Garmin's latest value | `EV-160` → `CMD-107` |
+| `POL-52` | When a threshold or pace changes, recalculate the zones | `EV-09` → `CMD-114` |
+| `POL-53` | When AeT or LTHR changes, check the gap | `EV-09` → `CMD-113` |
+| `POL-54` | When 5 months have passed since the last threshold test, remind | `EV-185` → `CMD-115` |
+| `POL-55` | When an import is due, import the weight | `EV-180` → `CMD-116` |
+| `RM-27` | Profile | `EV-09`, `EV-11`, `EV-13`, `EV-14`, `EV-158`, `EV-159`, `EV-160`, `EV-190` |
+| `RM-28` | Zones | `EV-10` |
+| `RM-29` | Weight chart | `EV-141`, `EV-145`, `EV-146`, `EV-147` |
+| `AGG-HealthConsent` | Health consent | `CMD-104` |
+| `AGG-AthleteProfile` | Athlete profile | `CMD-105`, `CMD-106`, `CMD-107`, `CMD-108`, `CMD-109`, `CMD-110`, `CMD-111`, `CMD-112`, `CMD-113`, `CMD-115` |
+| `AGG-ZoneSet` | Zone set | `CMD-114` |
+| `AGG-BodyWeight` | Body weight | `CMD-116`, `CMD-117` |
+| `EV-190` | AeT/LT gap test failed | F17, F19 |

@@ -37,7 +37,7 @@ Readiness, conditions and avalanche changes are in [daily-adaptation](daily-adap
 | `CMD-09` | End Garmin Coach pattern | Athlete | `AGG-CoachPattern` | F21. Needs an end date. The app tells the athlete to stop the plan in Garmin too. | `EV-30` Garmin Coach pattern ended |
 | `CMD-10` | Set session budget | Athlete | `AGG-SessionBudget` | F20. Sessions per week, optionally hours. A default, or an override for one week. | `EV-31` Session budget set |
 | `CMD-11` | Generate plan | `POL-01` | `AGG-TrainingPlan` | F19–F22. Replaces future sessions from tomorrow and keeps locked and fixed ones. The same inputs give the same plan. Every session has a reason. | `EV-25` Plan generated, `EV-26` Base phase shortened, `EV-27` Maintenance started, `EV-32` Session dropped, `EV-33` Over-budget warning raised |
-| `CMD-12` | Re-plan | `POL-02`, `POL-03`, `POL-27` | `AGG-TrainingPlan` | F35. Changes only the horizon its trigger allows. Never touches past days, or today after a session's start. Missed work is never crammed in (F20). Sessions a restriction forbids are cancelled, also locked, fixed and Coach ones, and get a substitute (`HS-30`). | `EV-75` Plan re-planned, `EV-76` Session cancelled by re-plan, `EV-26` Base phase shortened, `EV-27` Maintenance started, `EV-32` Session dropped, `EV-33` Over-budget warning raised |
+| `CMD-12` | Re-plan | `POL-02`, `POL-03`, `POL-29` | `AGG-TrainingPlan` | F35. Changes only the horizon its trigger allows. Never touches past days, or today after a session's start. Missed work is never crammed in (F20). Sessions a restriction forbids are cancelled, also locked, fixed and Coach ones, and get a substitute (`HS-30`). | `EV-75` Plan re-planned, `EV-76` Session cancelled by re-plan, `EV-26` Base phase shortened, `EV-27` Maintenance started, `EV-32` Session dropped, `EV-33` Over-budget warning raised |
 | `CMD-13` | Insert recovery block | `POL-05` | `AGG-TrainingPlan` | F18, F31. One block per goal: 1 week after an A goal, 2 to 4 weeks after an expedition, 2 weeks when it was cut short. | `EV-107` Recovery block inserted |
 | `CMD-14` | Shorten recovery block | Athlete | `AGG-TrainingPlan` | F31. Only the block after an expedition, and only its remaining days. | `EV-164` Recovery block shortened |
 | `CMD-15` | Edit session by hand | Athlete | `AGG-TrainingPlan` | F35. Move, resize, add or delete a future session. Breaking a [hard] rule needs a confirmation. Breaking a safety rule is refused. Not for fixed appointments or Coach runs, which change at their source. | `EV-36` Session edited by hand, `EV-37` Hard rule overridden, `EV-38` Session locked |
@@ -65,14 +65,14 @@ A planned session inside `AGG-TrainingPlan`. `Modified`, `AwaitingBulletin`, `No
 ```mermaid
 stateDiagram-v2
   [*] --> Planned: CMD-11 Generate plan, CMD-12 Re-plan or CMD-15 Edit session by hand
-  Planned --> Completed: CMD-45 Complete session / EV-60
+  Planned --> Completed: CMD-46 Complete session / EV-60
   Planned --> Missed: CMD-20 Mark session missed / EV-74
   Planned --> Skipped: CMD-19 Skip session / EV-73
-  Planned --> Cancelled: CMD-12 Re-plan / EV-76 or CMD-32 Check avalanche danger / EV-55
-  Cancelled --> Planned: CMD-34 Reinstate session / EV-169
-  Missed --> Completed: CMD-45 Complete session / EV-60
-  Skipped --> Completed: CMD-45 Complete session / EV-60
-  Completed --> Planned: CMD-46 Undo session completion / EV-177
+  Planned --> Cancelled: CMD-12 Re-plan / EV-76 or CMD-33 Check avalanche danger / EV-55
+  Cancelled --> Planned: CMD-35 Reinstate session / EV-171
+  Missed --> Completed: CMD-46 Complete session / EV-60
+  Skipped --> Completed: CMD-46 Complete session / EV-60
+  Completed --> Planned: CMD-47 Undo session completion / EV-179
 ```
 
 ## Planning rules
@@ -115,7 +115,7 @@ What a strength session contains is in [strength-climbing-mobility](strength-cli
 - [hard] They are also at most 1.30 × the load week before the reference week.
 - Both caps use minutes actually **completed**, so a missed week lowers the next cap instead of being caught up. For weeks that haven't been run yet, the planned minutes stand in. Each re-plan replaces them with completed ones.
 - Weekly vert growth (+10%) uses the same reference week.
-- With no completed running, not even in the 90-day backfill, the athlete enters their usual weekly running minutes as a baseline (`CMD-104`).
+- With no completed running, not even in the 90-day backfill, the athlete enters their usual weekly running minutes as a baseline (`CMD-105`).
 - **During an injury return**, the return protocol's limits replace both caps for running (`HS-32`). Once the injury is resolved, the caps apply again, and the last completed week is the reference.
 - **Maintenance keeps growing** under these caps (owner, 2026-12-28). Only the session budget, availability and the long-run cap stop it. The recovery week still applies.
 
@@ -133,9 +133,9 @@ What a strength session contains is in [strength-climbing-mobility](strength-cli
 |---|---|---|
 | Goal, itinerary, budget, appointment, availability, setting, condition rules, zone, travel, Coach pattern | `POL-02` | from tomorrow |
 | Missed session | `POL-03` | the rest of the week |
-| Injury, illness, red flag, stage change | `POL-27` | from today, for the affected sports |
+| Injury, illness, red flag, stage change | `POL-29` | from today, for the affected sports |
 
-Readiness and avalanche change single sessions directly, without a re-plan. A session ruled out for avalanche gets its replacement from `CMD-33`. Several triggers on one day are handled one after another, and each makes its own version.
+Readiness and avalanche change single sessions directly, without a re-plan. A session ruled out for avalanche gets its replacement from `CMD-34`. Several triggers on one day are handled one after another, and each makes its own version.
 
 ## Policies
 
@@ -144,10 +144,10 @@ Readiness and avalanche change single sessions directly, without a re-plan. A se
 | `POL-01` | When a goal or the first availability is set, generate the plan | `EV-22` Goal set, `EV-15` Availability set | `CMD-11` Generate plan |
 | `POL-02` | When a planning input changes, re-plan from tomorrow | `EV-02` Settings changed, `EV-10` Zones recalculated, `EV-15` Availability set, `EV-16` Fixed appointment added, `EV-17` Fixed appointment changed, `EV-18` Garmin Coach pattern entered, `EV-20` Condition rules changed, `EV-23` Goal changed, `EV-24` Goal deleted, `EV-29` Goal pack weight updated, `EV-30` Garmin Coach pattern ended, `EV-31` Session budget set, `EV-98` Travel period added, `EV-99` Travel period changed or deleted, `EV-102` Itinerary entered, `EV-107` Recovery block inserted, `EV-164` Recovery block shortened | `CMD-12` Re-plan |
 | `POL-03` | When a session is missed, re-plan the rest of the week | `EV-74` Session missed | `CMD-12` Re-plan |
-| `POL-04` | When the match deadline has passed, mark the session missed | `EV-163` Match deadline passed, `EV-174` Garmin sync restored | `CMD-20` Mark session missed |
+| `POL-04` | When the match deadline has passed, mark the session missed | `EV-163` Match deadline passed, `EV-176` Garmin sync restored | `CMD-20` Mark session missed |
 | `POL-05` | When an A goal or an expedition is over, insert recovery | `EV-106` Goal result recorded, `EV-105` Expedition ended | `CMD-13` Insert recovery block |
 
-`EV-02` re-plans only when the changed setting is a training setting. Meal settings don't.
+`EV-02` re-plans only when the changed setting is a training setting. Meal settings and the sleep goal don't.
 
 ## Read models
 
@@ -213,19 +213,19 @@ These small points weren't in the spec, and the model fills them as follows:
 | `POL-01` | When a goal or the first availability is set, generate the plan | `EV-22`, `EV-15` → `CMD-11` |
 | `POL-02` | When a planning input changes, re-plan from tomorrow | `EV-02`, `EV-10`, `EV-15`, `EV-16`, `EV-17`, `EV-18`, `EV-20`, `EV-23`, `EV-24`, `EV-29`, `EV-30`, `EV-31`, `EV-98`, `EV-99`, `EV-102`, `EV-107`, `EV-164` → `CMD-12` |
 | `POL-03` | When a session is missed, re-plan the rest of the week | `EV-74` → `CMD-12` |
-| `POL-04` | When the match deadline has passed, mark the session missed | `EV-163`, `EV-174` → `CMD-20` |
+| `POL-04` | When the match deadline has passed, mark the session missed | `EV-163`, `EV-176` → `CMD-20` |
 | `POL-05` | When an A goal or an expedition is over, insert recovery | `EV-106`, `EV-105` → `CMD-13` |
 | `RM-01` | Planning inputs | `EV-09`, `EV-10`, `EV-14`, `EV-15`, `EV-16`, `EV-17`, `EV-18`, `EV-20`, `EV-22`, `EV-31`, `EV-62`, `EV-68`, `EV-69`, `EV-84`, `EV-98`, `EV-102` |
 | `RM-02` | Plan calendar | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-60`, `EV-73`, `EV-74`, `EV-75` |
 | `RM-03` | Rule check | `EV-25`, `EV-75`, `EV-84`, `EV-55` |
 | `RM-04` | Season timeline | `EV-20`, `EV-22`, `EV-23`, `EV-24`, `EV-25`, `EV-26`, `EV-98`, `EV-99`, `EV-107` |
 | `RM-05` | Plan versions | `EV-25`, `EV-36`, `EV-75`, `EV-76` |
-| `AGG-Goal` | Goal | `CMD-01`, `CMD-02`, `CMD-03`, `CMD-04`, `CMD-145` |
+| `AGG-Goal` | Goal | `CMD-01`, `CMD-02`, `CMD-03`, `CMD-04`, `CMD-146` |
 | `AGG-Availability` | Availability | `CMD-05` |
 | `AGG-FixedAppointment` | Fixed appointment | `CMD-06`, `CMD-07` |
 | `AGG-CoachPattern` | Coach pattern | `CMD-08`, `CMD-09` |
 | `AGG-SessionBudget` | Session budget | `CMD-10` |
-| `AGG-TrainingPlan` | Training plan | `CMD-11`, `CMD-12`, `CMD-13`, `CMD-14`, `CMD-15`, `CMD-16`, `CMD-17`, `CMD-18`, `CMD-19`, `CMD-20`, `CMD-24`, `CMD-25`, `CMD-26`, `CMD-28`, `CMD-29`, `CMD-30`, `CMD-32`, `CMD-33`, `CMD-34`, `CMD-45`, `CMD-46`, `CMD-161` |
+| `AGG-TrainingPlan` | Training plan | `CMD-11`, `CMD-12`, `CMD-13`, `CMD-14`, `CMD-15`, `CMD-16`, `CMD-17`, `CMD-18`, `CMD-19`, `CMD-20`, `CMD-25`, `CMD-26`, `CMD-27`, `CMD-29`, `CMD-30`, `CMD-31`, `CMD-33`, `CMD-34`, `CMD-35`, `CMD-46`, `CMD-47`, `CMD-162` |
 | `EV-163` | Match deadline passed | F35 |
 | `EV-164` | Recovery block shortened | F31 |
 | `HS-24` | The growth caps would shrink volume after every recovery week. What do they compare against? (resolved) | F19 |
