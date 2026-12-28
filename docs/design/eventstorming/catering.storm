@@ -1,0 +1,41 @@
+title CrossPeak: catering
+level design
+
+// Lists the same IDs as catering.md.
+// Layout: agentic-development/templates/design/README.md. Cell = 220 x 140; sticky centre x = 80 + 220 * column, y = 80 + 140 * row.
+// Columns: trigger event, actor or policy, command, aggregate, events, external system.
+// A command is drawn with its aggregate and events once; later uses show only the command.
+
+actor Athlete [300, 220] (id actor-athlete)
+command Save catering provider [520, 220] (id CMD-155)
+aggregate Catering provider [740, 220] (id AGG-CateringProvider)
+event Catering provider saved [960, 220] (id EV-116)
+actor Athlete [300, 360] (id actor-athlete-2)
+command Save catering order [520, 360] (id CMD-156)
+aggregate Catering order [740, 360] (id AGG-CateringOrder)
+event Catering order saved [960, 360] (id EV-117)
+actor Athlete [300, 500] (id actor-athlete-3)
+command Mark catering day chosen [520, 500] (id CMD-157)
+aggregate Catering order [740, 500] (id AGG-CateringOrder-2)
+event Catering day marked chosen [960, 500] (id EV-118)
+readmodel Covered days [300, 640] (id RM-40)
+policy When a choice deadline is due, remind the athlete [300, 780] (id POL-73)
+event Catering choice deadline due [80, 780] (id EV-197)
+command Send catering choice reminder [520, 780] (id CMD-158)
+aggregate Catering order [740, 780] (id AGG-CateringOrder-3)
+event Catering choice reminder sent [960, 780] (id EV-119)
+
+#actor-athlete -> #CMD-155
+#CMD-155 -> #AGG-CateringProvider
+#AGG-CateringProvider -> #EV-116
+#actor-athlete-2 -> #CMD-156
+#CMD-156 -> #AGG-CateringOrder
+#AGG-CateringOrder -> #EV-117
+#actor-athlete-3 -> #CMD-157
+#CMD-157 -> #AGG-CateringOrder-2
+#AGG-CateringOrder-2 -> #EV-118
+#RM-40 -> #POL-73
+#EV-197 -> #POL-73
+#POL-73 -> #CMD-158
+#CMD-158 -> #AGG-CateringOrder-3
+#AGG-CateringOrder-3 -> #EV-119

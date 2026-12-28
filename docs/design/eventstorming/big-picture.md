@@ -1,7 +1,7 @@
 # CrossPeak: Big-picture EventStorming
 
 **Date**: 2026-12-27
-**Status**: approved by the owner (2026-12-27)
+**Status**: approved by the owner (2026-12-27). **Amended 2026-12-28**: tenant data deletion no longer waits for intervals.icu (`HS-29`, PA-531), and F43 (body goal) is listed.
 **Pipeline stage**: 2 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: [`docs/design-spec.md`](../../design-spec.md) (2026-12-24, amended 2026-12-27); ADR-0001 to ADR-0008
 **Jira**: PA-530 (epic PA-527)
@@ -301,8 +301,8 @@ Connections, offline use and leaving.
 | `EV-153` | Offline check-in applied | iOS app, back online | Keeps its local timestamp. |
 | `EV-154` | Offline edit rejected | iOS app, back online | The session changed on the server meanwhile. |
 | `EV-155` | Tenant deletion requested | Athlete | Also withdraws the health-data consent. |
-| `EV-156` | Bridge workouts deleted | Policy, after `EV-155` Tenant deletion requested | On intervals.icu. |
-| `EV-157` | Tenant data deleted ⭐ | Policy, after `EV-156` Bridge workouts deleted |  |
+| `EV-156` | Bridge workouts deleted | Policy, after `EV-155` Tenant deletion requested | On intervals.icu, through an outbox that retries until it succeeds. |
+| `EV-157` | Tenant data deleted ⭐ | Policy, after `EV-155` Tenant deletion requested | Doesn't wait for `EV-156`. |
 
 ⭐ marks a pivotal event. "Policy" means one of the policies below.
 
@@ -437,6 +437,7 @@ Candidates only. Stage 4 decides the bounded contexts and modules. The pattern n
 | F40 Morning brief | `EV-56` |
 | F41 Fitness-loss estimate | `EV-90`, `EV-91` |
 | F42 Goal retrospective | `EV-60`, `EV-62`, `EV-73`, `EV-74`, `EV-81`, `EV-82`, `EV-106`, `EV-108`, `EV-109` |
+| F43 Body goal (added in stage 3) | `EV-139`, `EV-140`, `EV-145`, `EV-146`; its own events are in [`daily-fuelling.md`](daily-fuelling.md#new-events) |
 
 Events outside the numbered features come from the spec's *Users* section (tenancy) and from QA4, QA6 and QA8.
 

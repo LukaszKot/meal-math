@@ -1,0 +1,244 @@
+title CrossPeak: plan generation
+level design
+
+// Lists the same IDs as plan-generation.md.
+// Layout: agentic-development/templates/design/README.md. Cell = 220 x 140; sticky centre x = 80 + 220 * column, y = 80 + 140 * row.
+// Columns: trigger event, actor or policy, command, aggregate, events, external system.
+// A command is drawn with its aggregate and events once; later uses show only the command.
+
+readmodel Season timeline [300, 220] (id RM-04)
+actor Athlete [300, 360] (id actor-athlete)
+command Set goal [520, 360] (id CMD-01)
+aggregate Goal [740, 360] (id AGG-Goal)
+event Goal set [960, 360] (id EV-22)
+actor Athlete [300, 500] (id actor-athlete-2)
+command Change goal [520, 500] (id CMD-02)
+aggregate Goal [740, 500] (id AGG-Goal-2)
+event Goal changed [960, 500] (id EV-23)
+actor Athlete [300, 640] (id actor-athlete-3)
+command Delete goal [520, 640] (id CMD-03)
+aggregate Goal [740, 640] (id AGG-Goal-3)
+event Goal deleted [960, 640] (id EV-24)
+actor Athlete [300, 780] (id actor-athlete-4)
+command Apply pack weight to goal [520, 780] (id CMD-04)
+aggregate Goal [740, 780] (id AGG-Goal-4)
+event Goal pack weight updated [960, 780] (id EV-29)
+actor Athlete [300, 920] (id actor-athlete-5)
+command Set availability [520, 920] (id CMD-05)
+aggregate Availability [740, 920] (id AGG-Availability)
+event Availability set [960, 920] (id EV-15)
+actor Athlete [300, 1060] (id actor-athlete-6)
+command Add fixed appointment [520, 1060] (id CMD-06)
+aggregate Fixed appointment [740, 1060] (id AGG-FixedAppointment)
+event Fixed appointment added [960, 1060] (id EV-16)
+actor Athlete [300, 1200] (id actor-athlete-7)
+command Change fixed appointment [520, 1200] (id CMD-07)
+aggregate Fixed appointment [740, 1200] (id AGG-FixedAppointment-2)
+event Fixed appointment changed [960, 1200] (id EV-17)
+actor Athlete [300, 1340] (id actor-athlete-8)
+command Enter Garmin Coach pattern [520, 1340] (id CMD-08)
+aggregate Coach pattern [740, 1340] (id AGG-CoachPattern)
+event Garmin Coach pattern entered [960, 1340] (id EV-18)
+actor Athlete [300, 1480] (id actor-athlete-9)
+command End Garmin Coach pattern [520, 1480] (id CMD-09)
+aggregate Coach pattern [740, 1480] (id AGG-CoachPattern-2)
+event Garmin Coach pattern ended [960, 1480] (id EV-30)
+actor Athlete [300, 1620] (id actor-athlete-10)
+command Set session budget [520, 1620] (id CMD-10)
+aggregate Session budget [740, 1620] (id AGG-SessionBudget)
+event Session budget set [960, 1620] (id EV-31)
+actor Athlete [300, 1760] (id actor-athlete-11)
+command Shorten recovery block [520, 1760] (id CMD-14)
+aggregate Training plan [740, 1760] (id AGG-TrainingPlan)
+event Recovery block shortened [960, 1760] (id EV-164)
+readmodel Plan calendar [300, 1900] (id RM-02)
+readmodel Rule check [520, 1900] (id RM-03)
+actor Athlete [300, 2040] (id actor-athlete-12)
+command Edit session by hand [520, 2040] (id CMD-15)
+aggregate Training plan [740, 2040] (id AGG-TrainingPlan-2)
+event Session edited by hand [960, 2040] (id EV-36)
+event Hard rule overridden [960, 2180] (id EV-37)
+event Session locked [960, 2320] (id EV-38)
+actor iOS app [300, 2460] (id actor-ios-app)
+command Apply offline edit [520, 2460] (id CMD-16)
+aggregate Training plan [740, 2460] (id AGG-TrainingPlan-3)
+event Session edited by hand [960, 2460] (id EV-36-2)
+event Hard rule overridden [960, 2600] (id EV-37-2)
+event Session locked [960, 2740] (id EV-38-2)
+event Offline edit rejected [960, 2880] (id EV-154)
+actor Athlete [300, 3020] (id actor-athlete-13)
+command Lock session [520, 3020] (id CMD-17)
+aggregate Training plan [740, 3020] (id AGG-TrainingPlan-4)
+event Session locked [960, 3020] (id EV-38-3)
+readmodel Plan versions [300, 3160] (id RM-05)
+actor Athlete [300, 3300] (id actor-athlete-14)
+command Unlock session [520, 3300] (id CMD-18)
+aggregate Training plan [740, 3300] (id AGG-TrainingPlan-5)
+event Session unlocked [960, 3300] (id EV-39)
+actor Athlete [300, 3440] (id actor-athlete-15)
+command Skip session [520, 3440] (id CMD-19)
+aggregate Training plan [740, 3440] (id AGG-TrainingPlan-6)
+event Session skipped [960, 3440] (id EV-73)
+readmodel Planning inputs [300, 3580] (id RM-01)
+policy When a goal or the first availability is set, generate the plan [300, 3720] (id POL-01)
+event Goal set [80, 3720] (id EV-22-2)
+event Availability set [80, 3860] (id EV-15-2)
+command Generate plan [520, 3720] (id CMD-11)
+aggregate Training plan [740, 3720] (id AGG-TrainingPlan-7)
+event Plan generated [960, 3720] (id EV-25)
+event Base phase shortened [960, 3860] (id EV-26)
+event Maintenance started [960, 4000] (id EV-27)
+event Session dropped [960, 4140] (id EV-32)
+event Over-budget warning raised [960, 4280] (id EV-33)
+hotspot HS-25 Long run at 3 runs or fewer? 50% [520, 3860] (id HS-25)
+policy When a planning input changes, re-plan from tomorrow [300, 5540] (id POL-02)
+event Settings changed [80, 4420] (id EV-02)
+event Zones recalculated [80, 4560] (id EV-10)
+event Availability set [80, 4700] (id EV-15-3)
+event Fixed appointment added [80, 4840] (id EV-16-2)
+event Fixed appointment changed [80, 4980] (id EV-17-2)
+event Garmin Coach pattern entered [80, 5120] (id EV-18-2)
+event Condition rules changed [80, 5260] (id EV-20)
+event Goal changed [80, 5400] (id EV-23-2)
+event Goal deleted [80, 5540] (id EV-24-2)
+event Goal pack weight updated [80, 5680] (id EV-29-2)
+event Garmin Coach pattern ended [80, 5820] (id EV-30-2)
+event Session budget set [80, 5960] (id EV-31-2)
+event Travel period added [80, 6100] (id EV-98)
+event Travel period changed or deleted [80, 6240] (id EV-99)
+event Itinerary entered [80, 6380] (id EV-102)
+event Recovery block inserted [80, 6520] (id EV-107)
+event Recovery block shortened [80, 6660] (id EV-164-2)
+command Re-plan [520, 5540] (id CMD-12)
+aggregate Training plan [740, 5540] (id AGG-TrainingPlan-8)
+event Plan re-planned [960, 5540] (id EV-75)
+event Session cancelled by re-plan [960, 5680] (id EV-76)
+event Base phase shortened [960, 5820] (id EV-26-2)
+event Maintenance started [960, 5960] (id EV-27-2)
+event Session dropped [960, 6100] (id EV-32-2)
+event Over-budget warning raised [960, 6240] (id EV-33-2)
+hotspot HS-24 Growth cap? Skip recovery weeks [520, 5680] (id HS-24)
+hotspot HS-32 Injury return? Its limits win [520, 5820] (id HS-32)
+policy When a session is missed, re-plan the rest of the week [300, 6800] (id POL-03)
+event Session missed [80, 6800] (id EV-74)
+command Re-plan [520, 6800] (id CMD-12-2)
+policy When the match deadline has passed, mark the session missed [300, 6940] (id POL-04)
+event Match deadline passed [80, 6940] (id EV-163)
+event Garmin sync restored [80, 7080] (id EV-176)
+command Mark session missed [520, 6940] (id CMD-20)
+aggregate Training plan [740, 6940] (id AGG-TrainingPlan-9)
+event Session missed [960, 6940] (id EV-74-2)
+policy When an A goal or an expedition is over, insert recovery [300, 7220] (id POL-05)
+event Goal result recorded [80, 7220] (id EV-106)
+event Expedition ended [80, 7360] (id EV-105)
+command Insert recovery block [520, 7220] (id CMD-13)
+aggregate Training plan [740, 7220] (id AGG-TrainingPlan-10)
+event Recovery block inserted [960, 7220] (id EV-107-2)
+
+#RM-04 -> #actor-athlete
+#actor-athlete -> #CMD-01
+#CMD-01 -> #AGG-Goal
+#AGG-Goal -> #EV-22
+#actor-athlete-2 -> #CMD-02
+#CMD-02 -> #AGG-Goal-2
+#AGG-Goal-2 -> #EV-23
+#actor-athlete-3 -> #CMD-03
+#CMD-03 -> #AGG-Goal-3
+#AGG-Goal-3 -> #EV-24
+#actor-athlete-4 -> #CMD-04
+#CMD-04 -> #AGG-Goal-4
+#AGG-Goal-4 -> #EV-29
+#actor-athlete-5 -> #CMD-05
+#CMD-05 -> #AGG-Availability
+#AGG-Availability -> #EV-15
+#actor-athlete-6 -> #CMD-06
+#CMD-06 -> #AGG-FixedAppointment
+#AGG-FixedAppointment -> #EV-16
+#actor-athlete-7 -> #CMD-07
+#CMD-07 -> #AGG-FixedAppointment-2
+#AGG-FixedAppointment-2 -> #EV-17
+#actor-athlete-8 -> #CMD-08
+#CMD-08 -> #AGG-CoachPattern
+#AGG-CoachPattern -> #EV-18
+#actor-athlete-9 -> #CMD-09
+#CMD-09 -> #AGG-CoachPattern-2
+#AGG-CoachPattern-2 -> #EV-30
+#actor-athlete-10 -> #CMD-10
+#CMD-10 -> #AGG-SessionBudget
+#AGG-SessionBudget -> #EV-31
+#actor-athlete-11 -> #CMD-14
+#CMD-14 -> #AGG-TrainingPlan
+#AGG-TrainingPlan -> #EV-164
+#RM-02 -> #actor-athlete-12
+#RM-03 -> #actor-athlete-12
+#actor-athlete-12 -> #CMD-15
+#CMD-15 -> #AGG-TrainingPlan-2
+#AGG-TrainingPlan-2 -> #EV-36
+#AGG-TrainingPlan-2 -> #EV-37
+#AGG-TrainingPlan-2 -> #EV-38
+#actor-ios-app -> #CMD-16
+#CMD-16 -> #AGG-TrainingPlan-3
+#AGG-TrainingPlan-3 -> #EV-36-2
+#AGG-TrainingPlan-3 -> #EV-37-2
+#AGG-TrainingPlan-3 -> #EV-38-2
+#AGG-TrainingPlan-3 -> #EV-154
+#actor-athlete-13 -> #CMD-17
+#CMD-17 -> #AGG-TrainingPlan-4
+#AGG-TrainingPlan-4 -> #EV-38-3
+#RM-05 -> #actor-athlete-14
+#actor-athlete-14 -> #CMD-18
+#CMD-18 -> #AGG-TrainingPlan-5
+#AGG-TrainingPlan-5 -> #EV-39
+#actor-athlete-15 -> #CMD-19
+#CMD-19 -> #AGG-TrainingPlan-6
+#AGG-TrainingPlan-6 -> #EV-73
+#RM-01 -> #POL-01
+#EV-22-2 -> #POL-01
+#EV-15-2 -> #POL-01
+#POL-01 -> #CMD-11
+#CMD-11 -> #AGG-TrainingPlan-7
+#AGG-TrainingPlan-7 -> #EV-25
+#AGG-TrainingPlan-7 -> #EV-26
+#AGG-TrainingPlan-7 -> #EV-27
+#AGG-TrainingPlan-7 -> #EV-32
+#AGG-TrainingPlan-7 -> #EV-33
+#HS-25 -> #CMD-11
+#EV-02 -> #POL-02
+#EV-10 -> #POL-02
+#EV-15-3 -> #POL-02
+#EV-16-2 -> #POL-02
+#EV-17-2 -> #POL-02
+#EV-18-2 -> #POL-02
+#EV-20 -> #POL-02
+#EV-23-2 -> #POL-02
+#EV-24-2 -> #POL-02
+#EV-29-2 -> #POL-02
+#EV-30-2 -> #POL-02
+#EV-31-2 -> #POL-02
+#EV-98 -> #POL-02
+#EV-99 -> #POL-02
+#EV-102 -> #POL-02
+#EV-107 -> #POL-02
+#EV-164-2 -> #POL-02
+#POL-02 -> #CMD-12
+#CMD-12 -> #AGG-TrainingPlan-8
+#AGG-TrainingPlan-8 -> #EV-75
+#AGG-TrainingPlan-8 -> #EV-76
+#AGG-TrainingPlan-8 -> #EV-26-2
+#AGG-TrainingPlan-8 -> #EV-27-2
+#AGG-TrainingPlan-8 -> #EV-32-2
+#AGG-TrainingPlan-8 -> #EV-33-2
+#HS-24 -> #CMD-12
+#HS-32 -> #CMD-12
+#EV-74 -> #POL-03
+#POL-03 -> #CMD-12-2
+#EV-163 -> #POL-04
+#EV-176 -> #POL-04
+#POL-04 -> #CMD-20
+#CMD-20 -> #AGG-TrainingPlan-9
+#AGG-TrainingPlan-9 -> #EV-74-2
+#EV-106 -> #POL-05
+#EV-105 -> #POL-05
+#POL-05 -> #CMD-13
+#CMD-13 -> #AGG-TrainingPlan-10
+#AGG-TrainingPlan-10 -> #EV-107-2
