@@ -1,7 +1,7 @@
 # CrossPeak: Design spec
 
 **Date**: 2026-12-24
-**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped. **Amended 2026-12-28**: gaps HS-24 to HS-33 answered in stage 3 (PA-531), Maintenance volume, drift tests and the carbohydrate rule decided, and the F26, F29, F32 and F34 tables filled.
+**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped. **Amended 2026-12-28**: gaps HS-24 to HS-34 answered in stage 3 (PA-531), Maintenance volume, drift tests and the carbohydrate rule decided, and the F26, F29, F32 and F34 tables filled.
 **Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
 **Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
@@ -356,7 +356,14 @@ Each feature has acceptance criteria that can be verified.
   - until 21 days of HRV data exist;
   - while an F31 itinerary is active, or for 7 days after it ends;
   - on a day with no HRV imported by the session's start.
-- Sleep and Body Battery are shown, not used in rules.
+- **Sleep** is shown and gives advice. It never changes the plan:
+  - last night's sleep is on the Today view and in the morning brief (F40);
+  - a history view shows duration, sleep score, stages, time asleep and awake with their regularity, 7-day averages, and the shortfall against the sleep goal;
+  - the athlete sets a sleep goal, 8 h a night *(default)*;
+  - sleep is poor when last night was at least 2 h below the goal, or the 7-day average is at least 1 h below it *(default)*. Today's `Hard` and `Moderate` sessions then get the advice to go easier;
+  - there is no advice while an F31 itinerary is active, or for 7 days after it ends;
+  - it comes only from Garmin. A night without data is shown as missing.
+- Body Battery is shown, not used in rules.
 - The athlete can always override for that day and log a reason.
 - A daily subjective check-in records soreness, mood and a pain map (the pain map feeds F26).
 
@@ -572,7 +579,7 @@ The owner accepted these on 2026-12-27 (HS-03).
 
 #### F40. Morning brief
 
-- One push each morning at 07:30 *(default)*, after the 07:00 import (QA3). It covers today's session and its reason, the conditions, and the nutrition target (F34).
+- One push each morning at 07:30 *(default)*, after the 07:00 import (QA3). It covers today's session and its reason, last night's sleep, the conditions, and the nutrition target (F34).
 - It is sent on rest days too, and can be turned off.
 - If the import failed or HRV is missing, the brief still goes out and says which data is missing.
 - The push text carries no health details (QA6). For example, a readiness downgrade reads "Today: easy run (adjusted)", and the reason is shown in the app.
@@ -732,7 +739,7 @@ Ticketed as spikes:
 - **HS-05** (PA-541): which of these the Garmin Personal API actually exposes:
   - activities with FIT files;
   - nightly HRV with RMSSD values, not just a status;
-  - sleep, Body Battery and VO2max;
+  - sleep (duration, score, stages, time asleep and awake), Body Battery and VO2max;
   - max HR, LTHR and threshold pace, for the F17 profile;
   - deleted-activity signals.
   
@@ -777,7 +784,8 @@ Resolved by the owner:
 | HS-31 | Does readiness downgrade locked and fixed sessions? | No, they only get advice (2026-12-28) | F24, F35 |
 | HS-32 | Do the growth caps apply during an injury return? | No, the return protocol's limits replace them until the injury is resolved (2026-12-28) | F19, F26 |
 | HS-33 | Are the fixed red flags and high-risk bone sites complete? | No, more were added (2026-12-28) | F26 |
+| HS-34 | What is the imported sleep data for? | It is shown, with a history and a goal; poor sleep gives advice but never changes the plan (2026-12-28) | F24, F40 |
 
-Decisions without a date were made on 2026-12-27. HS-24 to HS-33 are recorded in the stage 3 files under `design/eventstorming/`.
+Decisions without a date were made on 2026-12-27. HS-24 to HS-34 are recorded in the stage 3 files under `design/eventstorming/`.
 
 Goals, the Garmin Coach pattern, fixed appointments, the running baseline and injuries are the athlete’s data, entered in the app (F17, F18, F21, F26). The spec doesn’t need them.
