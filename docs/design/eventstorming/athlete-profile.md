@@ -64,8 +64,8 @@ A drift test always restarts the 5-month retest reminder. A lab test does so onl
 
 | ID | Policy | Trigger event | Command it issues |
 |---|---|---|---|
-| `POL-48` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07` Garmin history backfilled, `EV-181` Garmin import run ended | `CMD-107` Apply Garmin profile value |
-| `POL-49` | When Garmin differs from a valid lab value, suggest it | `EV-07` Garmin history backfilled, `EV-181` Garmin import run ended | `CMD-108` Suggest profile value |
+| `POL-48` | When Garmin has a newer value and no lab value is valid, apply it | `EV-07` Garmin history backfilled, `EV-181` Garmin import finished | `CMD-107` Apply Garmin profile value |
+| `POL-49` | When Garmin differs from a valid lab value, suggest it | `EV-07` Garmin history backfilled, `EV-181` Garmin import finished | `CMD-108` Suggest profile value |
 | `POL-50` | When a lab value reaches its end date, expire it | `EV-185` Local day started | `CMD-111` Expire lab value |
 | `POL-51` | When a lab value expires, apply Garmin's latest value | `EV-160` Lab value expired | `CMD-107` Apply Garmin profile value |
 | `POL-52` | When a threshold or pace changes, recalculate the zones | `EV-09` Athlete profile updated | `CMD-114` Recalculate zones |

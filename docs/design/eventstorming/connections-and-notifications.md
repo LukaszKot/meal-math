@@ -97,8 +97,8 @@ stateDiagram-v2
 | `POL-71` | When a user signs in for the first time, provision a tenant | `EV-193` First sign-in | `CMD-153` Provision tenant |
 | `POL-72` | When the push service rejects a token, remove the device | `EV-194` Push token rejected | `CMD-156` Remove device |
 | `POL-73` | When a session in the push window changes, update the watch | `EV-25` Plan generated, `EV-36` Session edited by hand, `EV-46` Session downgraded, `EV-51` Swap accepted, `EV-55` Session ruled out for avalanche, `EV-73` Session skipped, `EV-75` Plan re-planned, `EV-34` Strength workout generated, `EV-84` Sport paused, `EV-165` Downgraded session restored, `EV-171` Session reinstated, `EV-169` Replacement session planned, `EV-196` Workout push due | `CMD-160` Push workout, `CMD-161` Update or delete pushed workout |
-| `POL-74` | When a push run ends, record its result | `EV-197` Workout push run ended | `CMD-159` Close push run |
-| `POL-75` | When a push run ends, mark sessions that failed twice | `EV-197` Workout push run ended | `CMD-162` Mark session not on watch |
+| `POL-74` | When a workout sync finishes, record its result | `EV-197` Workout sync finished | `CMD-159` Close push run |
+| `POL-75` | When a workout sync finishes, mark sessions that failed twice | `EV-197` Workout sync finished | `CMD-162` Mark session not on watch |
 | `POL-76` | When the brief is due, send it | `EV-198` Morning brief due | `CMD-164` Send morning brief |
 | `POL-77` | When something urgent happens, notify at once | `EV-42` Session marked not on watch, `EV-83` Red flag raised, `EV-148` Garmin sync failed, `EV-150` intervals.icu sync failed | `CMD-165` Send notification |
 | `POL-78` | When something on the F36 list happens, notify at the reminder time | `EV-46` Session downgraded, `EV-50` Swap proposed, `EV-55` Session ruled out for avalanche, `EV-74` Session missed, `EV-77` Retest reminder sent, `EV-87` Stage gate reached, `EV-119` Catering choice reminder sent, `EV-133` Shortfall reminder sent, `EV-134` Expiry reminder sent, `EV-170` Danger found within the limit | `CMD-165` Send notification |
@@ -137,7 +137,7 @@ One case is left for stage 5 (PA-533): if the intervals.icu key was revoked, no 
 | `EV-194` | Push token rejected | The push service, on `CMD-165` | F36 |
 | `EV-195` | intervals.icu sync restored | `POL-74` | F32, QA4 |
 | `EV-196` | Workout push due | Clock: every 3 hours, for sessions that enter the window or failed before | F32 |
-| `EV-197` | Workout push run ended | External: the push job, with its result per session | F32, QA4 |
+| `EV-197` | Workout sync finished | External: the push job, with its result per session | F32, QA4 |
 | `EV-198` | Morning brief due | Clock: 07:30 *(default)* | F40 |
 
 ## ID table
@@ -163,8 +163,8 @@ One case is left for stage 5 (PA-533): if the intervals.icu key was revoked, no 
 | `POL-71` | When a user signs in for the first time, provision a tenant | `EV-193` → `CMD-153` |
 | `POL-72` | When the push service rejects a token, remove the device | `EV-194` → `CMD-156` |
 | `POL-73` | When a session in the push window changes, update the watch | `EV-25`, `EV-36`, `EV-46`, `EV-51`, `EV-55`, `EV-73`, `EV-75`, `EV-34`, `EV-84`, `EV-165`, `EV-171`, `EV-169`, `EV-196` → `CMD-160`, `CMD-161` |
-| `POL-74` | When a push run ends, record its result | `EV-197` → `CMD-159` |
-| `POL-75` | When a push run ends, mark sessions that failed twice | `EV-197` → `CMD-162` |
+| `POL-74` | When a workout sync finishes, record its result | `EV-197` → `CMD-159` |
+| `POL-75` | When a workout sync finishes, mark sessions that failed twice | `EV-197` → `CMD-162` |
 | `POL-76` | When the brief is due, send it | `EV-198` → `CMD-164` |
 | `POL-77` | When something urgent happens, notify at once | `EV-42`, `EV-83`, `EV-148`, `EV-150` → `CMD-165` |
 | `POL-78` | When something on the F36 list happens, notify at the reminder time | `EV-46`, `EV-50`, `EV-55`, `EV-74`, `EV-77`, `EV-87`, `EV-119`, `EV-133`, `EV-134`, `EV-170` → `CMD-165` |
@@ -184,6 +184,6 @@ One case is left for stage 5 (PA-533): if the intervals.icu key was revoked, no 
 | `EV-194` | Push token rejected | F36 |
 | `EV-195` | intervals.icu sync restored | F32, QA4 |
 | `EV-196` | Workout push due | F32 |
-| `EV-197` | Workout push run ended | F32, QA4 |
+| `EV-197` | Workout sync finished | F32, QA4 |
 | `EV-198` | Morning brief due | F40 |
 | `HS-29` | What happens to a deleted tenant's workouts when intervals.icu can't be reached? (resolved) | QA6 |

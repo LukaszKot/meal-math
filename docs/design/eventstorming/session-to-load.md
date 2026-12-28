@@ -96,7 +96,7 @@ Used by `CMD-44`. The planned sport is the session's current one, so a swapped o
 |---|---|---|---|
 | `POL-17` | When Garmin is connected, backfill 90 days | `EV-06` Garmin connected | `CMD-38` Backfill Garmin history |
 | `POL-18` | When an import is due or the key is new, import from Garmin | `EV-180` Garmin import due, `EV-06` Garmin connected | `CMD-39` Import overnight data, `CMD-40` Import activities |
-| `POL-19` | When an import run ends, record its result | `EV-181` Garmin import run ended | `CMD-41` Close import run |
+| `POL-19` | When a Garmin import finishes, record its result | `EV-181` Garmin import finished | `CMD-41` Close import run |
 | `POL-20` | When an activity is imported, merge the manual one it duplicates | `EV-57` Activity imported | `CMD-43` Merge manual activity |
 | `POL-21` | When an activity is new and has no match, match it | `EV-57` Activity imported, `EV-177` Activity logged by hand | `CMD-44` Match activity |
 | `POL-22` | When an activity is matched, complete the session | `EV-58` Activity matched, `EV-64` Match changed by hand | `CMD-46` Complete session |
@@ -140,7 +140,7 @@ The fatigue coefficients per sport and region (F25) have no evidence base in the
 | `EV-178` | Manual activity merged | `POL-20` | F28, F32 |
 | `EV-179` | Session completion undone | `POL-23` | F32, F35 |
 | `EV-180` | Garmin import due | Clock: every 3 hours, and at 07:00 | F32, QA3 |
-| `EV-181` | Garmin import run ended | External: the import job, with success or an error | F32, QA4 |
+| `EV-181` | Garmin import finished | External: the import job, with success or an error | F32, QA4 |
 
 ## ID table
 
@@ -163,7 +163,7 @@ The fatigue coefficients per sport and region (F25) have no evidence base in the
 | `CMD-50` | Update fatigue map | F25, `EV-63` |
 | `POL-17` | When Garmin is connected, backfill 90 days | `EV-06` → `CMD-38` |
 | `POL-18` | When an import is due or the key is new, import from Garmin | `EV-180`, `EV-06` → `CMD-39`, `CMD-40` |
-| `POL-19` | When an import run ends, record its result | `EV-181` → `CMD-41` |
+| `POL-19` | When a Garmin import finishes, record its result | `EV-181` → `CMD-41` |
 | `POL-20` | When an activity is imported, merge the manual one it duplicates | `EV-57` → `CMD-43` |
 | `POL-21` | When an activity is new and has no match, match it | `EV-57`, `EV-177` → `CMD-44` |
 | `POL-22` | When an activity is matched, complete the session | `EV-58`, `EV-64` → `CMD-46` |
@@ -183,5 +183,5 @@ The fatigue coefficients per sport and region (F25) have no evidence base in the
 | `EV-178` | Manual activity merged | F28, F32 |
 | `EV-179` | Session completion undone | F32, F35 |
 | `EV-180` | Garmin import due | F32, QA3 |
-| `EV-181` | Garmin import run ended | F32, QA4 |
+| `EV-181` | Garmin import finished | F32, QA4 |
 | `HS-27` | Without a Garmin activity, does a completed session turn into a missed one? (resolved) | F32, F35 |
