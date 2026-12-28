@@ -1,11 +1,11 @@
 # CrossPeak: Design spec
 
 **Date**: 2026-12-24
-**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped.
+**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped. **Amended 2026-12-28**: gaps HS-24 to HS-33 answered in stage 3 (PA-531), Maintenance volume, drift tests and the carbohydrate rule decided, and the F26, F29, F32 and F34 tables filled.
 **Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
 **Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
-**Jira**: PA-528, amended in PA-530 (epic PA-527)
+**Jira**: PA-528, amended in PA-530 and PA-531 (epic PA-527)
 
 ## Goal
 
@@ -217,6 +217,8 @@ Each feature has acceptance criteria that can be verified.
   - drift < 3.5%: AeT +3 bpm;
   - drift > 5%: AeT −3 bpm;
   - otherwise: keep the current AeT *(default step size)*.
+
+  While a lab AeT is valid, the lab value stays in use until the athlete accepts the proposal.
 - The **AeT/LT gap test** passes when AeT HR ≥ 90% of LTHR *(default)*.
 - A retest reminder is sent 5 months after the last threshold test. An AeT drift test counts, and so does a lab test that measured AeT, LTHR or threshold pace. A lab test of VO2max or max HR alone doesn't.
 
@@ -235,7 +237,7 @@ Each feature has acceptance criteria that can be verified.
   - the athlete records a result;
   - the plan inserts a 1-week *(default)* recovery block (F31's longer block after an expedition);
   - then it switches to `Maintenance` until the next A goal.
-- With no A goal at all, the plan is `Maintenance`: the base-phase structure, repeated in mesocycles.
+- With no A goal at all, the plan is `Maintenance`: the base-phase structure, repeated in mesocycles. Its volume keeps growing under the F19 limits, bounded by the session budget, availability and the long-run cap.
 
 #### F19. Plan generation (rules engine)
 
@@ -253,9 +255,9 @@ Each feature has acceptance criteria that can be verified.
 - Mesocycles are 3 load weeks + 1 recovery week *(default; 2:1 selectable)*. A recovery week cuts volume by 30% *(default; expert opinion)*.
 - Running volume is measured in minutes:
   - [soft] the easy share is 80% ± 2 of running minutes per mesocycle;
-  - [hard] weekly volume rises at most +7.5% per week *(default; research range 5–10%)*, and week n ≤ 1.30 × week n−2;
+  - [hard] weekly volume rises at most +7.5% per week *(default; research range 5–10%)*, and week n ≤ 1.30 × week n−2. Both compare load weeks only: recovery and taper weeks are skipped, so the first week after recovery is measured against the last load week. The base is the minutes actually completed, or the planned minutes for weeks not run yet. During an injury return the F26 limits replace both caps;
   - [hard] in any week, at most one of {running minutes, weekly vert, minutes at `Moderate` or harder} rises.
-- [hard] Long run ≤ min(30% of weekly running minutes, 150 min).
+- [hard] Long run ≤ min(30% of weekly running minutes, 150 min). In weeks with 2 or 3 runs the share is 50% *(default)*.
 - Taper: 8–14 days for a marathon, with volume cut by 41–60% *(default 50%)*, and intensity and frequency kept.
 - Mountain goals add:
   - vert progression: weekly vert rises from 50% to 90–100% of the goal's biggest day, by at most +10% per week;
@@ -287,7 +289,7 @@ Each feature has acceptance criteria that can be verified.
   - These become fixed running sessions until CrossPeak’s own running planner (F19) takes over.
   - Completed Coach runs are matched on import (F32).
   - CrossPeak can't change a Coach run on the watch. F23 and F24 therefore only advise on Coach runs ("Garmin Coach: intervals; CrossPeak advises: easy").
-  - Injury, illness and red flags (F26) go further: the Coach run is marked "do not run" in CrossPeak, and the athlete skips it on the watch.
+  - Injury, illness and red flags (F26) go further: the Coach run is marked "do not run" in CrossPeak, cancelled and replaced with a substitute, and the athlete skips it on the watch.
   - Ending the Coach pattern is an explicit athlete action. From its end date F19 plans running, and the app tells the athlete to stop the Garmin Coach plan.
 
 #### F22. Sport spacing and interference rules
@@ -336,9 +338,10 @@ Each feature has acceptance criteria that can be verified.
   - ski-touring and winter-mountaineering sessions carry an athlete-entered EAWS region, elevation band and aspects;
   - until a bulletin covering the session date is published, the session is `AwaitingBulletin`, shown as "avalanche danger unknown";
   - the check runs when that bulletin is published, and again on the morning of the session;
-  - [hard] *(fixed)* the session is flagged "not planned" when either:
+  - [hard] *(fixed)* the session is flagged "not planned", cancelled and replaced on the same day by a session without avalanche exposure, if one fits, when either:
     - the danger for its region, elevation and aspect exceeds the athlete's limit (default ≤ 2; the same limit for every session, guided or not); or
     - on the session day, no bulletin covers it, or the bulletin is older than 24 h;
+  - a session that was ruled out stays ruled out when a newer bulletin is back within the limit. The app tells the athlete, who can reinstate it. That removes the replacement;
   - *(fixed)* the app never shows a slope or day as “safe”;
   - regions: Polish and Slovak Tatras, all Beskidy ranges, all Alpine countries;
   - winter trips are a future goal.
@@ -347,7 +350,7 @@ Each feature has acceptance criteria that can be verified.
 
 - Each morning the app imports HRV, resting HR, sleep and Body Battery from Garmin.
 - The baseline is the mean and SD of daily lnRMSSD over the previous 42 days (range 28–60).
-- If the 7-day rolling lnRMSSD is outside the baseline band (mean ± 0.5 SD), in either direction (Javaloyes), that day's `Hard` and `Moderate` sessions are downgraded one level.
+- If the 7-day rolling lnRMSSD is outside the baseline band (mean ± 0.5 SD), in either direction (Javaloyes), that day's `Hard` and `Moderate` sessions are downgraded one level. Locked, hand-edited and fixed sessions aren't changed: they only get advice.
 - [hard] *(fixed)* Readiness never adds intensity.
 - There is no gating:
   - until 21 days of HRV data exist;
@@ -360,7 +363,7 @@ Each feature has acceptance criteria that can be verified.
 #### F25. Load and fatigue tracking
 
 - Every completed session gets a load: session-RPE (CR-10, 0–10) × minutes, plus HR-based load from Garmin when present.
-  - The app asks for RPE after each match or import.
+  - The app asks for RPE after each match or import. While an injury is open, it also asks for the highest pain during the session in each injured region (F26).
   - Without RPE, load is the HR-based load only, flagged "no RPE".
 - Weekly views show:
   - total load and its week-to-week change;
@@ -385,25 +388,25 @@ Each feature has acceptance criteria that can be verified.
   - whether a clinician diagnosed it.
 - Injury states: `Active` → `InReturn(stage n)` → `Resolved`. An injury can be edited, or deleted if it was entered by mistake.
 - Each injury type maps to a **return protocol**: the affected sports, the allowed substitutes (cycling, deep-water running, elliptical, upper-body gym), the gated stages and the gate to advance each stage.
-  - The protocol table, one row per catalogue type, is filled from the research report at stage 3. Pulley, elbow and ankle timelines are already in the research.
+  - The protocol table, one row per catalogue type, is in [`injury-and-return.md`](design/eventstorming/injury-and-return.md#return-protocols-f26).
   - For "other", the athlete picks the affected sports.
   - With several injuries, the strictest restriction applies for each sport.
 - **Running return**:
   1. Start gate: 30 min of pain-free walking, 20–25 single-leg calf raises, and 200–250 pain-free hop contacts.
-  2. Walk/run ladder: 4:1 → 3:2 → 2:3 → 1:4 → 30 min continuous, with a rest day between runs. Each step advances after 6 clean runs.
-  3. Then +10% volume per week.
+  2. Walk/run ladder: 4:1 → 3:2 → 2:3 → 1:4 → 30 min continuous, with a rest day between runs. Each run has 6 repetitions. A step advances after 2 clean runs, the last one after 3 *(default)*.
+  3. Then +10% volume per week. From the ladder until the injury is resolved, these limits replace the F19 growth caps.
   4. Hills and speed come back at 50–60% of pre-injury volume (the 4-week average before the injury date); normal training resumes at 75–80%.
 - **Pain rule**: pain ≤ 3/10 during the session, settled by the next morning *(default, the stricter variant; 5/10 selectable for tendinopathy)*.
   - Pain above the limit, or a higher weekly peak pain than the week before, regresses the athlete one stage.
   - [hard] Bone stress progresses only when pain-free.
-- [hard] *(fixed)* High-risk injuries need a recorded clinician clearance before the next stage unlocks: bone stress at the femoral neck, anterior tibia, navicular, 5th metatarsal or sesamoids, and pulley grade III–IV.
+- [hard] *(fixed)* High-risk injuries need a recorded clinician clearance before the next stage unlocks: bone stress at the femoral neck, anterior tibia, medial malleolus, talus, navicular, base of the 2nd metatarsal, 5th metatarsal or sesamoids, and pulley grade III–IV.
 - Check-in pain ≥ 4/10 in the same region on 2 days, with no injury reported, prompts "report an injury?".
 - **Illness**:
   - [hard] *(fixed)* fever or below-neck symptoms mean no training;
   - after that, a graded return over ≥ 4 stages of at least 1 day each: 15 min easy → 30 → 45 → 60 min, capped at < 70% HRmax in stage 1 and < 80% after;
   - if symptoms come back, the athlete drops one stage and needs 24 h symptom-free before progressing.
 - Substitutes keep intensity. For example, if running is off, the plan keeps the intervals on the bike to preserve fitness.
-- Red flags (night pain, numbness, a finger "pop" with bowstringing, chest pain after illness) show a "see a clinician" alert and pause the sport. *(fixed)* The pause ends only when a clinician clearance is recorded.
+- Red flags (night pain, bone pain when walking, numbness, a finger "pop" with bowstringing, new bladder or bowel problems or saddle numbness, chest pain after illness, palpitations, fainting) show a "see a clinician" alert and pause the sport. *(fixed)* The pause ends only when a clinician clearance is recorded.
 
 #### F27. Strength workouts
 
@@ -430,7 +433,7 @@ Each feature has acceptance criteria that can be verified.
   - **Daily**: offered every day, including rest days, for the 2 lowest-scoring areas.
   - **Activation**: offered before each training session, with dynamic movements for the areas that session uses.
   - **Recovery**: offered after each completed session, for the areas it loaded. It is based on what was actually done, so an unplanned activity gets one too.
-- A table maps each sport and session type to its activation and recovery areas, for example a downhill run to quads, hips and ankles, and bouldering to shoulders, thorax and wrists. The table is filled at stage 3.
+- A table maps each sport and session type to its activation and recovery areas, for example a downhill run to hips, posterior chain and ankles, and bouldering to shoulders, thorax and wrists. It is in [`strength-climbing-mobility.md`](design/eventstorming/strength-climbing-mobility.md#mobility-area-table-f29).
 - Routines come from a seeded library, each tagged with its type, its areas and the sessions it suits. The library is seeded from an open-licensed exercise dataset, chosen in spike PA-544 (HS-16).
 - Painful movements can be excluded.
 - Mobility never counts against the session budget (F20). A skipped routine is never marked as missed and never triggers a re-plan (F35).
@@ -472,9 +475,10 @@ Each feature has acceptance criteria that can be verified.
   - an activity that disappears from a later overlap pull is marked removed, and its match is undone (if the API exposes deletions; HS-05).
 - If the Garmin key is rejected, the connection becomes `Failed` and one push notification is sent. Manual entry and planning carry on with the data they have.
 - Matching:
-  - each activity is matched to a planned session on the same local date, with a sport from the compatibility table (stage 3) and the closest planned start time;
+  - each activity is matched to a planned session on the same local date, with a sport from the [compatibility table](design/eventstorming/session-to-load.md#sport-compatibility-table-f32) and the closest planned start time;
   - otherwise it is recorded as unplanned;
-  - the athlete can re-match or un-match.
+  - the athlete can re-match or un-match;
+  - without a Garmin activity, the athlete can log the session by hand (sport, start, duration, RPE), which completes it. A later import merges with that entry.
 - Watch push:
   - planned run, bike and strength sessions with structure are pushed to intervals.icu, which puts them on the Garmin calendar (next ~7 days);
   - any change to a pushed session updates or deletes it on intervals.icu;
@@ -492,7 +496,7 @@ Each feature has acceptance criteria that can be verified.
 
 - The daily nutrition target = the base target (F10) + a training adjustment from that day's planned load. It switches to the actual load once the activity is imported.
   - **Kcal**: the session's Garmin active kcal, estimated from planned load until the activity is imported.
-  - **Carbohydrate**: a g/kg table by session class and duration. Its values are set at stage 3.
+  - **Carbohydrate**: a g/kg table by session class and duration. The [table](design/eventstorming/daily-fuelling.md#carbohydrate-table-g-per-kg-of-body-weight-for-the-whole-day) gives an amount for the whole day, and the target is the higher of that and the base. Rest and `Recovery` days keep the base.
 - The day's target is frozen at 23:59 local; later imports don't change it (consistent with F10).
 - Carbohydrate guidance scales with the day's duration and intensity. Race days use the F30 fuelling plan, and in-race fuelling is logged as a catering-type meal.
 
@@ -501,9 +505,9 @@ Each feature has acceptance criteria that can be verified.
 #### F35. Plan lifecycle, re-planning and manual edits
 
 - PlannedSession states:
-  - `Planned` → `Completed` (matched to an activity) | `Missed` | `Skipped` (by the athlete) | `Cancelled` (by a re-plan).
+  - `Planned` → `Completed` (matched to an activity) | `Missed` | `Skipped` (by the athlete) | `Cancelled` (by a re-plan, or ruled out for safety by F21, F23 or F26). A session ruled out for safety never becomes `Missed`. One ruled out for avalanche returns to `Planned` when the athlete reinstates it.
   - Separate flags: `Modified` (downgraded or swapped, with the original kept), `AwaitingBulletin` and `NotPlanned-Avalanche` (F23), and `NotOnWatch` (F32).
-  - A session becomes `Missed` when no activity has matched it by 12:00 the next local day *(default)*. A later import can still move it to `Completed`.
+  - A session becomes `Missed` when no activity has matched it by 12:00 the next local day *(default)*. A later import can still move it to `Completed`. While the Garmin connection is `Failed`, no session becomes `Missed`.
 - Plans are versioned: every change creates a new version with a reason. Past days, and the current day after a session's start, are never changed.
 - The athlete can move, resize, add, delete or lock any future planned session.
   - A locked session survives re-generation unchanged and counts as fixed for F20–F22.
@@ -534,7 +538,7 @@ Each feature has acceptance criteria that can be verified.
   - red flag;
   - stage gate reached;
   - Garmin or intervals.icu sync failure;
-  - avalanche "not planned";
+  - avalanche "not planned", and danger back within the limit for such a session;
   - morning brief (F40).
 - They go out at the tenant's reminder time, except red flags and sync failures, which go out immediately, and the morning brief, which has its own time (F40).
 
@@ -632,7 +636,7 @@ The owner confirmed the numbers in QA1, QA2 and QA7 on 2026-12-27 (HS-04).
     - planned workouts (intervals.icu);
     - coarse location (weather and air-quality providers);
     - notification text (APNs, Web Push), with no health details.
-  - A tenant hard delete also deletes that tenant's workouts on intervals.icu.
+  - A tenant hard delete also deletes that tenant's workouts on intervals.icu. That part goes through an outbox and is retried until it succeeds; the app's own data doesn't wait for it.
 - **QA7 Cost**: CrossPeak adds at most €5/month to the portfolio’s Azure bill, measured as the month-over-month change in the CrossPeak resource group's cost.
   - It uses scale-to-zero compute, the free-tier database within its 100k vCore-seconds, and free data APIs.
   - QA3's 3-hourly jobs resume the database far more often than Meal Math's 2 runs a day. Whether they fit the allowance is checked at stage 5. If they don't, freshness stays and this cost cap gives way (HS-17); stage 5 then states the resulting monthly cost.
@@ -763,7 +767,17 @@ Resolved by the owner:
 | HS-21 | An expedition is cut short? | It ends on the recorded date; the return block starts at 2 weeks | F31 |
 | HS-22 | Is explicit health-data consent recorded? | Yes, once at setup | QA6 |
 | HS-23 | Are Garmin profile values suggested or applied? | Applied automatically, except over a lab value less than 12 months old; the athlete enters the rest | F17 |
+| HS-24 | What do the weekly growth caps compare against? | The last load weeks; recovery weeks are skipped (2026-12-28) | F19 |
+| HS-25 | Which long-run cap applies with 3 runs a week or fewer? | 50% of weekly minutes, and 150 min (2026-12-28) | F19 |
+| HS-26 | Does a session ruled out for avalanche return when the danger drops? | Only when the athlete reinstates it (2026-12-28) | F23 |
+| HS-27 | Can a session be completed without a Garmin activity? | Yes, logged by hand; nothing turns `Missed` while the connection is `Failed` (2026-12-28) | F32, F35 |
+| HS-28 | When does a walk/run step advance? | After 2 clean runs of 6 repetitions, the last step after 3 (2026-12-28) | F26 |
+| HS-29 | Does tenant deletion wait for intervals.icu? | No, an outbox deletes those workouts eventually (2026-12-28) | QA6 |
+| HS-30 | Does a session the athlete is told not to do turn `Missed`? | No, it is cancelled and replaced (2026-12-28) | F21, F23, F26, F35 |
+| HS-31 | Does readiness downgrade locked and fixed sessions? | No, they only get advice (2026-12-28) | F24, F35 |
+| HS-32 | Do the growth caps apply during an injury return? | No, the return protocol's limits replace them until the injury is resolved (2026-12-28) | F19, F26 |
+| HS-33 | Are the fixed red flags and high-risk bone sites complete? | No, more were added (2026-12-28) | F26 |
 
-Decisions without a date were made on 2026-12-27.
+Decisions without a date were made on 2026-12-27. HS-24 to HS-33 are recorded in the stage 3 files under `design/eventstorming/`.
 
 Goals, the Garmin Coach pattern, fixed appointments, the running baseline and injuries are the athlete’s data, entered in the app (F17, F18, F21, F26). The spec doesn’t need them.
