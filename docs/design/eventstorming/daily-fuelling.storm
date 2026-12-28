@@ -1,0 +1,85 @@
+title CrossPeak: daily fuelling
+level design
+
+// Lists the same IDs as daily-fuelling.md.
+// Layout: agentic-development/templates/design/README.md. Cell = 220 x 140; sticky centre x = 80 + 220 * column, y = 80 + 140 * row.
+// Columns: trigger event, actor or policy, command, aggregate, events, external system.
+// A command is drawn with its aggregate and events once; later uses show only the command.
+
+readmodel Day's target [300, 220] (id RM-25)
+actor Athlete [300, 360] (id actor-athlete)
+command Set base target [520, 360] (id CMD-99)
+aggregate Base target [740, 360] (id AGG-BaseTarget)
+event Base target set [960, 360] (id EV-139)
+actor Athlete [300, 500] (id actor-athlete-2)
+command Log in-race fuelling [520, 500] (id CMD-102)
+aggregate Scheduled meal [740, 500] (id AGG-ScheduledMeal)
+event In-race fuelling logged [960, 500] (id EV-144)
+readmodel Day's training [300, 1900] (id RM-24)
+policy When a day's training, base or weight changes, recalculate [300, 2040] (id POL-44)
+event Plan generated [80, 640] (id EV-25)
+event Session edited by hand [80, 780] (id EV-36)
+event Session downgraded [80, 920] (id EV-46)
+event Swap accepted [80, 1060] (id EV-51)
+event Session ruled out for avalanche [80, 1200] (id EV-55)
+event Activity imported [80, 1340] (id EV-57)
+event Unplanned activity recorded [80, 1480] (id EV-59)
+event Session completed [80, 1620] (id EV-60)
+event Match changed by hand [80, 1760] (id EV-64)
+event Activity removed [80, 1900] (id EV-65)
+event Session skipped [80, 2040] (id EV-73)
+event Session missed [80, 2180] (id EV-74)
+event Plan re-planned [80, 2320] (id EV-75)
+event Base target set [80, 2460] (id EV-139-2)
+event Weight imported [80, 2600] (id EV-145)
+event Weight entered by hand [80, 2740] (id EV-146)
+event Downgraded session restored [80, 2880] (id EV-165)
+event Session reinstated [80, 3020] (id EV-169)
+event Replacement session planned [80, 3160] (id EV-167)
+event Activity logged by hand [80, 3300] (id EV-175)
+event Session completion undone [80, 3440] (id EV-177)
+command Adjust daily target [520, 2040] (id CMD-100)
+aggregate Daily target [740, 2040] (id AGG-DailyTarget)
+event Daily target adjusted [960, 2040] (id EV-140)
+policy When the local day ends, freeze its target [300, 3580] (id POL-45)
+event Local day ending [80, 3580] (id EV-187)
+command Freeze daily target [520, 3580] (id CMD-101)
+aggregate Daily target [740, 3580] (id AGG-DailyTarget-2)
+event Daily target frozen [960, 3580] (id EV-147)
+
+#RM-25 -> #actor-athlete
+#actor-athlete -> #CMD-99
+#CMD-99 -> #AGG-BaseTarget
+#AGG-BaseTarget -> #EV-139
+#actor-athlete-2 -> #CMD-102
+#CMD-102 -> #AGG-ScheduledMeal
+#AGG-ScheduledMeal -> #EV-144
+#RM-24 -> #POL-44
+#EV-25 -> #POL-44
+#EV-36 -> #POL-44
+#EV-46 -> #POL-44
+#EV-51 -> #POL-44
+#EV-55 -> #POL-44
+#EV-57 -> #POL-44
+#EV-59 -> #POL-44
+#EV-60 -> #POL-44
+#EV-64 -> #POL-44
+#EV-65 -> #POL-44
+#EV-73 -> #POL-44
+#EV-74 -> #POL-44
+#EV-75 -> #POL-44
+#EV-139-2 -> #POL-44
+#EV-145 -> #POL-44
+#EV-146 -> #POL-44
+#EV-165 -> #POL-44
+#EV-169 -> #POL-44
+#EV-167 -> #POL-44
+#EV-175 -> #POL-44
+#EV-177 -> #POL-44
+#POL-44 -> #CMD-100
+#CMD-100 -> #AGG-DailyTarget
+#AGG-DailyTarget -> #EV-140
+#EV-187 -> #POL-45
+#POL-45 -> #CMD-101
+#CMD-101 -> #AGG-DailyTarget-2
+#AGG-DailyTarget-2 -> #EV-147
