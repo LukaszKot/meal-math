@@ -1,7 +1,7 @@
 # CrossPeak: Design spec
 
 **Date**: 2026-12-24
-**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped. **Amended 2026-12-28**: gaps HS-24 to HS-34 answered in stage 3 (PA-531), Maintenance volume, drift tests and the carbohydrate rule decided, and the F26, F29, F32 and F34 tables filled.
+**Status**: approved by the owner (2026-12-24). **Amended 2026-12-27**: hotspots HS-03, HS-04 and HS-08 to HS-23 answered in stage 2 (PA-530); features F37–F42 added; the iCal feed dropped. **Amended 2026-12-28**: gaps HS-24 to HS-37 answered in stage 3 (PA-531), F43 (body goal) added, Maintenance volume, drift tests and the carbohydrate rule decided, and the F26, F29, F32 and F34 tables filled.
 **Pipeline stage**: 1 of 7 (`agentic-development/docs/design-pipeline.md`)
 **Input**: Meal Math design spec (2026-11-24, draft, now [`reference/meal-math-design-spec-2026-11-24.md`](reference/meal-math-design-spec-2026-11-24.md)); meal-math ADR-0001–0005; `platform` ADR-0002, 0004, 0005, 0007; research report ([`reference/cross-training-research.md`](reference/cross-training-research.md))
 **Mode**: retrofit (design pipeline §5), because the app already has Meal Math code
@@ -46,7 +46,7 @@ The app gives training advice. It does not make medical or avalanche-safety deci
 
 Each feature has acceptance criteria that can be verified.
 
-- Every number in F17–F42 is a tenant setting unless it is marked *(fixed)*. *(default)* marks a value that the research report doesn't settle and that the owner may want to tune first.
+- Every number in F17–F43 is a tenant setting unless it is marked *(fixed)*. *(default)* marks a value that the research report doesn't settle and that the owner may want to tune first.
 - Most training thresholds are expert opinion, so all of them are adjustable.
 
 ### Conventions used by all features
@@ -147,6 +147,7 @@ Each feature has acceptance criteria that can be verified.
 #### F10. Daily targets
 
 - Targets: kcal, protein g, carbs g, fat g. Each macro is optional.
+- The athlete enters them, or a body goal calculates them (F43).
 - Targets are **effective-dated**. A new target applies from a chosen date onward, and each past day is compared against the target in force on that day.
 
 #### F11. Servings and leftovers
@@ -193,6 +194,7 @@ Each feature has acceptance criteria that can be verified.
 #### F16. Body weight (Garmin Connect)
 
 - The app imports daily weight from the Garmin Connect Personal API. A manual weight entry is the fallback. If both exist for the same date, the Garmin value wins.
+- Body fat % is imported with the weight when Garmin has it (from a Garmin scale), or entered by hand. It is shown as an estimate.
 - The weight chart sits next to daily kcal adherence (e.g. a 30/90-day view).
 - It shares the Garmin connection with F32.
 
@@ -203,7 +205,7 @@ Each feature has acceptance criteria that can be verified.
 - The profile stores:
   - max HR, resting HR, LTHR and aerobic threshold HR (AeT);
   - threshold pace, VDOT and VO2max;
-  - body weight (from F16);
+  - body weight and body fat % (from F16), height, birth date and sex (F43);
   - climbing grades (boulder, lead), climbing start date, and a hang-test log (edge size, seconds).
 - Profile values come from three sources, and each value keeps its source and date:
   - **Garmin**: every profile value the Personal API provides is applied automatically on import. Which ones it provides (max HR, resting HR, VO2max, LTHR, threshold pace) is settled by HS-05.
@@ -456,6 +458,7 @@ Each feature has acceptance criteria that can be verified.
   - carbohydrate per hour by expected duration: < 1 h: 0 g; 1–2 h: 30 g; 2–2.5 h: 60 g; > 2.5 h: 90 g of glucose + fructose;
   - fluid = sweat rate (athlete-entered, or from a logged sweat test) minus 2% of body mass, spread over the duration;
   - sodium 500 mg per litre *(default)*;
+  - carb loading: for a race with an expected finish over 90 min, 10 g/kg of carbohydrate *(default; adjustable from 10 to 12)* on each of the 2 days before it. The kcal target rises to match (F34);
   - gut training on long runs from 10 to 6 weeks before the race.
 - The target pace is adjusted for heat from the race-day forecast.
 - A finish-time prediction is shown with its inputs (recent races, training volume). Riegel 1.06 is shown alongside only as a reference, because it underestimates recreational marathons. The model is chosen at stage 5.
@@ -503,7 +506,7 @@ Each feature has acceptance criteria that can be verified.
 
 - The daily nutrition target = the base target (F10) + a training adjustment from that day's planned load. It switches to the actual load once the activity is imported.
   - **Kcal**: the session's Garmin active kcal, estimated from planned load until the activity is imported.
-  - **Carbohydrate**: a g/kg table by session class and duration. The [table](design/eventstorming/daily-fuelling.md#carbohydrate-table-g-per-kg-of-body-weight-for-the-whole-day) gives an amount for the whole day, and the target is the higher of that and the base. Rest and `Recovery` days keep the base.
+  - **Carbohydrate**: a g/kg table by session class and duration. The [table](design/eventstorming/daily-fuelling.md#carbohydrate-table-g-per-kg-of-body-weight-for-the-whole-day) gives an amount for the whole day, and the target is the higher of that and the base. Rest and `Recovery` days keep the base. The 2 days before a race over 90 min use the F30 carb loading.
 - The day's target is frozen at 23:59 local; later imports don't change it (consistent with F10).
 - Carbohydrate guidance scales with the day's duration and intensity. Race days use the F30 fuelling plan, and in-race fuelling is logged as a catering-type meal.
 
@@ -597,6 +600,24 @@ The owner accepted these on 2026-12-27 (HS-03).
 - The athlete adds notes on what worked and what didn't.
 - The figures are frozen when the retrospective is created. Notes stay editable.
 
+### Additions accepted in stage 3 (F43)
+
+#### F43. Body goal
+
+- The athlete can set one active body goal: `Reduction`, `Recomposition`, `Gain` or `Maintain`, with a target weight, a target body fat %, or both.
+- The app calculates the base target (F10) from it. Training kcal are still added on top (F34):
+  - it estimates maintenance kcal from weight, body fat % if known, height, age and sex;
+  - a reduction plans to lose 0.5% of body weight a week, and a gain to add 0.25% *(defaults)*. Recomposition and maintain stay at maintenance;
+  - the protein, fat and carbohydrate rules are in [`daily-fuelling.md`](design/eventstorming/daily-fuelling.md#body-goal-f43-hs-35).
+- **Weekly correction**: the app compares the weight trend with what was eaten, and corrects the maintenance estimate by at most 150 kcal *(default)*. The change is applied automatically and shown with its reason, and the athlete can revert it. Without enough weigh-ins and logged days, nothing changes.
+- **The deficit pauses** in a taper, on carb-loading and race days, on an expedition, in the recovery block, and while an injury, illness or red flag is open. The target is then maintenance plus training.
+- [hard] *(fixed)* Safety limits:
+  - a planned loss is at most 1% of body weight a week;
+  - without training kcal, a calculated target is at least 30 kcal per kg of lean mass;
+  - a target weight below a BMI of 18.5 is refused.
+- When the 7-day average reaches the target, the goal ends and the target moves to maintenance.
+- Entering a base target by hand ends the goal, after a confirmation.
+
 ### Non-goals
 
 - Garmin Starter/Enterprise tiers, direct Garmin Training or Courses API writes, and a Connect IQ watch app
@@ -634,8 +655,8 @@ The owner confirmed the numbers in QA1, QA2 and QA7 on 2026-12-27 (HS-04).
 - **QA5 Determinism and testability**:
   - the same inputs produce the same plan (F19);
   - every planning and return-to-sport rule has at least one Given/When/Then test with its default parameters;
-  - every number in F17–F42 not marked *(fixed)* is a tenant setting.
-- **QA6 Privacy**: injuries, HRV, sleep and weight are special-category health data (GDPR Art. 9).
+  - every number in F17–F43 not marked *(fixed)* is a tenant setting.
+- **QA6 Privacy**: injuries, HRV, sleep, weight and body fat are special-category health data (GDPR Art. 9).
   - The athlete gives an explicit health-data consent once, at setup. It is stored with its date and version. Without it there is no Garmin import, check-in, injury report or weight entry. It is withdrawn by deleting the tenant.
   - Every endpoint has a tenant-isolation integration test.
   - A per-tenant hard delete exists.
@@ -715,7 +736,7 @@ All features are delivered; there is no pilot subset. The suggested order, to be
 4. **Adapt**: F24 readiness, F26 injuries and illness, F23 weather and air quality, F40 morning brief, F41 fitness-loss estimate.
 5. **Own running planner**: the F19 running rules and the F32 workout push. The Garmin Coach plan ends here.
 6. **Mountains and races**: the F19 mountain parts, the F23 avalanche rules, F29, F30, F31, F38, F39, F42.
-7. **Nutrition link**: F34. (F33 is deferred.)
+7. **Nutrition link**: F34, F43. (F33 is deferred.)
 
 Nutrition features F1–F16 keep their existing delivery, in parallel. The as-is extraction runs on the current `MealMath` code; ADR-0006's rename table maps the old names to the new ones.
 
@@ -740,6 +761,7 @@ Ticketed as spikes:
   - activities with FIT files;
   - nightly HRV with RMSSD values, not just a status;
   - sleep (duration, score, stages, time asleep and awake), Body Battery and VO2max;
+  - weight and body fat %;
   - max HR, LTHR and threshold pace, for the F17 profile;
   - deleted-activity signals.
   
@@ -785,7 +807,10 @@ Resolved by the owner:
 | HS-32 | Do the growth caps apply during an injury return? | No, the return protocol's limits replace them until the injury is resolved (2026-12-28) | F19, F26 |
 | HS-33 | Are the fixed red flags and high-risk bone sites complete? | No, more were added (2026-12-28) | F26 |
 | HS-34 | What is the imported sleep data for? | It is shown, with a history and a goal; poor sleep gives advice but never changes the plan (2026-12-28) | F24, F40 |
+| HS-35 | Can a body goal set the calorie target? | Yes, calculated and corrected each week automatically (2026-12-28) | F10, F16, F43 |
+| HS-36 | What happens to a deficit when training or health needs the energy? | It pauses around races and expeditions, and while injured or ill; a fixed floor limits it (2026-12-28) | F43 |
+| HS-37 | How are the last days before a race fuelled? | 10 g/kg of carbohydrate on each of the 2 days before a race over 90 min (2026-12-28) | F30, F34 |
 
-Decisions without a date were made on 2026-12-27. HS-24 to HS-34 are recorded in the stage 3 files under `design/eventstorming/`.
+Decisions without a date were made on 2026-12-27. HS-24 to HS-37 are recorded in the stage 3 files under `design/eventstorming/`.
 
 Goals, the Garmin Coach pattern, fixed appointments, the running baseline and injuries are the athlete’s data, entered in the app (F17, F18, F21, F26). The spec doesn’t need them.
