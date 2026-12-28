@@ -1,0 +1,164 @@
+title CrossPeak: daily adaptation
+level design
+
+// Lists the same IDs as daily-adaptation.md.
+// Layout: agentic-development/templates/design/README.md. Cell = 220 x 140; sticky centre x = 80 + 220 * column, y = 80 + 140 * row.
+// Columns: trigger event, actor or policy, command, aggregate, events, external system.
+// A command is drawn with its aggregate and events once; later uses show only the command.
+
+actor Athlete [300, 220] (id actor-athlete)
+command Change condition rules [520, 220] (id CMD-21)
+aggregate Condition rules [740, 220] (id AGG-ConditionRules)
+event Condition rules changed [960, 220] (id EV-20)
+readmodel Today [300, 360] (id RM-07)
+actor Athlete [300, 500] (id actor-athlete-2)
+command Override readiness [520, 500] (id CMD-23)
+aggregate Daily readiness [740, 500] (id AGG-DailyReadiness)
+event Readiness overridden [960, 500] (id EV-47)
+actor Athlete [300, 640] (id actor-athlete-3)
+command Accept swap [520, 640] (id CMD-29)
+aggregate Training plan [740, 640] (id AGG-TrainingPlan)
+event Swap accepted [960, 640] (id EV-51)
+actor Athlete [300, 780] (id actor-athlete-4)
+command Reinstate session [520, 780] (id CMD-34)
+aggregate Training plan [740, 780] (id AGG-TrainingPlan-2)
+event Session reinstated [960, 780] (id EV-169)
+hotspot HS-26 Back within limit? By hand [520, 920] (id HS-26)
+readmodel HRV baseline [300, 1060] (id RM-06)
+policy When overnight data arrives, assess readiness [300, 1200] (id POL-06)
+event Overnight data imported [80, 1200] (id EV-44)
+command Assess readiness [520, 1200] (id CMD-22)
+aggregate Daily readiness [740, 1200] (id AGG-DailyReadiness-2)
+event Readiness assessed [960, 1200] (id EV-45)
+policy When HRV is outside the band, downgrade today, or advise on a session it can't change [300, 1340] (id POL-07)
+event Readiness assessed [80, 1340] (id EV-45-2)
+command Downgrade session [520, 1340] (id CMD-24)
+aggregate Training plan [740, 1340] (id AGG-TrainingPlan-3)
+event Session downgraded [960, 1340] (id EV-46)
+hotspot HS-31 Locked session? Advice only [520, 1480] (id HS-31)
+command Advise on session [520, 1620] (id CMD-26)
+aggregate Training plan [740, 1620] (id AGG-TrainingPlan-4)
+event Session advice given [960, 1620] (id EV-166)
+policy When readiness is overridden, restore today's session [300, 1760] (id POL-08)
+event Readiness overridden [80, 1760] (id EV-47-2)
+command Restore downgraded session [520, 1760] (id CMD-25)
+aggregate Training plan [740, 1760] (id AGG-TrainingPlan-5)
+event Downgraded session restored [960, 1760] (id EV-165)
+readmodel Outdoor sessions [300, 1900] (id RM-08)
+policy When a refresh is due, get the forecasts [300, 2040] (id POL-09)
+event Conditions refresh due [80, 2040] (id EV-170)
+command Refresh conditions [520, 2040] (id CMD-27)
+aggregate Area forecast [740, 2040] (id AGG-AreaForecast)
+event Conditions refreshed [960, 2040] (id EV-49)
+external Open-Meteo and GIOŚ [1180, 2040] (id ext-open-meteo-and-gio)
+readmodel Alternatives [300, 2180] (id RM-09)
+policy When a forecast breaks a rule, propose a swap, or advise on a Coach run [300, 2320] (id POL-10)
+event Conditions refreshed [80, 2320] (id EV-49-2)
+command Propose swap [520, 2320] (id CMD-28)
+aggregate Training plan [740, 2320] (id AGG-TrainingPlan-6)
+event Swap proposed [960, 2320] (id EV-50)
+command Advise on session [520, 2460] (id CMD-26-2)
+policy When the session starts or the forecast improves, close the proposal [300, 2600] (id POL-11)
+event Session start reached [80, 2600] (id EV-171)
+event Conditions refreshed [80, 2740] (id EV-49-3)
+command Expire swap proposal [520, 2600] (id CMD-30)
+aggregate Training plan [740, 2600] (id AGG-TrainingPlan-7)
+event Swap proposal expired [960, 2600] (id EV-52)
+policy When a bulletin check is due, fetch the bulletins [300, 2880] (id POL-12)
+event Bulletin check due [80, 2880] (id EV-172)
+command Receive avalanche bulletin [520, 2880] (id CMD-31)
+aggregate Avalanche bulletin [740, 2880] (id AGG-AvalancheBulletin)
+event Avalanche bulletin received [960, 2880] (id EV-53)
+external Avalanche bulletins [1180, 2880] (id ext-avalanche-bulletins)
+readmodel Winter sessions [300, 3300] (id RM-10)
+policy When a bulletin, a winter session, a new limit or the session morning arrives, check the danger [300, 3440] (id POL-13)
+event Condition rules changed [80, 3020] (id EV-20-2)
+event Avalanche bulletin received [80, 3160] (id EV-53-2)
+event Plan generated [80, 3300] (id EV-25)
+event Session edited by hand [80, 3440] (id EV-36)
+event Swap accepted [80, 3580] (id EV-51-2)
+event Plan re-planned [80, 3720] (id EV-75)
+event Session-day avalanche check due [80, 3860] (id EV-173)
+command Check avalanche danger [520, 3440] (id CMD-32)
+aggregate Training plan [740, 3440] (id AGG-TrainingPlan-8)
+event Session awaiting bulletin [960, 3440] (id EV-54)
+event Session ruled out for avalanche [960, 3580] (id EV-55)
+event Danger found within the limit [960, 3720] (id EV-168)
+policy When a session is ruled out for avalanche, replace it [300, 4000] (id POL-14)
+event Session ruled out for avalanche [80, 4000] (id EV-55-2)
+command Replace ruled-out session [520, 4000] (id CMD-33)
+aggregate Training plan [740, 4000] (id AGG-TrainingPlan-9)
+event Replacement session planned [960, 4000] (id EV-167)
+hotspot HS-30 Ruled out? Cancel and replace [520, 4140] (id HS-30)
+
+#actor-athlete -> #CMD-21
+#CMD-21 -> #AGG-ConditionRules
+#AGG-ConditionRules -> #EV-20
+#RM-07 -> #actor-athlete-2
+#actor-athlete-2 -> #CMD-23
+#CMD-23 -> #AGG-DailyReadiness
+#AGG-DailyReadiness -> #EV-47
+#actor-athlete-3 -> #CMD-29
+#CMD-29 -> #AGG-TrainingPlan
+#AGG-TrainingPlan -> #EV-51
+#actor-athlete-4 -> #CMD-34
+#CMD-34 -> #AGG-TrainingPlan-2
+#AGG-TrainingPlan-2 -> #EV-169
+#HS-26 -> #CMD-34
+#RM-06 -> #POL-06
+#EV-44 -> #POL-06
+#POL-06 -> #CMD-22
+#CMD-22 -> #AGG-DailyReadiness-2
+#AGG-DailyReadiness-2 -> #EV-45
+#EV-45-2 -> #POL-07
+#POL-07 -> #CMD-24
+#CMD-24 -> #AGG-TrainingPlan-3
+#AGG-TrainingPlan-3 -> #EV-46
+#HS-31 -> #CMD-24
+#POL-07 -> #CMD-26
+#CMD-26 -> #AGG-TrainingPlan-4
+#AGG-TrainingPlan-4 -> #EV-166
+#EV-47-2 -> #POL-08
+#POL-08 -> #CMD-25
+#CMD-25 -> #AGG-TrainingPlan-5
+#AGG-TrainingPlan-5 -> #EV-165
+#RM-08 -> #POL-09
+#EV-170 -> #POL-09
+#POL-09 -> #CMD-27
+#CMD-27 -> #AGG-AreaForecast
+#AGG-AreaForecast -> #EV-49
+#EV-49 -> #ext-open-meteo-and-gio
+#RM-09 -> #POL-10
+#EV-49-2 -> #POL-10
+#POL-10 -> #CMD-28
+#CMD-28 -> #AGG-TrainingPlan-6
+#AGG-TrainingPlan-6 -> #EV-50
+#POL-10 -> #CMD-26-2
+#EV-171 -> #POL-11
+#EV-49-3 -> #POL-11
+#POL-11 -> #CMD-30
+#CMD-30 -> #AGG-TrainingPlan-7
+#AGG-TrainingPlan-7 -> #EV-52
+#EV-172 -> #POL-12
+#POL-12 -> #CMD-31
+#CMD-31 -> #AGG-AvalancheBulletin
+#AGG-AvalancheBulletin -> #EV-53
+#EV-53 -> #ext-avalanche-bulletins
+#RM-10 -> #POL-13
+#EV-20-2 -> #POL-13
+#EV-53-2 -> #POL-13
+#EV-25 -> #POL-13
+#EV-36 -> #POL-13
+#EV-51-2 -> #POL-13
+#EV-75 -> #POL-13
+#EV-173 -> #POL-13
+#POL-13 -> #CMD-32
+#CMD-32 -> #AGG-TrainingPlan-8
+#AGG-TrainingPlan-8 -> #EV-54
+#AGG-TrainingPlan-8 -> #EV-55
+#AGG-TrainingPlan-8 -> #EV-168
+#EV-55-2 -> #POL-14
+#POL-14 -> #CMD-33
+#CMD-33 -> #AGG-TrainingPlan-9
+#AGG-TrainingPlan-9 -> #EV-167
+#HS-30 -> #CMD-33
