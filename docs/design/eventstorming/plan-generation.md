@@ -115,7 +115,7 @@ What a strength session contains is in [strength-climbing-mobility](strength-cli
 - [hard] They are also at most 1.30 × the load week before the reference week.
 - Both caps use minutes actually **completed**, so a missed week lowers the next cap instead of being caught up. For weeks that haven't been run yet, the planned minutes stand in. Each re-plan replaces them with completed ones.
 - Weekly vert growth (+10%) uses the same reference week.
-- With no completed running, not even in the 90-day backfill, the athlete enters their usual weekly running minutes as a baseline (`CMD-105`).
+- With no completed running, not even in the 90-day backfill, the athlete enters their usual weekly running minutes as a baseline (`CMD-111`).
 - **During an injury return**, the return protocol's limits replace both caps for running (`HS-32`). Once the injury is resolved, the caps apply again, and the last completed week is the reference.
 - **Maintenance keeps growing** under these caps (owner, 2026-12-28). Only the session budget, availability and the long-run cap stop it. The recovery week still applies.
 
@@ -220,12 +220,12 @@ These small points weren't in the spec, and the model fills them as follows:
 | `RM-03` | Rule check | `EV-25`, `EV-75`, `EV-84`, `EV-55` |
 | `RM-04` | Season timeline | `EV-20`, `EV-22`, `EV-23`, `EV-24`, `EV-25`, `EV-26`, `EV-98`, `EV-99`, `EV-107` |
 | `RM-05` | Plan versions | `EV-25`, `EV-36`, `EV-75`, `EV-76` |
-| `AGG-Goal` | Goal | `CMD-01`, `CMD-02`, `CMD-03`, `CMD-04`, `CMD-146` |
+| `AGG-Goal` | Goal | `CMD-01`, `CMD-02`, `CMD-03`, `CMD-04`, `CMD-152` |
 | `AGG-Availability` | Availability | `CMD-05` |
 | `AGG-FixedAppointment` | Fixed appointment | `CMD-06`, `CMD-07` |
 | `AGG-CoachPattern` | Coach pattern | `CMD-08`, `CMD-09` |
 | `AGG-SessionBudget` | Session budget | `CMD-10` |
-| `AGG-TrainingPlan` | Training plan | `CMD-11`, `CMD-12`, `CMD-13`, `CMD-14`, `CMD-15`, `CMD-16`, `CMD-17`, `CMD-18`, `CMD-19`, `CMD-20`, `CMD-25`, `CMD-26`, `CMD-27`, `CMD-29`, `CMD-30`, `CMD-31`, `CMD-33`, `CMD-34`, `CMD-35`, `CMD-46`, `CMD-47`, `CMD-162` |
+| `AGG-TrainingPlan` | Training plan | `CMD-11`, `CMD-12`, `CMD-13`, `CMD-14`, `CMD-15`, `CMD-16`, `CMD-17`, `CMD-18`, `CMD-19`, `CMD-20`, `CMD-25`, `CMD-26`, `CMD-27`, `CMD-29`, `CMD-30`, `CMD-31`, `CMD-33`, `CMD-34`, `CMD-35`, `CMD-46`, `CMD-47`, `CMD-168` |
 | `EV-163` | Match deadline passed | F35 |
 | `EV-164` | Recovery block shortened | F31 |
 | `HS-24` | The growth caps would shrink volume after every recovery week. What do they compare against? (resolved) | F19 |

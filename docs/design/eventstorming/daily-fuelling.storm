@@ -6,80 +6,174 @@ level design
 // Columns: trigger event, actor or policy, command, aggregate, events, external system.
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
-readmodel Day's target [300, 220] (id RM-26)
+readmodel Day's target [300, 220] (id RM-28)
 actor Athlete [300, 360] (id actor-athlete)
 command Set base target [520, 360] (id CMD-100)
 aggregate Base target [740, 360] (id AGG-BaseTarget)
 event Base target set [960, 360] (id EV-139)
-actor Athlete [300, 500] (id actor-athlete-2)
-command Log in-race fuelling [520, 500] (id CMD-103)
-aggregate Scheduled meal [740, 500] (id AGG-ScheduledMeal)
-event In-race fuelling logged [960, 500] (id EV-144)
-readmodel Day's training [300, 1900] (id RM-25)
-policy When a day's training, base or weight changes, recalculate [300, 2040] (id POL-46)
-event Plan generated [80, 640] (id EV-25)
-event Session edited by hand [80, 780] (id EV-36)
-event Session downgraded [80, 920] (id EV-46)
-event Swap accepted [80, 1060] (id EV-51)
-event Session ruled out for avalanche [80, 1200] (id EV-55)
-event Activity imported [80, 1340] (id EV-57)
-event Unplanned activity recorded [80, 1480] (id EV-59)
-event Session completed [80, 1620] (id EV-60)
-event Match changed by hand [80, 1760] (id EV-64)
-event Activity removed [80, 1900] (id EV-65)
-event Session skipped [80, 2040] (id EV-73)
-event Session missed [80, 2180] (id EV-74)
-event Plan re-planned [80, 2320] (id EV-75)
-event Base target set [80, 2460] (id EV-139-2)
-event Weight imported [80, 2600] (id EV-145)
-event Weight entered by hand [80, 2740] (id EV-146)
-event Downgraded session restored [80, 2880] (id EV-165)
-event Session reinstated [80, 3020] (id EV-171)
-event Replacement session planned [80, 3160] (id EV-169)
-event Activity logged by hand [80, 3300] (id EV-177)
-event Session completion undone [80, 3440] (id EV-179)
-command Adjust daily target [520, 2040] (id CMD-101)
-aggregate Daily target [740, 2040] (id AGG-DailyTarget)
-event Daily target adjusted [960, 2040] (id EV-140)
-policy When the local day ends, freeze its target [300, 3580] (id POL-47)
-event Local day ending [80, 3580] (id EV-189)
-command Freeze daily target [520, 3580] (id CMD-102)
-aggregate Daily target [740, 3580] (id AGG-DailyTarget-2)
-event Daily target frozen [960, 3580] (id EV-147)
+event Body goal ended [960, 500] (id EV-190)
+actor Athlete [300, 640] (id actor-athlete-2)
+command Set body goal [520, 640] (id CMD-101)
+aggregate Body goal [740, 640] (id AGG-BodyGoal)
+event Body goal set [960, 640] (id EV-189)
+actor Athlete [300, 780] (id actor-athlete-3)
+command End body goal [520, 780] (id CMD-102)
+aggregate Body goal [740, 780] (id AGG-BodyGoal-2)
+event Body goal ended [960, 780] (id EV-190-2)
+actor Athlete [300, 920] (id actor-athlete-4)
+command Revert maintenance correction [520, 920] (id CMD-105)
+aggregate Body goal [740, 920] (id AGG-BodyGoal-3)
+event Maintenance correction reverted [960, 920] (id EV-193)
+actor Athlete [300, 1060] (id actor-athlete-5)
+command Log in-race fuelling [520, 1060] (id CMD-109)
+aggregate Scheduled meal [740, 1060] (id AGG-ScheduledMeal)
+event In-race fuelling logged [960, 1060] (id EV-144)
+policy When the body goal or maintenance changes, calculate the base target [300, 1480] (id POL-46)
+event Body goal set [80, 1200] (id EV-189-2)
+event Body goal ended [80, 1340] (id EV-190-3)
+event Body goal reached [80, 1480] (id EV-191)
+event Maintenance calories corrected [80, 1620] (id EV-192)
+event Maintenance correction reverted [80, 1760] (id EV-193-2)
+command Calculate base target [520, 1480] (id CMD-103)
+aggregate Base target [740, 1480] (id AGG-BaseTarget-2)
+event Base target set [960, 1480] (id EV-139-2)
+hotspot HS-36 Deficit? Pauses, has a floor [520, 1620] (id HS-36)
+readmodel Body goal progress [300, 1900] (id RM-25)
+policy When a week has passed, correct the maintenance calories [300, 2040] (id POL-47)
+event Local day started [80, 2040] (id EV-185)
+command Correct maintenance calories [520, 2040] (id CMD-104)
+aggregate Body goal [740, 2040] (id AGG-BodyGoal-4)
+event Maintenance calories corrected [960, 2040] (id EV-192-2)
+hotspot HS-35 Body goal? Calculate, self-correct [520, 2180] (id HS-35)
+policy When the weight average reaches the target, complete the goal [300, 2320] (id POL-48)
+event Weight imported [80, 2320] (id EV-145)
+event Weight entered by hand [80, 2460] (id EV-146)
+command Complete body goal [520, 2320] (id CMD-106)
+aggregate Body goal [740, 2320] (id AGG-BodyGoal-5)
+event Body goal reached [960, 2320] (id EV-191-2)
+readmodel Special days [300, 4700] (id RM-26)
+readmodel Day's training [520, 4700] (id RM-27)
+policy When a day's training, race, health, base or weight changes, recalculate [300, 4840] (id POL-49)
+event Goal set [80, 2600] (id EV-22)
+event Goal changed [80, 2740] (id EV-23)
+event Goal deleted [80, 2880] (id EV-24)
+event Injury reported [80, 3020] (id EV-81)
+event Illness reported [80, 3160] (id EV-82)
+event Red flag raised [80, 3300] (id EV-83)
+event Clinician clearance recorded [80, 3440] (id EV-86)
+event Injury or illness resolved [80, 3580] (id EV-92)
+event Finish time predicted [80, 3720] (id EV-96)
+event Expedition started [80, 3860] (id EV-104)
+event Expedition ended [80, 4000] (id EV-105)
+event Recovery block inserted [80, 4140] (id EV-107)
+event Plan generated [80, 4280] (id EV-25)
+event Session edited by hand [80, 4420] (id EV-36)
+event Session downgraded [80, 4560] (id EV-46)
+event Swap accepted [80, 4700] (id EV-51)
+event Session ruled out for avalanche [80, 4840] (id EV-55)
+event Activity imported [80, 4980] (id EV-57)
+event Unplanned activity recorded [80, 5120] (id EV-59)
+event Session completed [80, 5260] (id EV-60)
+event Match changed by hand [80, 5400] (id EV-64)
+event Activity removed [80, 5540] (id EV-65)
+event Session skipped [80, 5680] (id EV-73)
+event Session missed [80, 5820] (id EV-74)
+event Plan re-planned [80, 5960] (id EV-75)
+event Base target set [80, 6100] (id EV-139-3)
+event Weight imported [80, 6240] (id EV-145-2)
+event Weight entered by hand [80, 6380] (id EV-146-2)
+event Downgraded session restored [80, 6520] (id EV-165)
+event Session reinstated [80, 6660] (id EV-171)
+event Replacement session planned [80, 6800] (id EV-169)
+event Activity logged by hand [80, 6940] (id EV-177)
+event Session completion undone [80, 7080] (id EV-179)
+command Adjust daily target [520, 4840] (id CMD-107)
+aggregate Daily target [740, 4840] (id AGG-DailyTarget)
+event Daily target adjusted [960, 4840] (id EV-140)
+hotspot HS-37 Before a race? 2 days of loading [520, 4980] (id HS-37)
+policy When the local day ends, freeze its target [300, 7220] (id POL-50)
+event Local day ending [80, 7220] (id EV-194)
+command Freeze daily target [520, 7220] (id CMD-108)
+aggregate Daily target [740, 7220] (id AGG-DailyTarget-2)
+event Daily target frozen [960, 7220] (id EV-147)
 
-#RM-26 -> #actor-athlete
+#RM-28 -> #actor-athlete
 #actor-athlete -> #CMD-100
 #CMD-100 -> #AGG-BaseTarget
 #AGG-BaseTarget -> #EV-139
-#actor-athlete-2 -> #CMD-103
-#CMD-103 -> #AGG-ScheduledMeal
+#AGG-BaseTarget -> #EV-190
+#actor-athlete-2 -> #CMD-101
+#CMD-101 -> #AGG-BodyGoal
+#AGG-BodyGoal -> #EV-189
+#actor-athlete-3 -> #CMD-102
+#CMD-102 -> #AGG-BodyGoal-2
+#AGG-BodyGoal-2 -> #EV-190-2
+#actor-athlete-4 -> #CMD-105
+#CMD-105 -> #AGG-BodyGoal-3
+#AGG-BodyGoal-3 -> #EV-193
+#actor-athlete-5 -> #CMD-109
+#CMD-109 -> #AGG-ScheduledMeal
 #AGG-ScheduledMeal -> #EV-144
-#RM-25 -> #POL-46
-#EV-25 -> #POL-46
-#EV-36 -> #POL-46
-#EV-46 -> #POL-46
-#EV-51 -> #POL-46
-#EV-55 -> #POL-46
-#EV-57 -> #POL-46
-#EV-59 -> #POL-46
-#EV-60 -> #POL-46
-#EV-64 -> #POL-46
-#EV-65 -> #POL-46
-#EV-73 -> #POL-46
-#EV-74 -> #POL-46
-#EV-75 -> #POL-46
-#EV-139-2 -> #POL-46
-#EV-145 -> #POL-46
-#EV-146 -> #POL-46
-#EV-165 -> #POL-46
-#EV-171 -> #POL-46
-#EV-169 -> #POL-46
-#EV-177 -> #POL-46
-#EV-179 -> #POL-46
-#POL-46 -> #CMD-101
-#CMD-101 -> #AGG-DailyTarget
+#EV-189-2 -> #POL-46
+#EV-190-3 -> #POL-46
+#EV-191 -> #POL-46
+#EV-192 -> #POL-46
+#EV-193-2 -> #POL-46
+#POL-46 -> #CMD-103
+#CMD-103 -> #AGG-BaseTarget-2
+#AGG-BaseTarget-2 -> #EV-139-2
+#HS-36 -> #CMD-103
+#RM-25 -> #POL-47
+#EV-185 -> #POL-47
+#POL-47 -> #CMD-104
+#CMD-104 -> #AGG-BodyGoal-4
+#AGG-BodyGoal-4 -> #EV-192-2
+#HS-35 -> #CMD-104
+#EV-145 -> #POL-48
+#EV-146 -> #POL-48
+#POL-48 -> #CMD-106
+#CMD-106 -> #AGG-BodyGoal-5
+#AGG-BodyGoal-5 -> #EV-191-2
+#RM-26 -> #POL-49
+#RM-27 -> #POL-49
+#EV-22 -> #POL-49
+#EV-23 -> #POL-49
+#EV-24 -> #POL-49
+#EV-81 -> #POL-49
+#EV-82 -> #POL-49
+#EV-83 -> #POL-49
+#EV-86 -> #POL-49
+#EV-92 -> #POL-49
+#EV-96 -> #POL-49
+#EV-104 -> #POL-49
+#EV-105 -> #POL-49
+#EV-107 -> #POL-49
+#EV-25 -> #POL-49
+#EV-36 -> #POL-49
+#EV-46 -> #POL-49
+#EV-51 -> #POL-49
+#EV-55 -> #POL-49
+#EV-57 -> #POL-49
+#EV-59 -> #POL-49
+#EV-60 -> #POL-49
+#EV-64 -> #POL-49
+#EV-65 -> #POL-49
+#EV-73 -> #POL-49
+#EV-74 -> #POL-49
+#EV-75 -> #POL-49
+#EV-139-3 -> #POL-49
+#EV-145-2 -> #POL-49
+#EV-146-2 -> #POL-49
+#EV-165 -> #POL-49
+#EV-171 -> #POL-49
+#EV-169 -> #POL-49
+#EV-177 -> #POL-49
+#EV-179 -> #POL-49
+#POL-49 -> #CMD-107
+#CMD-107 -> #AGG-DailyTarget
 #AGG-DailyTarget -> #EV-140
-#EV-189 -> #POL-47
-#POL-47 -> #CMD-102
-#CMD-102 -> #AGG-DailyTarget-2
+#HS-37 -> #CMD-107
+#EV-194 -> #POL-50
+#POL-50 -> #CMD-108
+#CMD-108 -> #AGG-DailyTarget-2
 #AGG-DailyTarget-2 -> #EV-147

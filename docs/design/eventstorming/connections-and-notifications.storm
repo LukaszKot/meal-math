@@ -6,47 +6,47 @@ level design
 // Columns: trigger event, actor or policy, command, aggregate, events, external system.
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
-readmodel Settings [300, 220] (id RM-41)
+readmodel Settings [300, 220] (id RM-43)
 actor Athlete [300, 360] (id actor-athlete)
-command Change settings [520, 360] (id CMD-154)
+command Change settings [520, 360] (id CMD-160)
 aggregate Tenant settings [740, 360] (id AGG-TenantSettings)
 event Settings changed [960, 360] (id EV-02)
 actor iOS app or browser [300, 500] (id actor-ios-app-or-browser)
-command Register device [520, 500] (id CMD-155)
+command Register device [520, 500] (id CMD-161)
 aggregate Device [740, 500] (id AGG-Device)
 event Device registered [960, 500] (id EV-04)
 actor Athlete [300, 640] (id actor-athlete-2)
-command Remove device [520, 640] (id CMD-156)
+command Remove device [520, 640] (id CMD-162)
 aggregate Device [740, 640] (id AGG-Device-2)
 event Device removed [960, 640] (id EV-05)
 actor Athlete [300, 780] (id actor-athlete-3)
-command Connect intervals.icu [520, 780] (id CMD-157)
+command Connect intervals.icu [520, 780] (id CMD-163)
 aggregate Bridge connection [740, 780] (id AGG-BridgeConnection)
 event intervals.icu connected [960, 780] (id EV-08)
 external intervals.icu [1180, 780] (id ext-intervals-icu)
 actor Athlete [300, 920] (id actor-athlete-4)
-command Disconnect intervals.icu [520, 920] (id CMD-158)
+command Disconnect intervals.icu [520, 920] (id CMD-164)
 aggregate Bridge connection [740, 920] (id AGG-BridgeConnection-2)
 event intervals.icu disconnected [960, 920] (id EV-151)
 actor Athlete [300, 1060] (id actor-athlete-5)
-command Download FIT workout [520, 1060] (id CMD-163)
+command Download FIT workout [520, 1060] (id CMD-169)
 aggregate Watch workout [740, 1060] (id AGG-WatchWorkout)
 event FIT workout downloaded [960, 1060] (id EV-43)
 actor Athlete [300, 1200] (id actor-athlete-6)
-command Request tenant deletion [520, 1200] (id CMD-166)
+command Request tenant deletion [520, 1200] (id CMD-172)
 aggregate Tenant [740, 1200] (id AGG-Tenant)
 event Tenant deletion requested [960, 1200] (id EV-155)
-policy When a user signs in for the first time, provision a tenant [300, 1340] (id POL-71)
-event First sign-in [80, 1340] (id EV-193)
-command Provision tenant [520, 1340] (id CMD-153)
+policy When a user signs in for the first time, provision a tenant [300, 1340] (id POL-74)
+event First sign-in [80, 1340] (id EV-198)
+command Provision tenant [520, 1340] (id CMD-159)
 aggregate Tenant [740, 1340] (id AGG-Tenant-2)
 event Tenant provisioned [960, 1340] (id EV-01)
 external Entra External ID [1180, 1340] (id ext-entra-external-id)
-policy When the push service rejects a token, remove the device [300, 1480] (id POL-72)
-event Push token rejected [80, 1480] (id EV-194)
-command Remove device [520, 1480] (id CMD-156-2)
-readmodel Push window [300, 2320] (id RM-39)
-policy When a session in the push window changes, update the watch [300, 2460] (id POL-73)
+policy When the push service rejects a token, remove the device [300, 1480] (id POL-75)
+event Push token rejected [80, 1480] (id EV-199)
+command Remove device [520, 1480] (id CMD-162-2)
+readmodel Push window [300, 2320] (id RM-41)
+policy When a session in the push window changes, update the watch [300, 2460] (id POL-76)
 event Plan generated [80, 1620] (id EV-25)
 event Session edited by hand [80, 1760] (id EV-36)
 event Session downgraded [80, 1900] (id EV-46)
@@ -59,44 +59,44 @@ event Sport paused [80, 2740] (id EV-84)
 event Downgraded session restored [80, 2880] (id EV-165)
 event Session reinstated [80, 3020] (id EV-171)
 event Replacement session planned [80, 3160] (id EV-169)
-event Workout push due [80, 3300] (id EV-196)
-command Push workout [520, 2460] (id CMD-160)
+event Workout push due [80, 3300] (id EV-201)
+command Push workout [520, 2460] (id CMD-166)
 aggregate Watch workout [740, 2460] (id AGG-WatchWorkout-2)
 event Workout pushed [960, 2460] (id EV-40)
 external intervals.icu [1180, 2460] (id ext-intervals-icu-2)
-command Update or delete pushed workout [520, 2600] (id CMD-161)
+command Update or delete pushed workout [520, 2600] (id CMD-167)
 aggregate Watch workout [740, 2600] (id AGG-WatchWorkout-3)
 event Pushed workout changed or deleted [960, 2600] (id EV-41)
 external intervals.icu [1180, 2600] (id ext-intervals-icu-3)
-policy When a workout sync finishes, record its result [300, 3440] (id POL-74)
-event Workout sync finished [80, 3440] (id EV-197)
-command Record workout sync result [520, 3440] (id CMD-159)
+policy When a workout sync finishes, record its result [300, 3440] (id POL-77)
+event Workout sync finished [80, 3440] (id EV-202)
+command Record workout sync result [520, 3440] (id CMD-165)
 aggregate Bridge connection [740, 3440] (id AGG-BridgeConnection-3)
 event intervals.icu sync failed [960, 3440] (id EV-150)
-event intervals.icu sync restored [960, 3580] (id EV-195)
-policy When a workout sync finishes, mark sessions that failed twice [300, 3720] (id POL-75)
-event Workout sync finished [80, 3720] (id EV-197-2)
-command Mark session not on watch [520, 3720] (id CMD-162)
+event intervals.icu sync restored [960, 3580] (id EV-200)
+policy When a workout sync finishes, mark sessions that failed twice [300, 3720] (id POL-78)
+event Workout sync finished [80, 3720] (id EV-202-2)
+command Mark session not on watch [520, 3720] (id CMD-168)
 aggregate Training plan [740, 3720] (id AGG-TrainingPlan)
 event Session marked not on watch [960, 3720] (id EV-42)
-readmodel Morning brief [300, 3860] (id RM-40)
-policy When the brief is due, send it [300, 4000] (id POL-76)
-event Morning brief due [80, 4000] (id EV-198)
-command Send morning brief [520, 4000] (id CMD-164)
+readmodel Morning brief [300, 3860] (id RM-42)
+policy When the brief is due, send it [300, 4000] (id POL-79)
+event Morning brief due [80, 4000] (id EV-203)
+command Send morning brief [520, 4000] (id CMD-170)
 aggregate Notification [740, 4000] (id AGG-Notification)
 event Morning brief sent [960, 4000] (id EV-56)
 external APNs and Web Push [1180, 4000] (id ext-apns-and-web-push)
-policy When something urgent happens, notify at once [300, 4280] (id POL-77)
+policy When something urgent happens, notify at once [300, 4280] (id POL-80)
 event Session marked not on watch [80, 4140] (id EV-42-2)
 event Red flag raised [80, 4280] (id EV-83)
 event Garmin sync failed [80, 4420] (id EV-148)
 event intervals.icu sync failed [80, 4560] (id EV-150-2)
-command Send notification [520, 4280] (id CMD-165)
+command Send notification [520, 4280] (id CMD-171)
 aggregate Notification [740, 4280] (id AGG-Notification-2)
 event Notification sent [960, 4280] (id EV-152)
-event Push token rejected [960, 4420] (id EV-194-2)
+event Push token rejected [960, 4420] (id EV-199-2)
 external APNs and Web Push [1180, 4280] (id ext-apns-and-web-push-2)
-policy When something on the F36 list happens, notify at the reminder time [300, 5260] (id POL-78)
+policy When something on the F36 list happens, notify at the reminder time [300, 5260] (id POL-81)
 event Session downgraded [80, 4700] (id EV-46-2)
 event Swap proposed [80, 4840] (id EV-50)
 event Session ruled out for avalanche [80, 4980] (id EV-55-2)
@@ -107,114 +107,114 @@ event Catering choice reminder sent [80, 5540] (id EV-119)
 event Shortfall reminder sent [80, 5680] (id EV-133)
 event Expiry reminder sent [80, 5820] (id EV-134)
 event Danger found within the limit [80, 5960] (id EV-170)
-command Send notification [520, 5260] (id CMD-165-2)
-policy When deletion is requested, delete the data in every module [300, 6100] (id POL-79)
+command Send notification [520, 5260] (id CMD-171-2)
+policy When deletion is requested, delete the data in every module [300, 6100] (id POL-82)
 event Tenant deletion requested [80, 6100] (id EV-155-2)
-command Delete tenant data [520, 6100] (id CMD-167)
+command Delete tenant data [520, 6100] (id CMD-173)
 aggregate Tenant [740, 6100] (id AGG-Tenant-3)
 event Tenant data deleted [960, 6100] (id EV-157)
-policy When deletion is requested, delete the workouts on intervals.icu [300, 6240] (id POL-80)
+policy When deletion is requested, delete the workouts on intervals.icu [300, 6240] (id POL-83)
 event Tenant deletion requested [80, 6240] (id EV-155-3)
-command Delete bridge workouts [520, 6240] (id CMD-168)
+command Delete bridge workouts [520, 6240] (id CMD-174)
 aggregate Bridge cleanup [740, 6240] (id AGG-BridgeCleanup)
 event Bridge workouts deleted [960, 6240] (id EV-156)
 external intervals.icu [1180, 6240] (id ext-intervals-icu-4)
 hotspot HS-29 icu unreachable? Outbox retries [520, 6380] (id HS-29)
 
-#RM-41 -> #actor-athlete
-#actor-athlete -> #CMD-154
-#CMD-154 -> #AGG-TenantSettings
+#RM-43 -> #actor-athlete
+#actor-athlete -> #CMD-160
+#CMD-160 -> #AGG-TenantSettings
 #AGG-TenantSettings -> #EV-02
-#actor-ios-app-or-browser -> #CMD-155
-#CMD-155 -> #AGG-Device
+#actor-ios-app-or-browser -> #CMD-161
+#CMD-161 -> #AGG-Device
 #AGG-Device -> #EV-04
-#actor-athlete-2 -> #CMD-156
-#CMD-156 -> #AGG-Device-2
+#actor-athlete-2 -> #CMD-162
+#CMD-162 -> #AGG-Device-2
 #AGG-Device-2 -> #EV-05
-#actor-athlete-3 -> #CMD-157
-#CMD-157 -> #AGG-BridgeConnection
+#actor-athlete-3 -> #CMD-163
+#CMD-163 -> #AGG-BridgeConnection
 #AGG-BridgeConnection -> #EV-08
 #ext-intervals-icu -> #EV-08
-#actor-athlete-4 -> #CMD-158
-#CMD-158 -> #AGG-BridgeConnection-2
+#actor-athlete-4 -> #CMD-164
+#CMD-164 -> #AGG-BridgeConnection-2
 #AGG-BridgeConnection-2 -> #EV-151
-#actor-athlete-5 -> #CMD-163
-#CMD-163 -> #AGG-WatchWorkout
+#actor-athlete-5 -> #CMD-169
+#CMD-169 -> #AGG-WatchWorkout
 #AGG-WatchWorkout -> #EV-43
-#actor-athlete-6 -> #CMD-166
-#CMD-166 -> #AGG-Tenant
+#actor-athlete-6 -> #CMD-172
+#CMD-172 -> #AGG-Tenant
 #AGG-Tenant -> #EV-155
-#EV-193 -> #POL-71
-#POL-71 -> #CMD-153
-#CMD-153 -> #AGG-Tenant-2
+#EV-198 -> #POL-74
+#POL-74 -> #CMD-159
+#CMD-159 -> #AGG-Tenant-2
 #AGG-Tenant-2 -> #EV-01
 #ext-entra-external-id -> #EV-01
-#EV-194 -> #POL-72
-#POL-72 -> #CMD-156-2
-#RM-39 -> #POL-73
-#EV-25 -> #POL-73
-#EV-36 -> #POL-73
-#EV-46 -> #POL-73
-#EV-51 -> #POL-73
-#EV-55 -> #POL-73
-#EV-73 -> #POL-73
-#EV-75 -> #POL-73
-#EV-34 -> #POL-73
-#EV-84 -> #POL-73
-#EV-165 -> #POL-73
-#EV-171 -> #POL-73
-#EV-169 -> #POL-73
-#EV-196 -> #POL-73
-#POL-73 -> #CMD-160
-#CMD-160 -> #AGG-WatchWorkout-2
+#EV-199 -> #POL-75
+#POL-75 -> #CMD-162-2
+#RM-41 -> #POL-76
+#EV-25 -> #POL-76
+#EV-36 -> #POL-76
+#EV-46 -> #POL-76
+#EV-51 -> #POL-76
+#EV-55 -> #POL-76
+#EV-73 -> #POL-76
+#EV-75 -> #POL-76
+#EV-34 -> #POL-76
+#EV-84 -> #POL-76
+#EV-165 -> #POL-76
+#EV-171 -> #POL-76
+#EV-169 -> #POL-76
+#EV-201 -> #POL-76
+#POL-76 -> #CMD-166
+#CMD-166 -> #AGG-WatchWorkout-2
 #AGG-WatchWorkout-2 -> #EV-40
 #EV-40 -> #ext-intervals-icu-2
-#POL-73 -> #CMD-161
-#CMD-161 -> #AGG-WatchWorkout-3
+#POL-76 -> #CMD-167
+#CMD-167 -> #AGG-WatchWorkout-3
 #AGG-WatchWorkout-3 -> #EV-41
 #EV-41 -> #ext-intervals-icu-3
-#EV-197 -> #POL-74
-#POL-74 -> #CMD-159
-#CMD-159 -> #AGG-BridgeConnection-3
+#EV-202 -> #POL-77
+#POL-77 -> #CMD-165
+#CMD-165 -> #AGG-BridgeConnection-3
 #AGG-BridgeConnection-3 -> #EV-150
-#AGG-BridgeConnection-3 -> #EV-195
-#EV-197-2 -> #POL-75
-#POL-75 -> #CMD-162
-#CMD-162 -> #AGG-TrainingPlan
+#AGG-BridgeConnection-3 -> #EV-200
+#EV-202-2 -> #POL-78
+#POL-78 -> #CMD-168
+#CMD-168 -> #AGG-TrainingPlan
 #AGG-TrainingPlan -> #EV-42
-#RM-40 -> #POL-76
-#EV-198 -> #POL-76
-#POL-76 -> #CMD-164
-#CMD-164 -> #AGG-Notification
+#RM-42 -> #POL-79
+#EV-203 -> #POL-79
+#POL-79 -> #CMD-170
+#CMD-170 -> #AGG-Notification
 #AGG-Notification -> #EV-56
 #EV-56 -> #ext-apns-and-web-push
-#EV-42-2 -> #POL-77
-#EV-83 -> #POL-77
-#EV-148 -> #POL-77
-#EV-150-2 -> #POL-77
-#POL-77 -> #CMD-165
-#CMD-165 -> #AGG-Notification-2
+#EV-42-2 -> #POL-80
+#EV-83 -> #POL-80
+#EV-148 -> #POL-80
+#EV-150-2 -> #POL-80
+#POL-80 -> #CMD-171
+#CMD-171 -> #AGG-Notification-2
 #AGG-Notification-2 -> #EV-152
-#AGG-Notification-2 -> #EV-194-2
+#AGG-Notification-2 -> #EV-199-2
 #EV-152 -> #ext-apns-and-web-push-2
-#EV-46-2 -> #POL-78
-#EV-50 -> #POL-78
-#EV-55-2 -> #POL-78
-#EV-74 -> #POL-78
-#EV-77 -> #POL-78
-#EV-87 -> #POL-78
-#EV-119 -> #POL-78
-#EV-133 -> #POL-78
-#EV-134 -> #POL-78
-#EV-170 -> #POL-78
-#POL-78 -> #CMD-165-2
-#EV-155-2 -> #POL-79
-#POL-79 -> #CMD-167
-#CMD-167 -> #AGG-Tenant-3
+#EV-46-2 -> #POL-81
+#EV-50 -> #POL-81
+#EV-55-2 -> #POL-81
+#EV-74 -> #POL-81
+#EV-77 -> #POL-81
+#EV-87 -> #POL-81
+#EV-119 -> #POL-81
+#EV-133 -> #POL-81
+#EV-134 -> #POL-81
+#EV-170 -> #POL-81
+#POL-81 -> #CMD-171-2
+#EV-155-2 -> #POL-82
+#POL-82 -> #CMD-173
+#CMD-173 -> #AGG-Tenant-3
 #AGG-Tenant-3 -> #EV-157
-#EV-155-3 -> #POL-80
-#POL-80 -> #CMD-168
-#CMD-168 -> #AGG-BridgeCleanup
+#EV-155-3 -> #POL-83
+#POL-83 -> #CMD-174
+#CMD-174 -> #AGG-BridgeCleanup
 #AGG-BridgeCleanup -> #EV-156
 #EV-156 -> #ext-intervals-icu-4
-#HS-29 -> #CMD-168
+#HS-29 -> #CMD-174

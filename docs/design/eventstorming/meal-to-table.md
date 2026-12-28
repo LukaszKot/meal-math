@@ -175,7 +175,7 @@ None. These small points weren't in the spec, and the model fills them as follow
 | `RM-24` | Ingredient demand | `EV-113`, `EV-114`, `EV-120`, `EV-122`, `EV-124`, `EV-129`, `EV-130`, `EV-131`, `EV-135`, `EV-136` |
 | `AGG-Ingredient` | Ingredient | `CMD-71`, `CMD-72`, `CMD-73` |
 | `AGG-Recipe` | Recipe | `CMD-74`, `CMD-75`, `CMD-76` |
-| `AGG-ScheduledMeal` | Scheduled meal | `CMD-77`, `CMD-78`, `CMD-79`, `CMD-80`, `CMD-81`, `CMD-82`, `CMD-83`, `CMD-103` |
+| `AGG-ScheduledMeal` | Scheduled meal | `CMD-77`, `CMD-78`, `CMD-79`, `CMD-80`, `CMD-81`, `CMD-82`, `CMD-83`, `CMD-109` |
 | `AGG-CookedBatch` | Cooked batch | `CMD-84`, `CMD-85`, `CMD-86`, `CMD-87`, `CMD-88`, `CMD-89` |
 | `AGG-IngredientStock` | Ingredient stock | `CMD-90`, `CMD-91`, `CMD-92`, `CMD-93` |
 | `AGG-ShoppingList` | Shopping list | `CMD-94`, `CMD-95`, `CMD-96` |

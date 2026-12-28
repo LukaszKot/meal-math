@@ -7,140 +7,140 @@ level design
 // A command is drawn with its aggregate and events once; later uses show only the command.
 
 actor Athlete [300, 220] (id actor-athlete)
-command Give health-data consent [520, 220] (id CMD-104)
+command Give health-data consent [520, 220] (id CMD-110)
 aggregate Health consent [740, 220] (id AGG-HealthConsent)
 event Health-data consent given [960, 220] (id EV-03)
-readmodel Zones [300, 360] (id RM-28)
+readmodel Zones [300, 360] (id RM-30)
 actor Athlete [300, 500] (id actor-athlete-2)
-command Enter profile value [520, 500] (id CMD-105)
+command Enter profile value [520, 500] (id CMD-111)
 aggregate Athlete profile [740, 500] (id AGG-AthleteProfile)
 event Athlete profile updated [960, 500] (id EV-09)
 actor Athlete [300, 640] (id actor-athlete-3)
-command Record lab test [520, 640] (id CMD-106)
+command Record lab test [520, 640] (id CMD-112)
 aggregate Athlete profile [740, 640] (id AGG-AthleteProfile-2)
 event Lab test recorded [960, 640] (id EV-159)
 event Athlete profile updated [960, 780] (id EV-09-2)
-readmodel Profile [300, 920] (id RM-27)
+readmodel Profile [300, 920] (id RM-29)
 actor Athlete [300, 1060] (id actor-athlete-4)
-command Accept suggested value [520, 1060] (id CMD-109)
+command Accept suggested value [520, 1060] (id CMD-115)
 aggregate Athlete profile [740, 1060] (id AGG-AthleteProfile-3)
 event Athlete profile updated [960, 1060] (id EV-09-3)
 actor Athlete [300, 1200] (id actor-athlete-5)
-command Revert profile change [520, 1200] (id CMD-110)
+command Revert profile change [520, 1200] (id CMD-116)
 aggregate Athlete profile [740, 1200] (id AGG-AthleteProfile-4)
 event Athlete profile updated [960, 1200] (id EV-09-4)
 actor Athlete [300, 1340] (id actor-athlete-6)
-command Log AeT drift test [520, 1340] (id CMD-112)
+command Log AeT drift test [520, 1340] (id CMD-118)
 aggregate Athlete profile [740, 1340] (id AGG-AthleteProfile-5)
 event AeT drift test logged [960, 1340] (id EV-12)
 event AeT change proposed [960, 1480] (id EV-13)
-readmodel Weight chart [300, 1620] (id RM-29)
+readmodel Weight chart [300, 1620] (id RM-31)
 actor Athlete [300, 1760] (id actor-athlete-7)
-command Enter weight by hand [520, 1760] (id CMD-117)
+command Enter weight by hand [520, 1760] (id CMD-123)
 aggregate Body weight [740, 1760] (id AGG-BodyWeight)
 event Weight entered by hand [960, 1760] (id EV-146)
-policy When Garmin has a newer value and no lab value is valid, apply it [300, 1900] (id POL-48)
+policy When Garmin has a newer value and no lab value is valid, apply it [300, 1900] (id POL-51)
 event Garmin history backfilled [80, 1900] (id EV-07)
 event Garmin import finished [80, 2040] (id EV-181)
-command Apply Garmin profile value [520, 1900] (id CMD-107)
+command Apply Garmin profile value [520, 1900] (id CMD-113)
 aggregate Athlete profile [740, 1900] (id AGG-AthleteProfile-6)
 event Garmin profile value applied [960, 1900] (id EV-158)
 event Athlete profile updated [960, 2040] (id EV-09-5)
-policy When Garmin differs from a valid lab value, suggest it [300, 2180] (id POL-49)
+policy When Garmin differs from a valid lab value, suggest it [300, 2180] (id POL-52)
 event Garmin history backfilled [80, 2180] (id EV-07-2)
 event Garmin import finished [80, 2320] (id EV-181-2)
-command Suggest profile value [520, 2180] (id CMD-108)
+command Suggest profile value [520, 2180] (id CMD-114)
 aggregate Athlete profile [740, 2180] (id AGG-AthleteProfile-7)
 event Profile value suggested [960, 2180] (id EV-11)
-policy When a lab value reaches its end date, expire it [300, 2460] (id POL-50)
+policy When a lab value reaches its end date, expire it [300, 2460] (id POL-53)
 event Local day started [80, 2460] (id EV-185)
-command Expire lab value [520, 2460] (id CMD-111)
+command Expire lab value [520, 2460] (id CMD-117)
 aggregate Athlete profile [740, 2460] (id AGG-AthleteProfile-8)
 event Lab value expired [960, 2460] (id EV-160)
-policy When a lab value expires, apply Garmin's latest value [300, 2600] (id POL-51)
+policy When a lab value expires, apply Garmin's latest value [300, 2600] (id POL-54)
 event Lab value expired [80, 2600] (id EV-160-2)
-command Apply Garmin profile value [520, 2600] (id CMD-107-2)
-policy When a threshold or pace changes, recalculate the zones [300, 2740] (id POL-52)
+command Apply Garmin profile value [520, 2600] (id CMD-113-2)
+policy When a threshold or pace changes, recalculate the zones [300, 2740] (id POL-55)
 event Athlete profile updated [80, 2740] (id EV-09-6)
-command Recalculate zones [520, 2740] (id CMD-114)
+command Recalculate zones [520, 2740] (id CMD-120)
 aggregate Zone set [740, 2740] (id AGG-ZoneSet)
 event Zones recalculated [960, 2740] (id EV-10)
-policy When AeT or LTHR changes, check the gap [300, 2880] (id POL-53)
+policy When AeT or LTHR changes, check the gap [300, 2880] (id POL-56)
 event Athlete profile updated [80, 2880] (id EV-09-7)
-command Check AeT/LT gap [520, 2880] (id CMD-113)
+command Check AeT/LT gap [520, 2880] (id CMD-119)
 aggregate Athlete profile [740, 2880] (id AGG-AthleteProfile-9)
 event AeT/LT gap test passed [960, 2880] (id EV-14)
-event AeT/LT gap test failed [960, 3020] (id EV-190)
-policy When 5 months have passed since the last threshold test, remind [300, 3160] (id POL-54)
+event AeT/LT gap test failed [960, 3020] (id EV-195)
+policy When 5 months have passed since the last threshold test, remind [300, 3160] (id POL-57)
 event Local day started [80, 3160] (id EV-185-2)
-command Send retest reminder [520, 3160] (id CMD-115)
+command Send retest reminder [520, 3160] (id CMD-121)
 aggregate Athlete profile [740, 3160] (id AGG-AthleteProfile-10)
 event Retest reminder sent [960, 3160] (id EV-77)
-policy When an import is due, import the weight [300, 3300] (id POL-55)
+policy When an import is due, import the weight [300, 3300] (id POL-58)
 event Garmin import due [80, 3300] (id EV-180)
-command Import weight [520, 3300] (id CMD-116)
+command Import weight [520, 3300] (id CMD-122)
 aggregate Body weight [740, 3300] (id AGG-BodyWeight-2)
 event Weight imported [960, 3300] (id EV-145)
 external Garmin Personal API [1180, 3300] (id ext-garmin-personal-api)
 
-#actor-athlete -> #CMD-104
-#CMD-104 -> #AGG-HealthConsent
+#actor-athlete -> #CMD-110
+#CMD-110 -> #AGG-HealthConsent
 #AGG-HealthConsent -> #EV-03
-#RM-28 -> #actor-athlete-2
-#actor-athlete-2 -> #CMD-105
-#CMD-105 -> #AGG-AthleteProfile
+#RM-30 -> #actor-athlete-2
+#actor-athlete-2 -> #CMD-111
+#CMD-111 -> #AGG-AthleteProfile
 #AGG-AthleteProfile -> #EV-09
-#actor-athlete-3 -> #CMD-106
-#CMD-106 -> #AGG-AthleteProfile-2
+#actor-athlete-3 -> #CMD-112
+#CMD-112 -> #AGG-AthleteProfile-2
 #AGG-AthleteProfile-2 -> #EV-159
 #AGG-AthleteProfile-2 -> #EV-09-2
-#RM-27 -> #actor-athlete-4
-#actor-athlete-4 -> #CMD-109
-#CMD-109 -> #AGG-AthleteProfile-3
+#RM-29 -> #actor-athlete-4
+#actor-athlete-4 -> #CMD-115
+#CMD-115 -> #AGG-AthleteProfile-3
 #AGG-AthleteProfile-3 -> #EV-09-3
-#actor-athlete-5 -> #CMD-110
-#CMD-110 -> #AGG-AthleteProfile-4
+#actor-athlete-5 -> #CMD-116
+#CMD-116 -> #AGG-AthleteProfile-4
 #AGG-AthleteProfile-4 -> #EV-09-4
-#actor-athlete-6 -> #CMD-112
-#CMD-112 -> #AGG-AthleteProfile-5
+#actor-athlete-6 -> #CMD-118
+#CMD-118 -> #AGG-AthleteProfile-5
 #AGG-AthleteProfile-5 -> #EV-12
 #AGG-AthleteProfile-5 -> #EV-13
-#RM-29 -> #actor-athlete-7
-#actor-athlete-7 -> #CMD-117
-#CMD-117 -> #AGG-BodyWeight
+#RM-31 -> #actor-athlete-7
+#actor-athlete-7 -> #CMD-123
+#CMD-123 -> #AGG-BodyWeight
 #AGG-BodyWeight -> #EV-146
-#EV-07 -> #POL-48
-#EV-181 -> #POL-48
-#POL-48 -> #CMD-107
-#CMD-107 -> #AGG-AthleteProfile-6
+#EV-07 -> #POL-51
+#EV-181 -> #POL-51
+#POL-51 -> #CMD-113
+#CMD-113 -> #AGG-AthleteProfile-6
 #AGG-AthleteProfile-6 -> #EV-158
 #AGG-AthleteProfile-6 -> #EV-09-5
-#EV-07-2 -> #POL-49
-#EV-181-2 -> #POL-49
-#POL-49 -> #CMD-108
-#CMD-108 -> #AGG-AthleteProfile-7
-#AGG-AthleteProfile-7 -> #EV-11
-#EV-185 -> #POL-50
-#POL-50 -> #CMD-111
-#CMD-111 -> #AGG-AthleteProfile-8
-#AGG-AthleteProfile-8 -> #EV-160
-#EV-160-2 -> #POL-51
-#POL-51 -> #CMD-107-2
-#EV-09-6 -> #POL-52
+#EV-07-2 -> #POL-52
+#EV-181-2 -> #POL-52
 #POL-52 -> #CMD-114
-#CMD-114 -> #AGG-ZoneSet
+#CMD-114 -> #AGG-AthleteProfile-7
+#AGG-AthleteProfile-7 -> #EV-11
+#EV-185 -> #POL-53
+#POL-53 -> #CMD-117
+#CMD-117 -> #AGG-AthleteProfile-8
+#AGG-AthleteProfile-8 -> #EV-160
+#EV-160-2 -> #POL-54
+#POL-54 -> #CMD-113-2
+#EV-09-6 -> #POL-55
+#POL-55 -> #CMD-120
+#CMD-120 -> #AGG-ZoneSet
 #AGG-ZoneSet -> #EV-10
-#EV-09-7 -> #POL-53
-#POL-53 -> #CMD-113
-#CMD-113 -> #AGG-AthleteProfile-9
+#EV-09-7 -> #POL-56
+#POL-56 -> #CMD-119
+#CMD-119 -> #AGG-AthleteProfile-9
 #AGG-AthleteProfile-9 -> #EV-14
-#AGG-AthleteProfile-9 -> #EV-190
-#EV-185-2 -> #POL-54
-#POL-54 -> #CMD-115
-#CMD-115 -> #AGG-AthleteProfile-10
+#AGG-AthleteProfile-9 -> #EV-195
+#EV-185-2 -> #POL-57
+#POL-57 -> #CMD-121
+#CMD-121 -> #AGG-AthleteProfile-10
 #AGG-AthleteProfile-10 -> #EV-77
-#EV-180 -> #POL-55
-#POL-55 -> #CMD-116
-#CMD-116 -> #AGG-BodyWeight-2
+#EV-180 -> #POL-58
+#POL-58 -> #CMD-122
+#CMD-122 -> #AGG-BodyWeight-2
 #AGG-BodyWeight-2 -> #EV-145
 #ext-garmin-personal-api -> #EV-145
