@@ -134,7 +134,7 @@ hotspot HS-29 icu unreachable? Outbox retries [520, 6380] (id HS-29)
 #actor-athlete-3 -> #CMD-156
 #CMD-156 -> #AGG-BridgeConnection
 #AGG-BridgeConnection -> #EV-08
-#EV-08 -> #ext-intervals-icu
+#ext-intervals-icu -> #EV-08
 #actor-athlete-4 -> #CMD-157
 #CMD-157 -> #AGG-BridgeConnection-2
 #AGG-BridgeConnection-2 -> #EV-151
@@ -148,7 +148,7 @@ hotspot HS-29 icu unreachable? Outbox retries [520, 6380] (id HS-29)
 #POL-69 -> #CMD-152
 #CMD-152 -> #AGG-Tenant-2
 #AGG-Tenant-2 -> #EV-01
-#EV-01 -> #ext-entra-external-id
+#ext-entra-external-id -> #EV-01
 #EV-192 -> #POL-70
 #POL-70 -> #CMD-155-2
 #RM-38 -> #POL-71

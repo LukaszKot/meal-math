@@ -98,7 +98,7 @@ event Fatigue map updated [960, 3860] (id EV-63)
 #actor-athlete -> #CMD-35
 #CMD-35 -> #AGG-GarminConnection
 #AGG-GarminConnection -> #EV-06
-#EV-06 -> #ext-garmin-personal-api
+#ext-garmin-personal-api -> #EV-06
 #actor-athlete-2 -> #CMD-36
 #CMD-36 -> #AGG-GarminConnection-2
 #AGG-GarminConnection-2 -> #EV-149
@@ -123,12 +123,12 @@ event Fatigue map updated [960, 3860] (id EV-63)
 #POL-16 -> #CMD-38
 #CMD-38 -> #AGG-OvernightData
 #AGG-OvernightData -> #EV-44
-#EV-44 -> #ext-garmin-personal-api-2
+#ext-garmin-personal-api-2 -> #EV-44
 #POL-16 -> #CMD-39
 #CMD-39 -> #AGG-Activity-4
 #AGG-Activity-4 -> #EV-57
 #AGG-Activity-4 -> #EV-65
-#EV-57 -> #ext-garmin-personal-api-3
+#ext-garmin-personal-api-3 -> #EV-57
 #EV-179 -> #POL-17
 #POL-17 -> #CMD-40
 #CMD-40 -> #AGG-GarminConnection-4

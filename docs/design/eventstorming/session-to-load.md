@@ -121,7 +121,7 @@ On a first connection, the backfill runs before the import. `POL-18` runs before
 
 | System | Called by | For |
 |---|---|---|
-| Garmin Personal API | `CMD-35` Connect Garmin, `CMD-38` Import overnight data, `CMD-39` Import activities | Read-only import. If a call fails, the run is retried at the next slot. What the API exposes is `HS-05` (PA-541). |
+| Garmin Personal API | `CMD-35` Connect Garmin, `CMD-38` Import overnight data, `CMD-39` Import activities | Read-only import, including profile values. If a call fails, the run is retried at the next slot. What the API exposes is `HS-05` (PA-541). |
 
 ## Hotspots
 

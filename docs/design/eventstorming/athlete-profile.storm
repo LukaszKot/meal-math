@@ -46,7 +46,6 @@ command Apply Garmin profile value [520, 1900] (id CMD-106)
 aggregate Athlete profile [740, 1900] (id AGG-AthleteProfile-6)
 event Garmin profile value applied [960, 1900] (id EV-158)
 event Athlete profile updated [960, 2040] (id EV-09-5)
-external Garmin Personal API [1180, 1900] (id ext-garmin-personal-api)
 policy When Garmin differs from a valid lab value, suggest it [300, 2180] (id POL-47)
 event Garmin history backfilled [80, 2180] (id EV-07-2)
 event Garmin import run ended [80, 2320] (id EV-179-2)
@@ -82,7 +81,7 @@ event Garmin import due [80, 3300] (id EV-178)
 command Import weight [520, 3300] (id CMD-115)
 aggregate Body weight [740, 3300] (id AGG-BodyWeight-2)
 event Weight imported [960, 3300] (id EV-145)
-external Garmin Personal API [1180, 3300] (id ext-garmin-personal-api-2)
+external Garmin Personal API [1180, 3300] (id ext-garmin-personal-api)
 
 #actor-athlete -> #CMD-103
 #CMD-103 -> #AGG-HealthConsent
@@ -116,7 +115,6 @@ external Garmin Personal API [1180, 3300] (id ext-garmin-personal-api-2)
 #CMD-106 -> #AGG-AthleteProfile-6
 #AGG-AthleteProfile-6 -> #EV-158
 #AGG-AthleteProfile-6 -> #EV-09-5
-#EV-158 -> #ext-garmin-personal-api
 #EV-07-2 -> #POL-47
 #EV-179-2 -> #POL-47
 #POL-47 -> #CMD-107
@@ -145,4 +143,4 @@ external Garmin Personal API [1180, 3300] (id ext-garmin-personal-api-2)
 #POL-53 -> #CMD-115
 #CMD-115 -> #AGG-BodyWeight-2
 #AGG-BodyWeight-2 -> #EV-145
-#EV-145 -> #ext-garmin-personal-api-2
+#ext-garmin-personal-api -> #EV-145

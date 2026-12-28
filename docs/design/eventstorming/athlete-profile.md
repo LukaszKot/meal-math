@@ -85,7 +85,9 @@ A drift test always restarts the 5-month retest reminder. A lab test does so onl
 
 | System | Called by | For |
 |---|---|---|
-| Garmin Personal API | `CMD-115` Import weight, `CMD-106` Apply Garmin profile value | Weight and profile values. Which profile values it provides is `HS-05` (PA-541). The athlete enters the rest. |
+| Garmin Personal API | `CMD-115` Import weight | Weight. |
+
+Profile values arrive with the import run in [session-to-load](session-to-load.md), and `CMD-106` only uses what is already there. Which profile values Garmin provides is `HS-05` (PA-541). The athlete enters the rest.
 
 ## Hotspots
 

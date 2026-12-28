@@ -127,7 +127,7 @@ hotspot HS-30 Ruled out? Cancel and replace [520, 4140] (id HS-30)
 #POL-09 -> #CMD-27
 #CMD-27 -> #AGG-AreaForecast
 #AGG-AreaForecast -> #EV-49
-#EV-49 -> #ext-open-meteo-and-gio
+#ext-open-meteo-and-gio -> #EV-49
 #RM-09 -> #POL-10
 #EV-49-2 -> #POL-10
 #POL-10 -> #CMD-28
@@ -143,7 +143,7 @@ hotspot HS-30 Ruled out? Cancel and replace [520, 4140] (id HS-30)
 #POL-12 -> #CMD-31
 #CMD-31 -> #AGG-AvalancheBulletin
 #AGG-AvalancheBulletin -> #EV-53
-#EV-53 -> #ext-avalanche-bulletins
+#ext-avalanche-bulletins -> #EV-53
 #RM-10 -> #POL-13
 #EV-20-2 -> #POL-13
 #EV-53-2 -> #POL-13
